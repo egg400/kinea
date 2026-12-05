@@ -58,10 +58,29 @@ Btrfs snapshot), and keep a way back: the normal Plasma session or a text
 console. Check the change with its setting on and off, and with the
 animation speed set to "Instant".
 
+## Using AI
+
+Kinea itself was written with the help of AI, and its commits say so
+(`Co-Authored-By` lines). Contributions written fully or partly with AI or
+LLM tools are welcome on the same terms:
+
+- **Say so.** State in the pull request that AI was used and to what
+  extent: for example, all of the code, parts of it, or only reviewing or
+  writing the description. Commit trailers such as `Co-Authored-By` are
+  welcome too.
+- **You are responsible for the result.** The quality of AI-written code
+  depends on the person guiding it. Test the change properly, look for bugs
+  yourself, and get them fixed the right way: find the cause instead of
+  adding a workaround that hides it.
+- **Same bar as any other change.** A pull request that follows these
+  guidelines and is genuinely useful will be accepted, however it was
+  written.
+
 ## Pull requests
 
 - One change per pull request, with its patch(es), its setting, and an
   updated `docs/patch-map.md`.
 - Describe what changes for the user and how you tested it.
+- Say whether and how AI was used (see above).
 - Patches to KSvg and libplasma are LGPL-2.0-or-later, everything else
   GPL-2.0-or-later. By contributing you agree to license your work that way.
