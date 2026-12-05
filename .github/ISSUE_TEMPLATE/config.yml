@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Kinea documentation
+    url: https://docs.eggnos.org/book/kinea
+    about: Installing Kinea, its settings, and fixing common problems.
+  - name: Plasma bugs (KDE)
+    url: https://bugs.kde.org
+    about: Problems that also happen in the normal Plasma session can be reported to KDE as well.

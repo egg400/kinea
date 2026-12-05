@@ -1,0 +1,465 @@
+From 4643276e8a73d387134675e69eba7a8892e01f8d Mon Sep 17 00:00:00 2001
+From: egg400 <156111195+egg400@users.noreply.github.com>
+Date: Thu, 19 Nov 2026 17:28:26 +0100
+Subject: [PATCH 11/31] taskmanager: show every task icon at one visual size
+
+Icon files pad their artwork differently, so icons of the same size look bigger or smaller. IconMetrics measures each icon's visible artwork once (alpha >= 25%, cached per theme, icon, size and panel colour): its longest side times sqrt(coverage), so round icons end up slightly wider than square ones, as icon keylines do. The icon is rendered at targetSize / visualSize (0.75-1.25x, target 0.83 like Breeze app icons) and centred. Artwork that blends into the panel (e.g. a dark tile on a dark panel) is measured again by contrast with the panel colour and gets more size (sqrt of the ratio), without its outline growing past the icon's box.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ applets/taskmanager/CMakeLists.txt           |   1 +
+ applets/taskmanager/iconmetrics.cpp          | 278 +++++++++++++++++++
+ applets/taskmanager/iconmetrics.h            |  86 ++++++
+ applets/taskmanager/qml/Task.qml             |  25 +-
+ applets/taskmanager/qml/TaskBadgeOverlay.qml |   4 +
+ 5 files changed, 393 insertions(+), 1 deletion(-)
+ create mode 100644 applets/taskmanager/iconmetrics.cpp
+ create mode 100644 applets/taskmanager/iconmetrics.h
+
+diff --git a/applets/taskmanager/CMakeLists.txt b/applets/taskmanager/CMakeLists.txt
+index 06a8a96..0be1d21 100644
+--- a/applets/taskmanager/CMakeLists.txt
++++ b/applets/taskmanager/CMakeLists.txt
+@@ -26,6 +26,7 @@ plasma_add_applet(org.kde.plasma.taskmanager
+         qml/code/TaskTools.js
+     CPP_SOURCES
+         backend.cpp
++        iconmetrics.cpp
+         smartlauncherbackend.cpp
+         smartlauncheritem.cpp
+     RESOURCES
+diff --git a/applets/taskmanager/iconmetrics.cpp b/applets/taskmanager/iconmetrics.cpp
+new file mode 100644
+index 0000000..a84bb85
+--- /dev/null
++++ b/applets/taskmanager/iconmetrics.cpp
+@@ -0,0 +1,278 @@
++/*
++    SPDX-FileCopyrightText: 2026 Kinea contributors
++
++    SPDX-License-Identifier: GPL-2.0-or-later
++*/
++
++#include "iconmetrics.h"
++#include "log_settings.h"
++
++#include <QHash>
++#include <QIcon>
++#include <QImage>
++#include <QPixmap>
++#include <QUrl>
++
++#include <algorithm>
++#include <cmath>
++
++namespace
++{
++constexpr int alphaThreshold = 64; // 25%: soft shadows and glows are not artwork
++constexpr qreal coverageExponent = 0.5;
++constexpr qreal minScale = 0.75;
++constexpr qreal maxScale = 1.25;
++constexpr qreal maxOffset = 0.1; // of the icon size
++constexpr int minSize = 16; // smaller icons (e.g. mid-layout) are left alone
++// Colour difference from the background (luminance-weighted RGB distance of
++// the pixel blended over it): invisible below contrastLow, fully visible from
++// contrastHigh.
++constexpr qreal contrastLow = 0.04;
++constexpr qreal contrastHigh = 0.20;
++
++struct Measurement {
++    bool valid = false;
++    qreal extent = 0; // longest side of the outline, relative to the icon size
++    qreal visualSize = 0; // extent * coverage^k
++    qreal contrastSize = 0; // the same, counting pixels by contrast with the background
++    qreal centerX = 0; // artwork centre minus icon centre, relative to the icon size
++    qreal centerY = 0;
++};
++
++QIcon iconFromSource(const QVariant &source)
++{
++    if (source.canConvert<QIcon>() && source.metaType() == QMetaType::fromType<QIcon>()) {
++        return source.value<QIcon>();
++    }
++    if (source.metaType() == QMetaType::fromType<QUrl>()) {
++        const QUrl url = source.toUrl();
++        return url.isLocalFile() ? QIcon(url.toLocalFile()) : QIcon::fromTheme(url.toString());
++    }
++    const QString name = source.toString();
++    if (name.isEmpty()) {
++        return {};
++    }
++    return name.startsWith(QLatin1Char('/')) ? QIcon(name) : QIcon::fromTheme(name);
++}
++
++struct Bounds {
++    bool valid = false;
++    int minX = 0, minY = 0, w = 0, h = 0;
++    qreal size = 0; // longest side * coverage^k, relative to the box
++};
++
++// Bounding box of the pixels whose weight is at least 0.5, and its visual size,
++// coverage being the summed weights over the box's area.
++template<typename Weight>
++Bounds bounds(const QImage &image, int box, Weight weight)
++{
++    Bounds b;
++    int minX = image.width(), minY = image.height(), maxX = -1, maxY = -1;
++    qreal sum = 0;
++    for (int y = 0; y < image.height(); ++y) {
++        const auto *line = reinterpret_cast<const QRgb *>(image.constScanLine(y));
++        for (int x = 0; x < image.width(); ++x) {
++            const qreal wt = weight(line[x]);
++            sum += wt;
++            if (wt >= 0.5) {
++                minX = std::min(minX, x);
++                maxX = std::max(maxX, x);
++                minY = std::min(minY, y);
++                maxY = std::max(maxY, y);
++            }
++        }
++    }
++    if (maxX < 0) {
++        return b;
++    }
++    b.valid = true;
++    b.minX = minX;
++    b.minY = minY;
++    b.w = maxX - minX + 1;
++    b.h = maxY - minY + 1;
++    const qreal coverage = std::min(1.0, sum / (qreal(b.w) * b.h));
++    b.size = qreal(std::max(b.w, b.h)) / box * std::pow(coverage, coverageExponent);
++    return b;
++}
++
++Measurement measure(const QIcon &icon, int size, qreal dpr, const QColor &background)
++{
++    Measurement m;
++    const int box = std::max(1, qRound(size * dpr));
++    const QImage image = icon.pixmap(QSize(box, box), 1.0).toImage().convertToFormat(QImage::Format_ARGB32);
++    if (image.isNull()) {
++        return m;
++    }
++
++    const Bounds alpha = bounds(image, box, [](QRgb p) {
++        return qAlpha(p) >= alphaThreshold ? 1.0 : 0.0;
++    });
++    if (!alpha.valid) {
++        return m;
++    }
++
++    const qreal br = background.redF(), bg = background.greenF(), bb = background.blueF();
++    const Bounds contrast = bounds(image, box, [=](QRgb p) {
++        const qreal a = qAlpha(p) / 255.0;
++        const qreal dr = a * (qRed(p) / 255.0 - br);
++        const qreal dg = a * (qGreen(p) / 255.0 - bg);
++        const qreal db = a * (qBlue(p) / 255.0 - bb);
++        const qreal d = std::sqrt(0.3 * dr * dr + 0.59 * dg * dg + 0.11 * db * db);
++        return std::clamp((d - contrastLow) / (contrastHigh - contrastLow), 0.0, 1.0);
++    });
++
++    // A pixmap smaller than requested is drawn centred in the icon's box.
++    const qreal ox = (box - image.width()) / 2.0;
++    const qreal oy = (box - image.height()) / 2.0;
++
++    m.valid = true;
++    m.extent = qreal(std::max(alpha.w, alpha.h)) / box;
++    m.visualSize = alpha.size;
++    m.contrastSize = contrast.valid ? contrast.size : alpha.size;
++    m.centerX = (ox + alpha.minX + alpha.w / 2.0) / box - 0.5;
++    m.centerY = (oy + alpha.minY + alpha.h / 2.0) / box - 0.5;
++    return m;
++}
++
++QHash<QString, Measurement> &cache()
++{
++    static QHash<QString, Measurement> c;
++    return c;
++}
++}
++
++IconMetrics::IconMetrics(QObject *parent)
++    : QObject(parent)
++{
++}
++
++QVariant IconMetrics::source() const
++{
++    return m_source;
++}
++
++void IconMetrics::setSource(const QVariant &source)
++{
++    if (m_source == source) {
++        return;
++    }
++    m_source = source;
++    Q_EMIT sourceChanged();
++    update();
++}
++
++int IconMetrics::size() const
++{
++    return m_size;
++}
++
++void IconMetrics::setSize(int size)
++{
++    if (m_size == size) {
++        return;
++    }
++    m_size = size;
++    Q_EMIT sizeChanged();
++    update();
++}
++
++qreal IconMetrics::devicePixelRatio() const
++{
++    return m_devicePixelRatio;
++}
++
++void IconMetrics::setDevicePixelRatio(qreal ratio)
++{
++    if (qFuzzyCompare(m_devicePixelRatio, ratio) || ratio <= 0) {
++        return;
++    }
++    m_devicePixelRatio = ratio;
++    Q_EMIT devicePixelRatioChanged();
++    update();
++}
++
++qreal IconMetrics::targetSize() const
++{
++    return m_targetSize;
++}
++
++void IconMetrics::setTargetSize(qreal target)
++{
++    if (qFuzzyCompare(m_targetSize, target) || target <= 0) {
++        return;
++    }
++    m_targetSize = target;
++    Q_EMIT targetSizeChanged();
++    update();
++}
++
++QColor IconMetrics::backgroundColor() const
++{
++    return m_backgroundColor;
++}
++
++void IconMetrics::setBackgroundColor(const QColor &color)
++{
++    if (m_backgroundColor == color) {
++        return;
++    }
++    m_backgroundColor = color;
++    Q_EMIT backgroundColorChanged();
++    update();
++}
++
++qreal IconMetrics::scale() const
++{
++    return m_scale;
++}
++
++qreal IconMetrics::offsetX() const
++{
++    return m_offsetX;
++}
++
++qreal IconMetrics::offsetY() const
++{
++    return m_offsetY;
++}
++
++void IconMetrics::update()
++{
++    qreal scale = 1.0;
++    qreal offsetX = 0.0;
++    qreal offsetY = 0.0;
++
++    const QIcon icon = iconFromSource(m_source);
++    if (!icon.isNull() && m_size >= minSize) {
++        // Theme icons by name; other icons (e.g. from a window or a file) by
++        // their pixmap cache key.
++        const QString id = icon.name().isEmpty() ? QString::number(icon.cacheKey()) : icon.name();
++        const QString key = QIcon::themeName() + QLatin1Char('|') + id + QLatin1Char('|') + QString::number(m_size) + QLatin1Char('@')
++            + QString::number(m_devicePixelRatio) + QLatin1Char('|') + m_backgroundColor.name();
++        auto it = cache().constFind(key);
++        if (it == cache().constEnd()) {
++            it = cache().insert(key, measure(icon, m_size, m_devicePixelRatio, m_backgroundColor.isValid() ? m_backgroundColor : QColor(Qt::black)));
++            qCDebug(TASKMANAGER_DEBUG) << "icon metrics" << id << m_size << "extent" << it->extent << "visual size" << it->visualSize
++                                       << "contrast size" << it->contrastSize << "centre" << it->centerX << it->centerY << "background"
++                                       << m_backgroundColor.name();
++        }
++        if (it->valid && it->visualSize > 0) {
++            scale = std::clamp(m_targetSize / it->visualSize, minScale, maxScale);
++            // Artwork that blends into the background looks smaller than its
++            // outline: give it more size, but never grow the outline past the box.
++            if (m_backgroundColor.isValid() && it->contrastSize > 0) {
++                scale *= std::pow(it->contrastSize / it->visualSize, -0.5);
++                scale = std::clamp(scale, minScale, std::min(maxScale, 1.0 / it->extent));
++            }
++            offsetX = std::clamp(-it->centerX * scale, -maxOffset, maxOffset);
++            offsetY = std::clamp(-it->centerY * scale, -maxOffset, maxOffset);
++        }
++    }
++
++    if (!qFuzzyCompare(scale, m_scale) || !qFuzzyCompare(offsetX + 1, m_offsetX + 1) || !qFuzzyCompare(offsetY + 1, m_offsetY + 1)) {
++        m_scale = scale;
++        m_offsetX = offsetX;
++        m_offsetY = offsetY;
++        Q_EMIT metricsChanged();
++    }
++}
+diff --git a/applets/taskmanager/iconmetrics.h b/applets/taskmanager/iconmetrics.h
+new file mode 100644
+index 0000000..2086336
+--- /dev/null
++++ b/applets/taskmanager/iconmetrics.h
+@@ -0,0 +1,86 @@
++/*
++    SPDX-FileCopyrightText: 2026 Kinea contributors
++
++    SPDX-License-Identifier: GPL-2.0-or-later
++*/
++
++#pragma once
++
++#include <QColor>
++#include <QObject>
++#include <QVariant>
++#include <qqmlregistration.h>
++
++/*
++ * Measures an icon's visible artwork, so task icons can be shown at one
++ * consistent visual size whatever padding their icon files have.
++ *
++ * The icon is rendered once at the size it is shown at; pixels with an alpha
++ * of at least 25% count as artwork (soft shadows and glows do not). The
++ * artwork's "visual size" is its longest side relative to the icon size,
++ * times sqrt(coverage), coverage being the share of its bounding box that is
++ * filled: a circle (coverage ~0.79) of the same width as a square looks
++ * smaller, so it ends up ~13% wider, close to the usual icon keylines.
++ * scale = targetSize / visualSize (clamped), and offsetX/offsetY move the
++ * artwork's centre to the icon's centre (fractions of the icon size, after
++ * scaling).
++ *
++ * Contrast: the same measurement is also done counting each pixel by how much
++ * it stands out from backgroundColor (the panel), so artwork that blends into
++ * the panel (e.g. a dark tile on a dark panel) counts as smaller than its
++ * outline. The icon gets more size by sqrt(alpha size / contrast size), but its
++ * outline never grows past the icon's box. Results are cached per icon theme,
++ * icon, size and background colour.
++ */
++class IconMetrics : public QObject
++{
++    Q_OBJECT
++    QML_ELEMENT
++
++    Q_PROPERTY(QVariant source READ source WRITE setSource NOTIFY sourceChanged)
++    Q_PROPERTY(int size READ size WRITE setSize NOTIFY sizeChanged)
++    Q_PROPERTY(qreal devicePixelRatio READ devicePixelRatio WRITE setDevicePixelRatio NOTIFY devicePixelRatioChanged)
++    Q_PROPERTY(qreal targetSize READ targetSize WRITE setTargetSize NOTIFY targetSizeChanged)
++    Q_PROPERTY(QColor backgroundColor READ backgroundColor WRITE setBackgroundColor NOTIFY backgroundColorChanged)
++    Q_PROPERTY(qreal scale READ scale NOTIFY metricsChanged)
++    Q_PROPERTY(qreal offsetX READ offsetX NOTIFY metricsChanged)
++    Q_PROPERTY(qreal offsetY READ offsetY NOTIFY metricsChanged)
++
++public:
++    explicit IconMetrics(QObject *parent = nullptr);
++
++    QVariant source() const;
++    void setSource(const QVariant &source);
++    int size() const;
++    void setSize(int size);
++    qreal devicePixelRatio() const;
++    void setDevicePixelRatio(qreal ratio);
++    qreal targetSize() const;
++    void setTargetSize(qreal target);
++    QColor backgroundColor() const;
++    void setBackgroundColor(const QColor &color);
++
++    qreal scale() const;
++    qreal offsetX() const;
++    qreal offsetY() const;
++
++Q_SIGNALS:
++    void sourceChanged();
++    void sizeChanged();
++    void devicePixelRatioChanged();
++    void targetSizeChanged();
++    void backgroundColorChanged();
++    void metricsChanged();
++
++private:
++    void update();
++
++    QVariant m_source;
++    int m_size = 0;
++    qreal m_devicePixelRatio = 1.0;
++    qreal m_targetSize = 0.83; // Breeze app icons: a 40 px tile in a 48 px icon
++    QColor m_backgroundColor;
++    qreal m_scale = 1.0;
++    qreal m_offsetX = 0.0;
++    qreal m_offsetY = 0.0;
++};
+diff --git a/applets/taskmanager/qml/Task.qml b/applets/taskmanager/qml/Task.qml
+index 6213924..7b5ffc1 100644
+--- a/applets/taskmanager/qml/Task.qml
++++ b/applets/taskmanager/qml/Task.qml
+@@ -867,12 +867,35 @@ PlasmaCore.ToolTipArea {
+         Kirigami.Icon {
+             id: icon
+ 
+-            anchors.fill: parent
++            // Every icon is shown at one visual size, whatever padding its
++            // icon file has: IconMetrics measures the visible artwork once
++            // (cached) and gives the scale and the offset that centres it.
++            // The icon is rendered at that size (not scaled as an image, which
++            // would blur it), centred in the box; at scale 1 it is the
++            // standard snapped icon size, as before.
++            readonly property int baseSize: Kirigami.Units.iconSizes.roundedIconSize(Math.min(parent.width, parent.height))
++            readonly property bool adjusted: Math.abs(iconMetrics.scale - 1) > 0.02
++                || Math.abs(iconMetrics.offsetX) > 0.01 || Math.abs(iconMetrics.offsetY) > 0.01
++
++            width: adjusted ? Math.round(baseSize * iconMetrics.scale) : parent.width
++            height: adjusted ? width : parent.height
++            x: adjusted ? Math.round((parent.width - width) / 2 + iconMetrics.offsetX * baseSize) : 0
++            y: adjusted ? Math.round((parent.height - height) / 2 + iconMetrics.offsetY * baseSize) : 0
++            roundToIconSize: !adjusted
+ 
+             active: task.highlighted
+             enabled: true
+ 
+             source: task.model.decoration
++
++            TaskManagerApplet.IconMetrics {
++                id: iconMetrics
++                source: task.model.decoration
++                size: icon.baseSize
++                devicePixelRatio: icon.Screen.devicePixelRatio
++                // The panel's colour: artwork that blends into it gets more size.
++                backgroundColor: Kirigami.Theme.backgroundColor
++            }
+         }
+ 
+         states: [
+diff --git a/applets/taskmanager/qml/TaskBadgeOverlay.qml b/applets/taskmanager/qml/TaskBadgeOverlay.qml
+index 4dfada9..6907a0d 100644
+--- a/applets/taskmanager/qml/TaskBadgeOverlay.qml
++++ b/applets/taskmanager/qml/TaskBadgeOverlay.qml
+@@ -57,6 +57,10 @@ Item {
+     ShaderEffectSource {
+         id: iconShaderSource
+         sourceItem: icon
++        // An evenly sized icon is smaller than this box and off its origin;
++        // capture the box's area around it, or the shader (which fills the
++        // box) stretches it. Otherwise the icon fills the box: whole item.
++        sourceRect: icon.adjusted ? Qt.rect(-icon.x, -icon.y, root.width, root.height) : Qt.rect(0, 0, 0, 0)
+         hideSource: GraphicsInfo.api !== GraphicsInfo.Software
+     }
+ 
+-- 
+2.55.0
+

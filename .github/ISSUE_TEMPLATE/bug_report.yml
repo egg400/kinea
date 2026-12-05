@@ -1,0 +1,50 @@
+name: Bug report
+description: Something doesn't work or looks wrong in the Kinea session.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting. Problems that turn out to be Plasma bugs are welcome too.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What you did, what you expected, and what happened instead. Screenshots or screen recordings help a lot.
+    validations:
+      required: true
+  - type: dropdown
+    id: setting-off
+    attributes:
+      label: Does it go away with the related Kinea setting turned off?
+      description: Turn off the settings that have to do with the problem, or choose the "Nothing" preset.
+      options:
+        - "Yes, it goes away"
+        - "No, it stays"
+        - "I don't know which setting it is"
+        - "I haven't tried"
+    validations:
+      required: true
+  - type: dropdown
+    id: stock-session
+    attributes:
+      label: Does it also happen in the normal Plasma session?
+      options:
+        - "No, only in the Kinea session"
+        - "Yes, also in the normal session"
+        - "I haven't tried"
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Details
+      description: In the Kinea app, click **Problems → Copy details for a bug report** and paste the result here.
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: more
+    attributes:
+      label: Anything else?
+      description: Your panel layout, number of screens, other customisations, or log output (`journalctl --user -b`).

@@ -1,0 +1,48 @@
+Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
+Upstream-Name: Kinea
+Comment: Kinea ships patched builds of parts of KDE Plasma and KDE Frameworks
+ (built from the distro's source packages with Kinea's patches), modified
+ copies of KWin script effects, and its own code. The patches and build
+ scripts are published with each release.
+
+Files: *
+Copyright: 2026 Kinea contributors
+License: GPL-2.0-or-later
+
+Files: opt/kinea/lib/qt6/plugins/plasma/applets/org.kde.plasma.taskmanager.so
+       opt/kinea/lib/qt6/plugins/plasma/applets/org.kde.panel.so
+       opt/kinea/share/plasma/shells/*
+Copyright: KDE contributors (plasma-desktop), 2026 Kinea contributors
+License: GPL-2.0-or-later
+
+Files: opt/kinea/lib/qt6/plugins/plasma/applets/org.kde.plasma.systemtray.so
+       opt/kinea/lib/qt6/plugins/plasma/applets/org.kde.plasma.digitalclock.so
+Copyright: KDE contributors (plasma-workspace), 2026 Kinea contributors
+License: GPL-2.0-or-later
+
+Files: opt/kinea/lib/qt6/qml/org/kde/ksvg/*
+Copyright: KDE contributors (KSvg), 2026 Kinea contributors
+License: LGPL-2.0-or-later
+
+Files: opt/kinea/lib/qt6/qml/org/kde/plasma/core/*
+Copyright: KDE contributors (libplasma), 2026 Kinea contributors
+License: LGPL-2.0-or-later
+
+Files: opt/kinea/share/kwin-wayland/effects/fadingpopups/*
+       opt/kinea/share/kwin-wayland/effects/squash/*
+       opt/kinea/share/kwin-wayland/effects/maximize/*
+Copyright: KDE contributors (KWin), 2026 Kinea contributors
+License: GPL-2.0-or-later
+
+Files: usr/share/plasma/desktoptheme/Kinea-Dark/*
+       usr/share/plasma/desktoptheme/Kinea-Light/*
+Copyright: KDE Visual Design Group (Breeze Plasma Style), 2026 Kinea contributors
+License: LGPL-2.0-or-later
+
+License: GPL-2.0-or-later
+ On Debian systems, the full text of the GNU General Public License version 2
+ can be found in /usr/share/common-licenses/GPL-2.
+
+License: LGPL-2.0-or-later
+ On Debian systems, the full text of the GNU Library General Public License
+ version 2 can be found in /usr/share/common-licenses/LGPL-2.

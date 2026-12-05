@@ -1,0 +1,7 @@
+# Build trees: KDE sources (with their patch-series git histories), build
+# output, packages. Rebuilt with scripts/build-all.sh.
+/build/
+
+# Notes and tools that are not part of Kinea (machine-specific scripts,
+# store artwork, working notes).
+/private/

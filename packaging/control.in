@@ -1,0 +1,23 @@
+Package: kinea
+Version: @VERSION@
+Architecture: amd64
+Maintainer: Kinea <kinea@localhost>
+Installed-Size: @SIZE@
+Depends: plasma-workspace, plasma-desktop, kwin-wayland, qml6-module-org-kde-kirigami, qml6-module-org-kde-kirigamiaddons-formcard, @SHLIBS@
+Recommends: libnotify-bin
+Section: kde
+Priority: optional
+Description: Livelier, smoother KDE Plasma in its own login session
+ Kinea makes KDE Plasma feel livelier and more responsive: buttons react when
+ you press them, popups appear the moment you click, apps slide into the task
+ manager, and windows minimize and maximize with smoother motion. It also
+ fixes a few long-standing bugs and makes popups open and close faster.
+ .
+ Kinea adds a second login session, "Plasma (Kinea)", that runs the installed
+ Plasma with patched plugins and KWin effects from /opt/kinea. No package is
+ replaced, and the normal Plasma session stays untouched. Every change can be
+ switched off in the Kinea app.
+ .
+ Each build is made for the exact Plasma and Qt versions of one distro
+ release. After a distro update of Plasma or Qt, the Kinea session runs as
+ stock Plasma until a matching Kinea update arrives.

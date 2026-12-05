@@ -1,0 +1,54 @@
+From 7c2984ce0b14a53d73a7ffae7d364a2848c9407f Mon Sep 17 00:00:00 2001
+From: egg400 <156111195+egg400@users.noreply.github.com>
+Date: Wed, 18 Nov 2026 15:13:45 +0100
+Subject: [PATCH 02/10] digitalclock: reset the calendar on show/hide only when
+ it moved
+
+resetToToday() resets the days model, so the Repeater recreates every day cell on each open and close (~50 ms), even when the calendar already shows today.
+---
+ applets/digital-clock/CalendarView.qml | 24 +++++++++++++++++++++++-
+ 1 file changed, 23 insertions(+), 1 deletion(-)
+
+diff --git a/applets/digital-clock/CalendarView.qml b/applets/digital-clock/CalendarView.qml
+index 6f2ebd8..4134430 100644
+--- a/applets/digital-clock/CalendarView.qml
++++ b/applets/digital-clock/CalendarView.qml
+@@ -60,12 +60,34 @@ PlasmaExtras.Representation {
+         monthView.Keys.downPressed(event);
+     }
+ 
++    // The month the calendar showed after it was last reset to today (or
++    // created), so the next show/hide knows whether it has something to reset.
++    property string resetMonth
++    property int resetYear: -1
++
++    function rememberResetView() {
++        resetMonth = monthView.selectedMonth;
++        resetYear = monthView.selectedYear;
++    }
++
++    Component.onCompleted: rememberResetView()
++
+     Connections {
+         target: root
+ 
+         function onExpandedChanged() {
+             // clear all the selections when the plasmoid is showing/hiding
+-            monthView.resetToToday();
++            // Resetting rebuilds every day cell (the days model is reset), so
++            // only do it when there is something to reset: another month or
++            // year, the year/decade view, or another day selected (or the day
++            // has changed since).
++            if (monthView.selectedMonth !== calendar.resetMonth
++                    || monthView.selectedYear !== calendar.resetYear
++                    || monthView.currentIndex !== 0
++                    || !monthView.isToday(monthView.currentDate)) {
++                monthView.resetToToday();
++                calendar.rememberResetView();
++            }
+         }
+     }
+ 
+-- 
+2.55.0
+

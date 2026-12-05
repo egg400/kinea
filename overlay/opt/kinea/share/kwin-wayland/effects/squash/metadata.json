@@ -1,0 +1,21 @@
+{
+    "KPackageStructure": "KWin/Effect",
+    "KPlugin": {
+        "Authors": [
+            {
+                "Email": "rivolaks@hot.ee, vlad.zahorodnii@kde.org",
+                "Name": "Rivo Laks, Vlad Zahorodnii"
+            }
+        ],
+        "Category": "Appearance",
+        "Description": "Windows shrink toward their task manager icon and come back with a smooth curve (Kinea)",
+        "EnabledByDefault": true,
+        "Icon": "preferences-system-windows-effect-squash",
+        "Id": "squash",
+        "License": "GPL",
+        "Name": "Squash (Kinea)"
+    },
+    "X-KDE-Ordering": 60,
+    "X-KWin-Exclusive-Category": "minimize",
+    "X-Plasma-API": "javascript"
+}

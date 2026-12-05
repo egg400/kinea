@@ -1,0 +1,220 @@
+From 55467be747b64bc7b288774a8be6eec97976224e Mon Sep 17 00:00:00 2001
+From: egg400 <156111195+egg400@users.noreply.github.com>
+Date: Sat, 5 Dec 2026 19:20:45 +0100
+Subject: [PATCH 10/10] kinea: neutral hover backgrounds for tray icons
+
+As for panel buttons (plasma-desktop): a plain rounded rectangle in the
+panel's text colour at a low opacity instead of the style's task frames,
+also while an item's popup is open (the arrow for hidden items). Kinea
+setting "No open-popup line" (HideOpenPopupLine): the tray's open-popup
+line (CurrentItemHighLight) is hidden.
+---
+ applets/systemtray/qml/AbstractItem.qml    |  7 +-
+ applets/systemtray/qml/ExpanderArrow.qml   |  8 +-
+ applets/systemtray/qml/HoverBackground.qml | 91 +++++++++-------------
+ applets/systemtray/qml/PlasmoidItem.qml    |  1 +
+ applets/systemtray/qml/main.qml            |  3 +
+ 5 files changed, 52 insertions(+), 58 deletions(-)
+
+diff --git a/applets/systemtray/qml/AbstractItem.qml b/applets/systemtray/qml/AbstractItem.qml
+index fa8398f..7558117 100644
+--- a/applets/systemtray/qml/AbstractItem.qml
++++ b/applets/systemtray/qml/AbstractItem.qml
+@@ -37,6 +37,8 @@ PlasmaCore.ToolTipArea {
+     readonly property bool inVisibleLayout: effectiveStatus === PlasmaCore.Types.ActiveStatus
+ 
+     property bool effectivePressed: false
++    // Kinea: this item's popup is open (set by PlasmoidItem), for HoverBackground.
++    property bool kineaPopupOpen: false
+ 
+     // Keep these in sync with HiddenItems.qml
+     readonly property int margins: Kirigami.Units.smallSpacing
+@@ -62,11 +64,12 @@ PlasmaCore.ToolTipArea {
+     HoverBackground {
+         // The icon is centred in the item (Layout.alignment of iconContainer).
+         anchors.centerIn: parent
+-        contentSize: iconContainer.size
+-        panelThickness: root.vertical ? abstractItem.Window.width : abstractItem.Window.height
++        cellAlong: root.vertical ? abstractItem.height : abstractItem.width
++        cellAcross: root.vertical ? abstractItem.width : abstractItem.height
+         z: -1
+         hovered: hoverHandler.hovered && !abstractItem.inHiddenLayout
+         pressed: (abstractItem.effectivePressed || mouseArea.containsPress) && !abstractItem.inHiddenLayout
++        active: abstractItem.kineaPopupOpen && !abstractItem.inHiddenLayout
+     }
+ 
+     PulseAnimation {
+diff --git a/applets/systemtray/qml/ExpanderArrow.qml b/applets/systemtray/qml/ExpanderArrow.qml
+index e37c65b..4da9494 100644
+--- a/applets/systemtray/qml/ExpanderArrow.qml
++++ b/applets/systemtray/qml/ExpanderArrow.qml
+@@ -61,11 +61,15 @@ PlasmaCore.ToolTipArea {
+ 
+     HoverBackground {
+         anchors.centerIn: parent
+-        contentSize: tooltip.iconSize
+-        panelThickness: tooltip.vertical ? tooltip.Window.width : tooltip.Window.height
++        cellAlong: tooltip.vertical ? tooltip.height : tooltip.width
++        cellAcross: tooltip.vertical ? tooltip.width : tooltip.height
+         z: -1
+         hovered: hoverHandler.hovered
+         pressed: tapHandler.pressed
++        // The hidden-items popup is open, or the popup of a hidden item
++        // (which has no button of its own in the panel).
++        active: systemTrayState.expanded
++            && !(systemTrayState.activeApplet?.parent?.inVisibleLayout ?? false)
+     }
+ 
+     // Press feedback, matching the tray icons (AbstractItem.qml).
+diff --git a/applets/systemtray/qml/HoverBackground.qml b/applets/systemtray/qml/HoverBackground.qml
+index 926ffee..c49eb92 100644
+--- a/applets/systemtray/qml/HoverBackground.qml
++++ b/applets/systemtray/qml/HoverBackground.qml
+@@ -1,81 +1,64 @@
+ /*
++    SPDX-FileCopyrightText: 2026 Kinea contributors
+     SPDX-License-Identifier: LGPL-2.0-or-later
+ */
+ 
+ import QtQuick
+ 
+ import org.kde.kirigami as Kirigami
+-import org.kde.ksvg as KSvg
+ import org.kde.plasma.core as PlasmaCore
+ import org.kde.plasma.plasmoid
+ 
+ import org.eggnos.kinea as Kinea
+ 
+-// Hover/press background for buttons in the panel. It uses the Plasma style's
+-// task manager frames (widgets/tasks), so tray icons get the same hover look as
+-// taskbar entries. A "pressed" frame is used if the style has one; otherwise
+-// the hover frame is shown while pressed too.
++// Hover/press/open background for buttons in the system tray: a neutral
++// rounded rectangle in the panel's text colour at a low opacity, so it is
++// light on dark panels and dark on light ones with any Plasma style, and has
++// no lines of its own that could double the style's "open" indicator. Same
++// look, timing and sizing as panel applets' PanelHoverBackground.qml
++// (plasma-desktop): keep the two in step.
+ //
+-// Sizing: centred where it is placed, and sized like a taskbar entry, i.e.
+-// the content (icon) plus the padding the style's frame declares across the
+-// panel (its content margin hints, which include the frame's transparent
+-// gutter). Along the panel that size is always used; it may reach a little
+-// past a narrow tray cell, which is fine because only the hovered item shows
+-// its background. Across the panel it is limited by the space the panel
+-// window actually has (panelThickness), not by the applet's cell, so thin
+-// panels still get a background larger than the icon; the transparent gutter
+-// may then hang outside the cell.
+-KSvg.FrameSvgItem {
++// Sizing: centred where it is placed; across the panel the cell's thickness
++// plus 2px on each side; along the panel square, but never wider than the
++// cell, so neighbouring backgrounds never overlap (they do fade out).
++Rectangle {
+     id: background
+ 
+     property bool hovered: false
+     property bool pressed: false
++    // The item's popup is open.
++    property bool active: false
+ 
+-    // Size of what the background surrounds, e.g. the icon.
+-    property real contentSize: 0
+-    // Thickness of the panel window across the panel.
+-    property real panelThickness: Infinity
++    // Size of the item's cell along and across the panel.
++    property real cellAlong: 0
++    property real cellAcross: 0
+ 
+     readonly property bool vertical: Plasmoid.formFactor === PlasmaCore.Types.Vertical
+-    readonly property real paddingAcross: vertical ? margins.left + margins.right : margins.top + margins.bottom
+-    // Size along the panel: 1px less padding on each side than across, so
+-    // tray icons stay compact.
+-    readonly property real alongSize: Math.round(contentSize + paddingAcross - 2)
+-    // Size across the panel: keep the visible part (roughly the size minus
+-    // half the padding) about 2px away from the panel window's edges, and
+-    // never smaller than the content (also covers startup, when the window
+-    // size is still 0).
+-    readonly property real acrossSize: Math.round(Math.max(contentSize,
+-        Math.min(contentSize + paddingAcross, panelThickness - 4 + paddingAcross / 2)))
++    readonly property real acrossSize: Math.round(cellAcross + 4)
++    readonly property real alongSize: Math.round(Math.min(acrossSize, cellAlong))
+ 
+     width: vertical ? acrossSize : alongSize
+     height: vertical ? alongSize : acrossSize
++    radius: Kirigami.Units.cornerRadius
+ 
+-    readonly property string locationPrefix: {
+-        switch (Plasmoid.location) {
+-        case PlasmaCore.Types.TopEdge:
+-            return "north-";
+-        case PlasmaCore.Types.LeftEdge:
+-            return "west-";
+-        case PlasmaCore.Types.RightEdge:
+-            return "east-";
+-        default:
+-            return "";
+-        }
+-    }
+-
+-    imagePath: "widgets/tasks"
+-    prefix: pressed
+-        ? [locationPrefix + "pressed", "pressed", locationPrefix + "hover", "hover"]
+-        : [locationPrefix + "hover", "hover"]
++    // Opacity of the text colour: hover 8%, open 11%, pressed 14%.
++    readonly property real targetLevel: !Kinea.Settings.trayFeedback ? 0
++        : pressed ? 0.14 : active ? 0.11 : hovered ? 0.08 : 0
++    property real level: 0
++    color: Qt.alpha(Kirigami.Theme.textColor, level)
++    visible: level > 0
+ 
+-    // Kinea setting "System tray feedback" (Kinea.Settings.trayFeedback).
+-    opacity: Kinea.Settings.trayFeedback && (hovered || pressed) ? 1 : 0
+-    visible: opacity > 0
+-    Behavior on opacity {
+-        NumberAnimation {
+-            duration: Kirigami.Units.shortDuration
+-            easing.type: Easing.OutCubic
+-        }
++    // Quick to appear (and to react to a press), slower to fade out.
++    onTargetLevelChanged: {
++        levelAnimation.stop();
++        levelAnimation.to = targetLevel;
++        levelAnimation.duration = targetLevel > level ? Kirigami.Units.veryShortDuration : Kirigami.Units.shortDuration * 1.5;
++        levelAnimation.start();
++    }
++    NumberAnimation {
++        id: levelAnimation
++        target: background
++        property: "level"
++        easing.type: Easing.OutCubic
+     }
+ }
+diff --git a/applets/systemtray/qml/PlasmoidItem.qml b/applets/systemtray/qml/PlasmoidItem.qml
+index e2377e5..73a000e 100644
+--- a/applets/systemtray/qml/PlasmoidItem.qml
++++ b/applets/systemtray/qml/PlasmoidItem.qml
+@@ -18,6 +18,7 @@ AbstractItem {
+     id: plasmoidContainer
+ 
+     property Item applet: model?.applet ?? null
++    kineaPopupOpen: !!applet && systemTrayState.expanded && systemTrayState.activeApplet === applet
+     text: applet?.Plasmoid.title ?? ""
+ 
+     itemId: applet?.Plasmoid.pluginName ?? ""
+diff --git a/applets/systemtray/qml/main.qml b/applets/systemtray/qml/main.qml
+index 4e38f3b..cc73862 100644
+--- a/applets/systemtray/qml/main.qml
++++ b/applets/systemtray/qml/main.qml
+@@ -124,6 +124,9 @@ ContainmentItem {
+         CurrentItemHighLight {
+             location: Plasmoid.location
+             parent: root
++            // Kinea setting "No open-popup line" (Kinea.Settings.hideOpenPopupLine):
++            // the item's own background (HoverBackground) shows it is open.
++            visible: !(Kinea.Settings.hideOpenPopupLine && Kinea.Settings.trayFeedback)
+         }
+ 
+         DnD.DropArea {
+-- 
+2.55.0
+

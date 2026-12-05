@@ -1,0 +1,148 @@
+From 1cb8454a6b59d47ba06af736222b317bcb5e428c Mon Sep 17 00:00:00 2001
+From: egg400 <156111195+egg400@users.noreply.github.com>
+Date: Sat, 5 Dec 2026 19:20:45 +0100
+Subject: [PATCH 29/31] kinea: neutral hover backgrounds for panel buttons
+
+The panel buttons' hover/press background used the style's task frames,
+which in Breeze bring their own line and doubled the style's open-popup
+indicator. Now it is a plain rounded rectangle in the panel's text colour
+at a low opacity (hover 8%, open 11%, pressed 14%), quick to appear and
+slower to fade out. Same as the system tray's (plasma-workspace).
+---
+ containments/panel/PanelHoverBackground.qml | 100 +++++++-------------
+ 1 file changed, 34 insertions(+), 66 deletions(-)
+
+diff --git a/containments/panel/PanelHoverBackground.qml b/containments/panel/PanelHoverBackground.qml
+index 3047eea..eed6245 100644
+--- a/containments/panel/PanelHoverBackground.qml
++++ b/containments/panel/PanelHoverBackground.qml
+@@ -1,24 +1,24 @@
+ /*
++    SPDX-FileCopyrightText: 2026 Kinea contributors
+     SPDX-License-Identifier: GPL-2.0-or-later
+ */
+ 
+ import QtQuick
+ 
+ import org.kde.kirigami as Kirigami
+-import org.kde.ksvg as KSvg
+-import org.kde.plasma.core as PlasmaCore
+-import org.kde.plasma.plasmoid
+ 
+-// Hover/press background for applets in the panel, drawn with the Plasma
+-// style's task manager frames (widgets/tasks) so panel buttons look like
+-// taskbar entries. Same look and sizing rules as the system tray's
+-// HoverBackground.qml (plasma-workspace).
++// Hover/press/open background for applets in the panel: a neutral rounded
++// rectangle in the panel's text colour at a low opacity, so it is light on
++// dark panels and dark on light ones with any Plasma style, and has no lines
++// of its own that could double the style's "open" indicator. Same look,
++// timing and sizing as the system tray's HoverBackground.qml
++// (plasma-workspace): keep the two in step.
+ //
+-// Sizing: centred where it is placed, the panel's thickness across the panel
+-// (like taskbar entries); along the panel square for icon-like applets, the
+-// applet's length plus the frame's padding across the panel minus 2px for
+-// wider ones.
+-KSvg.FrameSvgItem {
++// Sizing: centred where it is placed; across the panel the applet's cell
++// thickness plus 2px on each side; along the panel square for icon-like
++// applets, and the content plus some room on each side for wider ones such
++// as the clock.
++Rectangle {
+     id: background
+ 
+     property bool hovered: false
+@@ -30,67 +30,35 @@ KSvg.FrameSvgItem {
+     // Size of the applet along and across the panel.
+     property real contentAlong: 0
+     property real contentAcross: 0
+-    // Thickness of the panel.
++    // Unused (kept for the caller).
+     property real panelThickness: 0
+-
+-    readonly property string locationPrefix: {
+-        switch (Plasmoid.location) {
+-        case PlasmaCore.Types.TopEdge:
+-            return "north-";
+-        case PlasmaCore.Types.LeftEdge:
+-            return "west-";
+-        case PlasmaCore.Types.RightEdge:
+-            return "east-";
+-        default:
+-            return "";
+-        }
+-    }
+-    readonly property bool hasPressedFrame: hasElementPrefix(locationPrefix + "pressed") || hasElementPrefix("pressed")
+-
+-    imagePath: "widgets/tasks"
+-    prefix: pressed
+-        ? [locationPrefix + "pressed", "pressed", locationPrefix + "hover", "hover"]
+-        : [locationPrefix + "hover", "hover"]
+-
+-    // Icon-like (roughly square) applet: sized exactly like a taskbar entry,
+-    // whose background is the entry's own size.
++    // Icon-like (roughly square) applet.
+     property bool square: false
+ 
+-    readonly property real paddingAcross: vertical ? margins.left + margins.right : margins.top + margins.bottom
+-    // Across the panel: the panel's thickness, which is what taskbar entries
+-    // get (the task manager fills the area, other applets sit inside the
+-    // panel's applet margins), so the backgrounds of panel buttons and tasks
+-    // keep the same distance to the panel edges. Along the panel: square for
+-    // icon-like applets, like an icon-only taskbar entry, and some room around
+-    // the content for wider applets such as the clock.
+-    readonly property real acrossSize: Math.round(Math.max(contentAcross, panelThickness))
+-    readonly property real alongSize: Math.round(square ? Math.max(contentAlong, acrossSize) : contentAlong + paddingAcross - 2)
++    readonly property real acrossSize: Math.round(contentAcross + 4)
++    readonly property real alongSize: Math.round(square ? Math.max(contentAlong, acrossSize) : contentAlong + 2 * Kirigami.Units.smallSpacing)
+ 
+     width: vertical ? acrossSize : alongSize
+     height: vertical ? alongSize : acrossSize
++    radius: Kirigami.Units.cornerRadius
+ 
+-    opacity: (hovered || pressed || active) ? 1 : 0
+-    visible: opacity > 0
+-    Behavior on opacity {
+-        NumberAnimation {
+-            duration: Kirigami.Units.shortDuration
+-            easing.type: Easing.OutCubic
+-        }
+-    }
++    // Opacity of the text colour: hover 8%, open 11%, pressed 14%.
++    readonly property real targetLevel: pressed ? 0.14 : active ? 0.11 : hovered ? 0.08 : 0
++    property real level: 0
++    color: Qt.alpha(Kirigami.Theme.textColor, level)
++    visible: level > 0
+ 
+-    // Without a "pressed" frame in the style, show the hover frame twice while
+-    // pressed, which gives a stronger version of the same look.
+-    KSvg.FrameSvgItem {
+-        anchors.fill: parent
+-        imagePath: background.imagePath
+-        prefix: background.prefix
+-        opacity: background.pressed && !background.hasPressedFrame ? 1 : 0
+-        visible: opacity > 0
+-        Behavior on opacity {
+-            NumberAnimation {
+-                duration: Kirigami.Units.shortDuration
+-                easing.type: Easing.OutCubic
+-            }
+-        }
++    // Quick to appear (and to react to a press), slower to fade out.
++    onTargetLevelChanged: {
++        levelAnimation.stop();
++        levelAnimation.to = targetLevel;
++        levelAnimation.duration = targetLevel > level ? Kirigami.Units.veryShortDuration : Kirigami.Units.shortDuration * 1.5;
++        levelAnimation.start();
++    }
++    NumberAnimation {
++        id: levelAnimation
++        target: background
++        property: "level"
++        easing.type: Easing.OutCubic
+     }
+ }
+-- 
+2.55.0
+

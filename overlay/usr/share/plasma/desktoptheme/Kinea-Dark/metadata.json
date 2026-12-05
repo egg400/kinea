@@ -1,0 +1,18 @@
+{
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "Kinea contributors"
+            }
+        ],
+        "Category": "",
+        "Description": "Kinea's Plasma Style, based on Breeze (Dark)",
+        "EnabledByDefault": true,
+        "Id": "Kinea-Dark",
+        "License": "LGPL",
+        "Name": "Kinea Dark",
+        "Version": "0.1.0",
+        "Website": ""
+    },
+    "X-Plasma-API": "5.0"
+}

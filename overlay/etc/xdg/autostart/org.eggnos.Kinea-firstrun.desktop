@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Kinea first-run guide
+Comment=Shows Kinea's guide on the first login to the Kinea session
+Exec=/opt/kinea/bin/kinea --first-run
+OnlyShowIn=KDE;
+NoDisplay=true
+X-KDE-autostart-phase=2

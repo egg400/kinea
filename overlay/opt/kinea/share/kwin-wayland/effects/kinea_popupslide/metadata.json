@@ -1,0 +1,13 @@
+{
+    "KPackageStructure": "KWin/Effect",
+    "KPlugin": {
+        "Category": "Appearance",
+        "Description": "Slide panel popups out from under their panel (Kinea)",
+        "EnabledByDefault": true,
+        "Id": "kinea_popupslide",
+        "License": "GPL",
+        "Name": "Popup slide (Kinea)"
+    },
+    "X-KDE-Ordering": 60,
+    "X-Plasma-API": "javascript"
+}

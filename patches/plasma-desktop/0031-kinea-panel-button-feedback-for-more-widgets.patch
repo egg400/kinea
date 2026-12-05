@@ -1,0 +1,67 @@
+From 1ae8f161e234e3f9a3746b7a88d5bdb0504f70fd Mon Sep 17 00:00:00 2001
+From: egg400 <156111195+egg400@users.noreply.github.com>
+Date: Sat, 5 Dec 2026 20:16:59 +0100
+Subject: [PATCH 31/31] kinea: panel button feedback for more widgets
+
+The hover background skipped applets that fill the panel's thickness
+(Layout.fillHeight in a horizontal panel: media player, weather, display
+configuration); only filling the panel's length rules an applet out now.
+Single-button applets that show their full representation in a panel
+(Show Desktop / Minimize All, Trash, Activity Manager, Icon, Keyboard
+Layout, Input Method, Application Dashboard) get it too (hover and press
+only: Minimize All's "active" state lasts until another window is
+activated, so it is not used for the open level).
+---
+ containments/panel/main.qml | 24 +++++++++++++++++++++---
+ 1 file changed, 21 insertions(+), 3 deletions(-)
+
+diff --git a/containments/panel/main.qml b/containments/panel/main.qml
+index 0953035..adc5415 100644
+--- a/containments/panel/main.qml
++++ b/containments/panel/main.qml
+@@ -358,13 +358,28 @@ ContainmentItem {
+                     "org.kde.plasma.pager",
+                     "org.kde.plasma.activitypager",
+                 ]
++                // Applets whose full representation is a single button in a
++                // panel (they never show a compact one there).
++                readonly property var hoverEffectFullButtons: [
++                    "org.kde.plasma.showdesktop",
++                    "org.kde.plasma.minimizeall",
++                    "org.kde.plasma.trash",
++                    "org.kde.plasma.showActivityManager",
++                    "org.kde.plasma.icon",
++                    "org.kde.plasma.keyboardlayout",
++                    "org.kde.plasma.manage-inputmethod",
++                    "org.kde.plasma.kickerdash",
++                ]
+                 // Only for button-like applets: showing their compact
+-                // representation, not filling the panel, not excluded, and not
++                // representation (or a single-button full one), not filling
++                // the panel's length (filling its thickness is normal, e.g.
++                // the media player and the weather), not excluded, and not
+                 // while the panel is being edited.
+                 readonly property bool hoverEffectEnabled: !!applet && !!applet.Plasmoid
+-                    && !wantsToFillWidth && !wantsToFillHeight
++                    && !(root.isHorizontal ? wantsToFillWidth : wantsToFillHeight)
+                     && !hoverEffectExcluded.includes(applet.Plasmoid.pluginName)
+-                    && (applet.compactRepresentationItem?.visible ?? false)
++                    && ((applet.compactRepresentationItem?.visible ?? false)
++                        || hoverEffectFullButtons.includes(applet.Plasmoid.pluginName))
+                     && !Plasmoid.containment.corona.editMode && !Plasmoid.userConfiguring
+                     && Kinea.Settings.panelButtonFeedback // Kinea setting "Panel button feedback"
+                 // Icon-like (roughly square) applets also shrink while pressed,
+@@ -382,7 +397,10 @@ ContainmentItem {
+                     square: container.hoverEffectSquare
+                     hovered: container.hoverEffectEnabled && appletHoverHandler.hovered
+                     pressed: container.hoverEffectEnabled && appletPointHandler.active
++                    // Popup open. An applet showing its full representation
++                    // in the panel (single buttons) is always "expanded".
+                     active: container.hoverEffectEnabled && (container.applet?.expanded ?? false)
++                        && (container.applet?.compactRepresentationItem?.visible ?? false)
+                 }
+ 
+                 // Watches the pointer above the applet without taking events
+-- 
+2.55.0
+

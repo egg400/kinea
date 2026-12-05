@@ -1,0 +1,175 @@
+From 3c3833834ca2ce83e39881647f68dcf43aa7889e Mon Sep 17 00:00:00 2001
+From: egg400 <156111195+egg400@users.noreply.github.com>
+Date: Sat, 5 Dec 2026 18:14:07 +0100
+Subject: [PATCH 26/31] kinea: restore minimized windows on the clicked panel's
+ screen (opt-in)
+
+With "Restore on the clicked screen" (kinearc RestoreOnClickedScreen,
+default off), clicking a minimized window's task sends it to the screen of
+that task manager's panel before restoring it. libtaskmanager has no request
+for this, so the backend binds org_kde_plasma_window_management itself and
+sends send_to_output for the window's uuid. Wayland only.
+---
+ applets/taskmanager/CMakeLists.txt        |  9 ++++
+ applets/taskmanager/backend.cpp           | 55 +++++++++++++++++++++++
+ applets/taskmanager/backend.h             |  5 +++
+ applets/taskmanager/qml/code/TaskTools.js |  4 ++
+ applets/taskmanager/qml/main.qml          |  4 ++
+ 5 files changed, 77 insertions(+)
+
+diff --git a/applets/taskmanager/CMakeLists.txt b/applets/taskmanager/CMakeLists.txt
+index 5de364b..567c492 100644
+--- a/applets/taskmanager/CMakeLists.txt
++++ b/applets/taskmanager/CMakeLists.txt
+@@ -36,6 +36,14 @@ plasma_add_applet(org.kde.plasma.taskmanager
+     GENERATE_APPLET_CLASS
+ )
+ 
++# Kinea: "Restore on the clicked screen" sends windows to the panel's screen.
++find_package(Qt6WaylandClient ${QT_MIN_VERSION} CONFIG REQUIRED)
++find_package(PlasmaWaylandProtocols 1.21.0 REQUIRED)
++qt6_generate_wayland_protocol_client_sources(org.kde.plasma.taskmanager
++    PRIVATE_CODE
++    FILES ${PLASMA_WAYLAND_PROTOCOLS_DIR}/plasma-window-management.xml
++)
++
+ kconfig_add_kcfg_files(org.kde.plasma.taskmanager ${CMAKE_SOURCE_DIR}/kcms/recentFiles/kactivitymanagerd_plugins_settings.kcfgc)
+ 
+ ecm_qt_declare_logging_category(org.kde.plasma.taskmanager
+@@ -48,6 +56,7 @@ target_link_libraries(org.kde.plasma.taskmanager PRIVATE
+                       Qt::Core
+                       Qt::Qml
+                       Qt::Quick
++                      Qt::WaylandClient
+                       Plasma::Activities
+                       Plasma::ActivitiesStats
+                       KF6::ConfigGui
+diff --git a/applets/taskmanager/backend.cpp b/applets/taskmanager/backend.cpp
+index 6516a7e..86c95f6 100644
+--- a/applets/taskmanager/backend.cpp
++++ b/applets/taskmanager/backend.cpp
+@@ -6,6 +6,11 @@
+ 
+ #include "backend.h"
+ 
++#include <QScreen>
++#include <QWaylandClientExtensionTemplate>
++
++#include "qwayland-plasma-window-management.h"
++
+ #include "log_settings.h"
+ #include <KConfigGroup>
+ #include <KDesktopFile>
+@@ -48,6 +53,33 @@ using namespace KAStats::Terms;
+ 
+ static constexpr int NoApplications = 2; // kactivitymanager StatsPlugin WhatToRemember.
+ 
++namespace
++{
++// Kinea: a binding of KWin's window management of our own, only to send
++// windows to another output (libtaskmanager has no request for it).
++class KineaWindowManagement : public QWaylandClientExtensionTemplate<KineaWindowManagement>, public QtWayland::org_kde_plasma_window_management
++{
++public:
++    KineaWindowManagement()
++        : QWaylandClientExtensionTemplate(ORG_KDE_PLASMA_WINDOW_SEND_TO_OUTPUT_SINCE_VERSION)
++    {
++        initialize();
++    }
++    ~KineaWindowManagement() override
++    {
++        if (isActive()) {
++            wl_proxy_destroy(reinterpret_cast<wl_proxy *>(object()));
++        }
++    }
++};
++
++KineaWindowManagement *kineaWindowManagement()
++{
++    static KineaWindowManagement *windowManagement = KWindowSystem::isPlatformWayland() ? new KineaWindowManagement : nullptr;
++    return windowManagement;
++}
++}
++
+ Backend::Backend(QObject *parent)
+     : QObject(parent)
+     , m_actionGroup(new QActionGroup(this))
+@@ -462,6 +494,29 @@ void Backend::setActionGroup(QAction *action) const
+     }
+ }
+ 
++bool Backend::sendToScreen(const QVariant &winIds, const QRect &windowScreenGeometry, QQuickItem *item) const
++{
++    KineaWindowManagement *windowManagement = kineaWindowManagement();
++    if (!windowManagement || !windowManagement->isActive() || !item || !item->window()) {
++        return false;
++    }
++    QScreen *screen = item->window()->screen();
++    if (!screen || screen->geometry() == windowScreenGeometry) {
++        return false;
++    }
++    auto *waylandScreen = screen->nativeInterface<QNativeInterface::QWaylandScreen>();
++    if (!waylandScreen || !waylandScreen->output()) {
++        return false;
++    }
++    const QStringList uuids = winIds.toStringList();
++    for (const QString &uuid : uuids) {
++        ::org_kde_plasma_window *window = windowManagement->get_window_by_uuid(uuid);
++        org_kde_plasma_window_send_to_output(window, waylandScreen->output());
++        org_kde_plasma_window_destroy(window);
++    }
++    return !uuids.isEmpty();
++}
++
+ QRect Backend::globalRect(QQuickItem *item) const
+ {
+     if (!item || !item->window()) {
+diff --git a/applets/taskmanager/backend.h b/applets/taskmanager/backend.h
+index c9a30da..b61771b 100644
+--- a/applets/taskmanager/backend.h
++++ b/applets/taskmanager/backend.h
+@@ -55,6 +55,11 @@ public:
+ 
+     Q_INVOKABLE QRect globalRect(QQuickItem *item) const;
+ 
++    // Kinea: sends the windows to the screen of item's window, if they are
++    // on another screen (windowScreenGeometry). Wayland only; returns
++    // whether anything was sent.
++    Q_INVOKABLE bool sendToScreen(const QVariant &winIds, const QRect &windowScreenGeometry, QQuickItem *item) const;
++
+     Q_INVOKABLE bool isApplication(const QUrl &url) const;
+ 
+     Q_INVOKABLE qint64 parentPid(qint64 pid) const;
+diff --git a/applets/taskmanager/qml/code/TaskTools.js b/applets/taskmanager/qml/code/TaskTools.js
+index 8ec653a..d3c8765 100644
+--- a/applets/taskmanager/qml/code/TaskTools.js
++++ b/applets/taskmanager/qml/code/TaskTools.js
+@@ -211,6 +211,10 @@ function activateTask(index, model, modifiers, task, plasmoid, tasks, windowView
+         }
+     } else {
+         if (model.IsMinimized) {
++            if (tasks.restoresOnClickedScreen) {
++                // Before restoring, so it unminimizes (and animates) here.
++                tasks.backend.sendToScreen(model.WinIdList, model.ScreenGeometry, task);
++            }
+             tasks.tasksModel.requestToggleMinimized(index);
+             tasks.tasksModel.requestActivate(index);
+         } else if (model.IsActive && plasmoid.configuration.minimizeActiveTaskOnClick) {
+diff --git a/applets/taskmanager/qml/main.qml b/applets/taskmanager/qml/main.qml
+index c5641f0..b2cf924 100644
+--- a/applets/taskmanager/qml/main.qml
++++ b/applets/taskmanager/qml/main.qml
+@@ -236,6 +236,10 @@ PlasmoidItem {
+     // icon geometries on Wayland (kept per panel there, so they don't fight),
+     // and empty ones are never reported. Stock: only with a single task
+     // manager (on X11 there is one geometry per window).
++    // Kinea: restoring a minimized window from this task manager brings it
++    // to this panel's screen (TaskTools.activateTask).
++    readonly property bool restoresOnClickedScreen: Kinea.Settings.restoreOnClickedScreen
++        && Qt.platform.pluginName.startsWith("wayland")
+     readonly property bool publishesAllIconGeometries: Kinea.Settings.minimizeTargets
+         && Qt.platform.pluginName.startsWith("wayland")
+ 
+-- 
+2.55.0
+

@@ -1,0 +1,64 @@
+From 329e9b2c0adaea849b556f473ec2d31226d1a9fc Mon Sep 17 00:00:00 2001
+From: egg400 <156111195+egg400@users.noreply.github.com>
+Date: Mon, 30 Nov 2026 20:24:34 +0100
+Subject: [PATCH 05/10] kinea: switch the system tray feedback with a setting
+
+Kinea setting "System tray feedback" (Kinea.Settings.trayFeedback, key
+TrayFeedback, default on). When it is off, tray icons and the expander
+arrow get no hover/press background, and the arrow does not shrink while
+pressed, as in stock Plasma.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ applets/systemtray/qml/ExpanderArrow.qml   | 4 +++-
+ applets/systemtray/qml/HoverBackground.qml | 5 ++++-
+ 2 files changed, 7 insertions(+), 2 deletions(-)
+
+diff --git a/applets/systemtray/qml/ExpanderArrow.qml b/applets/systemtray/qml/ExpanderArrow.qml
+index 37aa866..e37c65b 100644
+--- a/applets/systemtray/qml/ExpanderArrow.qml
++++ b/applets/systemtray/qml/ExpanderArrow.qml
+@@ -11,6 +11,8 @@ import org.kde.kirigami as Kirigami
+ import org.kde.plasma.core as PlasmaCore
+ import org.kde.plasma.plasmoid
+ 
++import org.eggnos.kinea as Kinea
++
+ PlasmaCore.ToolTipArea {
+     id: tooltip
+ 
+@@ -70,7 +72,7 @@ PlasmaCore.ToolTipArea {
+     Item {
+         id: arrowIcons
+         anchors.fill: parent
+-        scale: tapHandler.pressed ? 0.8 : 1
++        scale: tapHandler.pressed && Kinea.Settings.trayFeedback ? 0.8 : 1
+         Behavior on scale {
+             ScaleAnimator {
+                 duration: Kirigami.Units.longDuration
+diff --git a/applets/systemtray/qml/HoverBackground.qml b/applets/systemtray/qml/HoverBackground.qml
+index a099939..926ffee 100644
+--- a/applets/systemtray/qml/HoverBackground.qml
++++ b/applets/systemtray/qml/HoverBackground.qml
+@@ -9,6 +9,8 @@ import org.kde.ksvg as KSvg
+ import org.kde.plasma.core as PlasmaCore
+ import org.kde.plasma.plasmoid
+ 
++import org.eggnos.kinea as Kinea
++
+ // Hover/press background for buttons in the panel. It uses the Plasma style's
+ // task manager frames (widgets/tasks), so tray icons get the same hover look as
+ // taskbar entries. A "pressed" frame is used if the style has one; otherwise
+@@ -67,7 +69,8 @@ KSvg.FrameSvgItem {
+         ? [locationPrefix + "pressed", "pressed", locationPrefix + "hover", "hover"]
+         : [locationPrefix + "hover", "hover"]
+ 
+-    opacity: (hovered || pressed) ? 1 : 0
++    // Kinea setting "System tray feedback" (Kinea.Settings.trayFeedback).
++    opacity: Kinea.Settings.trayFeedback && (hovered || pressed) ? 1 : 0
+     visible: opacity > 0
+     Behavior on opacity {
+         NumberAnimation {
+-- 
+2.55.0
+

@@ -1,0 +1,33 @@
+From 9259b9ec363b78cd4682644036897805f40a160b Mon Sep 17 00:00:00 2001
+From: egg400 <156111195+egg400@users.noreply.github.com>
+Date: Sat, 5 Dec 2026 18:25:36 +0100
+Subject: [PATCH 09/10] kinea: keep the system tray popup clear of every panel
+
+As in plasma-desktop's CompactApplet: Kinea.Popups.avoidPanels sets the
+popup's restrictedPopupGeometry to the screen's available area. Kinea
+setting "Popups avoid all panels" (PopupsAvoidPanels).
+---
+ applets/systemtray/qml/main.qml | 7 +++++++
+ 1 file changed, 7 insertions(+)
+
+diff --git a/applets/systemtray/qml/main.qml b/applets/systemtray/qml/main.qml
+index d3cae0a..4e38f3b 100644
+--- a/applets/systemtray/qml/main.qml
++++ b/applets/systemtray/qml/main.qml
+@@ -320,6 +320,13 @@ ContainmentItem {
+             visible: systemTrayState.expanded
+             appletInterface: root
+ 
++            // Stay clear of every panel on the screen, not only the tray's own.
++            // Kinea setting "Popups avoid all panels" (Kinea.Settings.popupsAvoidPanels):
++            // off = stock placement.
++            readonly property bool kineaAvoidsPanels: Kinea.Settings.popupsAvoidPanels
++            onKineaAvoidsPanelsChanged: Kinea.Popups.avoidPanels(dialog, Plasmoid, kineaAvoidsPanels)
++            Component.onCompleted: Kinea.Popups.avoidPanels(dialog, Plasmoid, kineaAvoidsPanels)
++
+             backgroundHints: (Plasmoid.containmentDisplayHints & PlasmaCore.Types.ContainmentPrefersOpaqueBackground) ? PlasmaCore.AppletPopup.SolidBackground : PlasmaCore.AppletPopup.StandardBackground
+ 
+             // Frame first, content after (see PlasmoidPopupsContainer):
+-- 
+2.55.0
+

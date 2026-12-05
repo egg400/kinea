@@ -1,0 +1,88 @@
+# Kinea
+
+A livelier, smoother KDE Plasma.
+
+Kinea is a set of small patches on top of stock KDE Plasma: buttons and icons
+react when you press them, popups appear the moment you click and slide in
+from their panel, apps slide into the task manager, windows minimize and
+maximize with smoother curves, and a number of long-standing Plasma bugs are
+fixed. Every change can be switched on or off in the Kinea app, and presets
+cover the common choices (everything, bug fixes only, or nothing).
+
+> Kinea is an independent project. It is not made, endorsed or supported by
+> KDE e.V. or the KDE community. Please don't report problems you see in the
+> Kinea session to KDE unless they also happen in the normal Plasma session.
+
+## How it works
+
+- **Its own session.** Kinea installs next to Plasma and never replaces your
+  distribution's Plasma packages. Its patched plugins live in `/opt/kinea`
+  and are only loaded in the **Plasma (Kinea)** session. The normal Plasma
+  session stays stock: to go back, choose "Plasma" on the login screen.
+- **Built for one Plasma version at a time.** The patched parts use Plasma's
+  and Qt's private interfaces, so each Kinea build matches exact package
+  versions. When your distribution updates Plasma before Kinea is updated,
+  the Kinea session notices at login and runs as stock Plasma until the next
+  Kinea update. Distributions with fixed releases (Kubuntu, Fedora) suit
+  Kinea better than rolling ones, where this happens more often.
+- **Settings apply live.** The Kinea app writes `~/.config/kinearc` and
+  KWin's effect options; the patched code follows them without a restart.
+
+## Supported systems
+
+| Distribution | Plasma | Status |
+|---|---|---|
+| Kubuntu 26.10 | 6.7.5 | Supported |
+| Fedora | – | Planned |
+
+Wayland only.
+
+## Installing
+
+Kinea is distributed through [Eggnos Apps](https://apps.eggnos.org). See
+the [Kinea documentation](https://docs.eggnos.org/book/kinea) for installing,
+the settings, and fixing problems.
+
+## Reporting problems
+
+1. Turn off the Kinea settings that have to do with the problem, or choose
+   the "Nothing" preset. If the problem goes away, Kinea causes it.
+2. Try the normal Plasma session. If it happens there too, it's a Plasma bug;
+   you can report it to [KDE](https://bugs.kde.org) as well.
+3. [Open an issue](../../issues/new/choose). The Kinea app's
+   **Problems → Copy details for a bug report** button copies the versions
+   and settings an issue needs.
+
+Problems that turn out to be Plasma bugs are welcome here too.
+
+## Repository layout
+
+| Path | What it is |
+|---|---|
+| `patches/` | Patch series per KDE source package (`git format-patch`), applied to the distribution's source |
+| `overlay/` | Files installed as they are: the session, `startkinea`, KWin script effects, the Kinea Plasma Styles |
+| `src/kinea-app/` | The Kinea app (settings, presets, first-run guide); Qt Quick with Kirigami |
+| `src/kinea-qml/` | The `org.eggnos.kinea` QML module the patched QML reads its settings from |
+| `packaging/` | Debian package metadata and changelog |
+| `scripts/` | Build scripts (run in a Kubuntu build container) |
+| `docs/patch-map.md` | Every setting and the patches behind it |
+
+The developer documentation (how the session starts, the runtime settings, a
+reference of every patch) is in the
+[For developers](https://docs.eggnos.org/book/kinea) chapter of the docs.
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## Licence
+
+Kinea's own code, the patches to Plasma and the modified KWin effects are
+licensed under the GNU General Public License, version 2 or later
+([LICENSE](LICENSE)). The patches to KSvg and libplasma and the Kinea Plasma
+Styles (based on Breeze) are licensed under the GNU Library General Public
+License, version 2 or later
+([LICENSES/LGPL-2.0-or-later.txt](LICENSES/LGPL-2.0-or-later.txt)), like the
+code they change.
+
+KDE and Plasma are trademarks of KDE e.V.

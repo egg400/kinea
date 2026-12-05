@@ -1,0 +1,63 @@
+From 3b918f2212b58884018b390a62c30798b7e7fd90 Mon Sep 17 00:00:00 2001
+From: egg400 <156111195+egg400@users.noreply.github.com>
+Date: Wed, 18 Nov 2026 15:13:45 +0100
+Subject: [PATCH 08/31] panel popups: drop the transient parent while hidden
+ instead of disabling the content
+
+Disabling the popup's content while it is hidden (the QTBUG-146992 workaround) makes every Kirigami theme in the popup switch colour group on each open and close: up to ~150 ms of main thread time. Hidden popups now have no transient parent instead, so they no longer report being active.
+---
+ .../contents/applet/CompactApplet.qml         | 27 ++++++++++++++++---
+ 1 file changed, 24 insertions(+), 3 deletions(-)
+
+diff --git a/desktoppackage/contents/applet/CompactApplet.qml b/desktoppackage/contents/applet/CompactApplet.qml
+index 1aba2a5..c67f123 100644
+--- a/desktoppackage/contents/applet/CompactApplet.qml
++++ b/desktoppackage/contents/applet/CompactApplet.qml
+@@ -221,8 +221,25 @@ PlasmaCore.ToolTipArea {
+ 
+         property var oldStatus: PlasmaCore.Types.UnknownStatus
+ 
++        // Workaround for QTBUG-146992: while hidden, the popup has no transient
++        // parent, so it does not report being active when another popup of the
++        // same panel has focus. It is set again on every show (and on resizes),
++        // before the window is mapped. Cleared later, never synchronously: the
++        // positioning code sets the transient parent and uses it right after.
++        function dropTransientParentWhileHidden() {
++            if (!dialog.visible && dialog.transientParent) {
++                dialog.transientParent = null;
++            }
++        }
++        onTransientParentChanged: () => {
++            if (!dialog.visible && dialog.transientParent) {
++                Qt.callLater(dialog.dropTransientParentWhileHidden);
++            }
++        }
++
+         onVisibleChanged: {
+             if (!visible) {
++                Qt.callLater(dropTransientParentWhileHidden);
+                 expandedSync.restart();
+                 Plasmoid.status = oldStatus;
+             } else {
+@@ -240,11 +257,15 @@ PlasmaCore.ToolTipArea {
+             focus: true
+ 
+ 
+-            // Workaround for QTBUG-146992
++            // Workaround for QTBUG-146992 (hidden windows with a transient
++            // parent report being active, so their window shortcuts can fire):
++            // see onTransientParentChanged on the dialog. Disabling this item
++            // while hidden worked too, but it made every item in the popup
++            // switch colours on each open and close, which costs up to
++            // ~150 ms of main thread time with larger popups.
+             // https://qt-project.atlassian.net/browse/QTBUG-146992
+             // https://codereview.qt-project.org/c/qt/qtbase/+/738776
+-            enabled: dialog.visible
+-            
++
+             Keys.onEscapePressed: {
+                 root.plasmoidItem.expanded = false;
+             }
+-- 
+2.55.0
+

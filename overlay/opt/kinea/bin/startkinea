@@ -1,0 +1,67 @@
+#!/bin/sh
+# Start Plasma (Wayland) with the Kinea overlay in front of the stock files.
+# The stock session ("Plasma (Wayland)") never runs this script.
+#
+# Version guard: /opt/kinea/stamp lists the stock package versions the
+# overlay was built against ("package version" per line). If any installed
+# version differs (e.g. after a Plasma update), the session starts WITHOUT the
+# overlay, i.e. as stock Plasma, and kinea-notify shows a notification.
+
+OVERLAY=/opt/kinea
+STAMP=$OVERLAY/stamp
+
+log() {
+    logger -t kinea -- "$*" 2>/dev/null || true
+}
+
+# XDG_DATA_DIRS for the session, before the overlay is put in front of it.
+# It may be unset at this point, depending on the login shell: SDDM starts the
+# session through it, and e.g. zsh does not read /etc/profile.d/flatpak.sh,
+# which adds Flatpak's export folders (without them, Flatpak apps lose their
+# .desktop files: no names/icons in the task manager). So start from the
+# current value (or the XDG default) and pass it through the user-environment
+# generators systemd runs for every user session (e.g. 60-flatpak), in order,
+# taking the XDG_DATA_DIRS each one prints.
+session_data_dirs() {
+    dirs=$(printf '%s' "${XDG_DATA_DIRS:-}" | tr ':' '\n' | grep -vx "$OVERLAY/share" | grep -v '^$' | paste -sd: -)
+    [ -n "$dirs" ] || dirs=/usr/local/share:/usr/share
+    for gen in $(ls -1 /usr/lib/systemd/user-environment-generators/* /etc/systemd/user-environment-generators/* 2>/dev/null \
+                 | awk -F/ '{ print $NF "\t" $0 }' | sort | cut -f2); do
+        [ -x "$gen" ] || continue
+        out=$(XDG_DATA_DIRS="$dirs" "$gen" 2>/dev/null | sed -n 's/^XDG_DATA_DIRS=//p' | tail -n 1 | sed 's/^"//; s/"$//')
+        [ -n "$out" ] && dirs=$out
+    done
+    printf '%s' "$dirs"
+}
+
+mismatch=""
+if [ -r "$STAMP" ]; then
+    while read -r pkg want _rest; do
+        case "$pkg" in ''|'#'*) continue ;; esac
+        have=$(dpkg-query -W -f='${Version}' "$pkg" 2>/dev/null) || have="not-installed"
+        if [ "$have" != "$want" ]; then
+            mismatch="$mismatch $pkg (built for $want, installed $have);"
+        fi
+    done < "$STAMP"
+else
+    mismatch=" stamp file $STAMP is missing;"
+fi
+
+export KINEA_SESSION=1
+
+if [ -z "$mismatch" ]; then
+    export KINEA_OVERLAY=on
+    # Patched Qt plugins (applets, KWin effect plugins) are found before the stock ones.
+    export QT_PLUGIN_PATH="$OVERLAY/lib/qt6/plugins${QT_PLUGIN_PATH:+:$QT_PLUGIN_PATH}"
+    # Patched QML modules (KSvg's org.kde.ksvg) are found before the stock ones.
+    export QML_IMPORT_PATH="$OVERLAY/lib/qt6/qml${QML_IMPORT_PATH:+:$QML_IMPORT_PATH}"
+    # Data files (KWin script effects) are found before the stock ones.
+    export XDG_DATA_DIRS="$OVERLAY/share:$(session_data_dirs)"
+    log "overlay ON"
+else
+    export KINEA_OVERLAY=off
+    export KINEA_GUARD_REASON="${mismatch# }"
+    log "overlay OFF, version mismatch:$mismatch"
+fi
+
+exec /usr/bin/startplasma-wayland "$@"

@@ -1,0 +1,6 @@
+[Desktop Entry]
+Exec=/usr/lib/x86_64-linux-gnu/libexec/plasma-dbus-run-session-if-needed /opt/kinea/bin/startkinea
+TryExec=/opt/kinea/bin/startkinea
+DesktopNames=KDE
+Name=Plasma (Kinea)
+Comment=KDE Plasma with Kinea

@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Kinea
+GenericName=Plasma Animations and Fixes
+Comment=Choose what Kinea changes in KDE Plasma
+Exec=/opt/kinea/bin/kinea
+Icon=org.eggnos.Kinea
+Categories=Qt;KDE;Settings;DesktopSettings;
+Keywords=animation;motion;effects;plasma;panel;popup;taskbar;
+OnlyShowIn=KDE;
+StartupNotify=true

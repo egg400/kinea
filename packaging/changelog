@@ -1,0 +1,241 @@
+kinea (0.1.0-26~ubuntu26.10) stonking; urgency=low
+
+  * Kinea app: new preset "Nothing" (everything off, choose yourself).
+  * First-run guide: new page "How Kinea Works" (its own session, going
+    back, why Kinea pauses after Plasma updates, which distributions suit
+    it, what to do about problems). The guide also opens when Kinea is
+    first started in the normal Plasma session, and says to log out.
+  * Settings: new "Problems" section with a button that copies the
+    details a bug report needs; "Log Out…" in the normal session; the
+    animation speed button opens the Animations page; the version shows
+    the package revision; licence text says "version 2 or later".
+
+ -- Kinea <kinea@localhost>  Sun, 06 Dec 2026 00:29:11 +0100
+
+kinea (0.1.0-25~ubuntu26.10) stonking; urgency=low
+
+  * Code cleanup before release: comments describe the code as it is,
+    effect names and descriptions match what the effects do ("Squash
+    (Kinea)"), no more references to the pre-release plasma-anim package.
+    No changes in behaviour.
+
+ -- Kinea <kinea@localhost>  Sat, 05 Dec 2026 23:52:11 +0100
+
+kinea (0.1.0-24~ubuntu26.10) stonking; urgency=low
+
+  * New fix "Tooltips line up with side panels" (on by default): tooltips
+    of a panel at the side of the screen next to a full-width top or
+    bottom panel sat too high (or low) by that panel's thickness, also in
+    stock Plasma.
+
+ -- Kinea <kinea@localhost>  Sat, 05 Dec 2026 23:20:51 +0100
+
+kinea (0.1.0-23~ubuntu26.10) stonking; urgency=low
+
+  * Popup slide: a popup that touches two panels (Kickoff at the top of a
+    left panel, under a top panel) slides in from the panel that was
+    clicked, instead of sometimes from the other one. Opened from the
+    keyboard, it uses the panel of the last click at that place.
+
+ -- Kinea <kinea@localhost>  Sat, 05 Dec 2026 23:01:46 +0100
+
+kinea (0.1.0-22~ubuntu26.10) stonking; urgency=low
+
+  * Fix plasmashell still crashing when it quits while tasks show unread
+    badges: the task frame crossfade's texture sources are now items in
+    the tree, as in the badge overlay; outside the tree their reference to
+    the panel window outlived it.
+
+ -- Kinea <kinea@localhost>  Sat, 05 Dec 2026 20:56:16 +0100
+
+kinea (0.1.0-21~ubuntu26.10) stonking; urgency=low
+
+  * Panel button feedback for more widgets: the media player, weather,
+    display configuration and other widgets that fill the panel's height,
+    and single-button widgets such as Show Desktop / Minimize All, Trash
+    and Icon (hover and press).
+
+ -- Kinea <kinea@localhost>  Sat, 05 Dec 2026 20:16:59 +0100
+
+kinea (0.1.0-20~ubuntu26.10) stonking; urgency=low
+
+  * Fix plasmashell crashing when it quits (logout, restart) after apps
+    were closed: the task frame crossfade's texture sources (0.1.0-15)
+    kept a reference to the panel window; they now exist only while a
+    fade runs.
+
+ -- Kinea <kinea@localhost>  Sat, 05 Dec 2026 20:01:03 +0100
+
+kinea (0.1.0-19~ubuntu26.10) stonking; urgency=low
+
+  * New visual tweak "No open-popup line" (on by default): while a widget's
+    popup is open, its button is marked by Kinea's background only, without
+    the Plasma style's line (panel buttons and system tray).
+
+ -- Kinea <kinea@localhost>  Sat, 05 Dec 2026 19:29:03 +0100
+
+kinea (0.1.0-18~ubuntu26.10) stonking; urgency=low
+
+  * Panel button and system tray feedback: a neutral rounded background in
+    the panel's text colour (hover, pressed, popup open) instead of the
+    style's task frames, so it looks the same with every style and no
+    longer doubles Breeze's open-popup line. The style's open-popup line on
+    panel buttons is shown again.
+  * The hover style prototypes of 0.1.0-16/-17 are removed.
+
+ -- Kinea <kinea@localhost>  Sat, 05 Dec 2026 19:20:45 +0100
+
+kinea (0.1.0-17~ubuntu26.10) stonking; urgency=low
+
+  * Prototype: hover styles for panel widgets and tray icons (glow, grow,
+    underline pill, accent tint; kinearc HoverGlow, HoverGrow,
+    HoverUnderline, HoverTint, all off by default for now).
+
+ -- Kinea <kinea@localhost>  Sat, 05 Dec 2026 19:07:52 +0100
+
+kinea (0.1.0-16~ubuntu26.10) stonking; urgency=low
+
+  * Prototype: tray icons can tint towards the accent colour on hover
+    (kinearc TrayHoverTint, off by default for now).
+
+ -- Kinea <kinea@localhost>  Sat, 05 Dec 2026 18:57:58 +0100
+
+kinea (0.1.0-15~ubuntu26.10) stonking; urgency=low
+
+  * Task frame fades: no more flicker with translucent task backgrounds
+    (Breeze, Kubuntu). The two states are now mixed by a small shader
+    instead of drawing the new one over the old one.
+
+ -- Kinea <kinea@localhost>  Sat, 05 Dec 2026 18:41:09 +0100
+
+kinea (0.1.0-14~ubuntu26.10) stonking; urgency=low
+
+  * Minimize/restore animation: the small window at the icon stays on the
+    icon's screen, so it no longer shows on the next monitor when the icon
+    is near the edge between them.
+
+ -- Kinea <kinea@localhost>  Sat, 05 Dec 2026 18:32:45 +0100
+
+kinea (0.1.0-13~ubuntu26.10) stonking; urgency=low
+
+  * New fix "Popups avoid all panels" (on by default): widget popups stay
+    clear of every panel on their screen, not only the one they open from
+    (system tray popup included).
+
+ -- Kinea <kinea@localhost>  Sat, 05 Dec 2026 18:21:48 +0100
+
+kinea (0.1.0-12~ubuntu26.10) stonking; urgency=low
+
+  * New opt-in setting "Restore on the clicked screen" (Behaviour, off by
+    default): clicking a minimized app in a task manager brings it to that
+    panel's screen. Wayland only.
+  * Kinea app: settings can now default to off; opt-in settings are left
+    alone by the presets and the first-run guide.
+
+ -- Kinea <kinea@localhost>  Sat, 05 Dec 2026 18:14:08 +0100
+
+kinea (0.1.0-11~ubuntu26.10) stonking; urgency=low
+
+  * Reliable minimize animation: the fallback of -10 had no effect, as
+    libtaskmanager publishes the geometry of the delegate item and ignores
+    the rect passed in. While the task's appear animation is stuck at 0 px
+    (a hidden panel gets no frame callbacks, so its animations do not run),
+    a hidden stand-in item of a finished task's size at the task's slot is
+    passed as the delegate, so the window shrinks to icon size.
+
+ -- Kinea <kinea@localhost>  Fri, 04 Dec 2026 17:43:31 +0100
+
+kinea (0.1.0-10~ubuntu26.10) stonking; urgency=low
+
+  * Reliable minimize animation: a window opened on, or moved to, a screen
+    whose panel is hidden (e.g. behind a maximized window) no longer
+    minimizes into the panel on another screen. A hidden panel is not laid
+    out, so its new task has no geometry yet; the task list's area is
+    reported until the panel shows.
+
+ -- Kinea <kinea@localhost>  Fri, 04 Dec 2026 17:39:20 +0100
+
+kinea (0.1.0-9~ubuntu26.10) stonking; urgency=low
+
+  * Reliable minimize animation: also fixes windows minimizing into the
+    panel on another screen. KWin only considers panels that reported the
+    window's icon; a task now reports again when its window becomes active,
+    is minimized or restored, or changes screen, and when the panel window
+    is shown. The bulk report no longer skips the last task in the list.
+
+ -- Kinea <kinea@localhost>  Fri, 04 Dec 2026 17:22:02 +0100
+
+kinea (0.1.0-8~ubuntu26.10) stonking; urgency=low
+
+  * New fix "Reliable minimize animation" (MinimizeTargets): task managers
+    keep KWin's minimize targets up to date on Wayland. A new task was
+    reported once while still 0 px wide (opening animated), and with a
+    task manager on each screen never again, so windows sometimes vanished
+    at once instead of minimizing into their icon.
+
+ -- Kinea <kinea@localhost>  Fri, 04 Dec 2026 17:12:54 +0100
+
+kinea (0.1.0-7~ubuntu26.10) stonking; urgency=low
+
+  * Popup slide (Distance=Panel): a popup slides back to the panel it came
+    from. The panel is found when the popup opens and kept for its close;
+    a panel that hides itself (dodge windows, auto-hide) was already gone
+    at close time, and the popup slid toward a panel on the other side of
+    the screen. Only a dock right next to the popup (48 px) counts as its
+    panel.
+
+ -- Kinea <kinea@localhost>  Fri, 04 Dec 2026 16:30:36 +0100
+
+kinea (0.1.0-6~ubuntu26.10) stonking; urgency=low
+
+  * Panel button feedback: the stock open-popup bar (widgets/tabbar
+    active-tab) is hidden while the setting is on. Kinea's button
+    background already stays visible while the popup is open, and the bar
+    didn't shrink with the pressed button, so a second bar showed.
+
+ -- Kinea <kinea@localhost>  Tue, 01 Dec 2026 18:23:36 +0100
+
+kinea (0.1.0-5~ubuntu26.10) stonking; urgency=low
+
+  * Even icon sizes: task icons with an unread-count badge (Vesktop, Teams)
+    are no longer stretched. The badge overlay captured only the resized
+    icon and drew it over the whole icon box; it now captures the box's
+    area around the icon.
+
+ -- Kinea <kinea@localhost>  Tue, 01 Dec 2026 18:14:23 +0100
+
+kinea (0.1.0-4~ubuntu26.10) stonking; urgency=low
+
+  * Kinea's own Plasma Style, Kinea Dark and Kinea Light (based on Breeze),
+    installed in /usr/share/plasma/desktoptheme/ so it also works in the
+    normal Plasma session; removed with the package.
+  * Kinea app: the first-run guide asks whether to use it (default: keep
+    the current style), and the settings have a Plasma Style section. The
+    style in use before is remembered and can be restored.
+
+ -- Kinea <kinea@localhost>  Tue, 01 Dec 2026 16:55:11 +0100
+
+kinea (0.1.0-3~ubuntu26.10) stonking; urgency=low
+
+  * Kinea app: switching presets back and forth works. Kirigami Addons'
+    form delegates replace a binding on checked/currentIndex with a plain
+    value after the first change, so the preset radios (and the switches
+    and drop-downs after a preset change) stopped following the settings;
+    they are now set by change handlers instead.
+  * New development option kinea --run-qml <file>.
+
+ -- Kinea <kinea@localhost>  Tue, 01 Dec 2026 16:27:32 +0100
+
+kinea (0.1.0-1~ubuntu26.10) stonking; urgency=low
+
+  * First version under the name Kinea (was the local plasma-anim overlay,
+    last 6.7.5+anim58; its history is in packaging/changelog-plasma-anim
+    in the source).
+  * Package kinea (replaces plasma-anim), installed in /opt/kinea; login
+    session "Plasma (Kinea)" (kinea.desktop, startkinea); environment
+    KINEA_SESSION, KINEA_OVERLAY, KINEA_GUARD_REASON; KWin effect
+    kinea_popupslide (was plasmaanim_popupslide).
+  * Every change can be switched off in the Kinea app, with presets and a
+    first-run guide.
+
+ -- Kinea <kinea@localhost>  Mon, 30 Nov 2026 22:25:21 +0100

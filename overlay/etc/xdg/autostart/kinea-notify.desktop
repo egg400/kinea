@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Kinea version check
+Comment=Tells you when Kinea runs as stock Plasma after a Plasma update
+Exec=/opt/kinea/bin/kinea-notify
+OnlyShowIn=KDE;
+NoDisplay=true
+X-KDE-autostart-phase=2

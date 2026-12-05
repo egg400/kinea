@@ -1,0 +1,166 @@
+From 0595c7641719f42d7dd069c5a8a6c2ee120f898e Mon Sep 17 00:00:00 2001
+From: egg400 <156111195+egg400@users.noreply.github.com>
+Date: Sat, 14 Nov 2026 20:12:48 +0100
+Subject: [PATCH 03/31] taskmanager: animate the task frame between states
+
+The task frame switched instantly between its elements (normal, focus,
+minimized, attention, launcher, and their -hover variants), so hovering a
+task or a window becoming active had no animation.
+
+Draw the frame with two copies and fade only what changes, with OutCubic:
+when something is added (a more prominent state, or hover starts), the old
+element stays below and the new one fades in on top; when something is
+removed, the new element is shown below and the old one fades out on top.
+Parts both elements share, such as the state indicator, therefore stay
+solid. (A plain crossfade made them dim to about 75% mid-transition, which
+looked like flicker.) A change back while a fade runs reverses it from
+where it is. Hover changes use Kirigami.Units.shortDuration, state changes
+Kirigami.Units.longDuration. Nothing is animated while the task is being
+created or when animations are disabled. The original frame keeps its role
+for state, drag handling and geometry but is no longer drawn itself;
+layout metrics come from taskFrame, so sizes are unaffected.
+
+Prefixes are always copied as JS arrays (prefixCopy()): FrameSvgItem.prefix
+reads back as a QStringList, and FrameSvgItem::setPrefix() tries a QString
+conversion first, which turns a multi-element QStringList into "" and
+draws nothing.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ applets/taskmanager/qml/Task.qml | 101 +++++++++++++++++++++++++++++++
+ 1 file changed, 101 insertions(+)
+
+diff --git a/applets/taskmanager/qml/Task.qml b/applets/taskmanager/qml/Task.qml
+index 5f52583..2f6949a 100644
+--- a/applets/taskmanager/qml/Task.qml
++++ b/applets/taskmanager/qml/Task.qml
+@@ -459,6 +459,58 @@ PlasmaCore.ToolTipArea {
+         }
+     }
+ 
++    // Animated display of the task frame. The frame (below) keeps its role
++    // for state, drag handling and geometry but is not drawn itself; these two
++    // copies draw it. Normally lowerFrame shows the current element and
++    // upperFrame is hidden. When the element changes (hover, active, minimized,
++    // attention, ...), only what changes fades, so parts both elements share
++    // (e.g. the state indicator) stay solid instead of dimming mid-crossfade:
++    // - something is added (more prominent state, hover starts): the old
++    //   element stays in lowerFrame and the new one fades in on top;
++    // - something is removed: the new element is shown in lowerFrame and the
++    //   old one fades out on top.
++    // A change back while a fade is running reverses it from where it is.
++    // Hover changes use Kirigami.Units.shortDuration, state changes
++    // Kirigami.Units.longDuration. Layout metrics come from taskFrame, so this
++    // does not affect sizes.
++    KSvg.FrameSvgItem {
++        id: lowerFrame
++        anchors.fill: frame
++        imagePath: frame.imagePath
++        // Set in Component.onCompleted and onPrefixChanged.
++    }
++
++    KSvg.FrameSvgItem {
++        id: upperFrame
++        anchors.fill: frame
++        imagePath: frame.imagePath
++        opacity: 0
++        visible: opacity > 0
++    }
++
++    NumberAnimation {
++        id: frameFade
++        target: upperFrame
++        property: "opacity"
++        easing.type: Easing.OutCubic
++        onFinished: {
++            lowerFrame.prefix = task.prefixCopy(frame.prefix);
++            upperFrame.opacity = 0;
++        }
++    }
++
++    // FrameSvgItem.prefix must be given a JS array. Reading it back yields a
++    // QStringList, and FrameSvgItem::setPrefix() tries a QString conversion
++    // first, which turns a multi-element QStringList into "" (nothing drawn).
++    function prefixCopy(prefix): var {
++        return Array.from(prefix);
++    }
++
++    function frameRank(base: string, hovered: bool): int {
++        const ranks = {"": 0, "normal": 1, "minimized": 1, "focus": 2, "attention": 3};
++        return (ranks[base] ?? 1) * 2 + (hovered ? 1 : 0);
++    }
++
+     KSvg.FrameSvgItem {
+         id: frame
+ 
+@@ -471,11 +523,56 @@ PlasmaCore.ToolTipArea {
+             rightMargin: ((task.inPopup || task.tasksRoot.vertical) && taskList.columns > 1) ? TaskManagerApplet.LayoutMetrics.iconMargin : 0
+         }
+ 
++        // Drawn by lowerFrame/upperFrame instead.
++        opacity: 0
++
+         imagePath: "widgets/tasks"
+         property bool isHovered: task.highlighted && Plasmoid.configuration.taskHoverEffect
+         property string basePrefix: "normal"
+         prefix: isHovered ? TaskManagerApplet.TaskTools.taskPrefixHovered(basePrefix, Plasmoid.location) : TaskManagerApplet.TaskTools.taskPrefix(basePrefix, Plasmoid.location)
+ 
++        // State before the current prefix, for the fade.
++        property var lastPrefix: null
++        property string lastBasePrefix: basePrefix
++        property bool lastHovered: isHovered
++
++        onPrefixChanged: {
++            const key = JSON.stringify(prefix);
++            const changed = lastPrefix !== null && key !== JSON.stringify(lastPrefix);
++            if (changed && task.completed && Kirigami.Units.longDuration > 0) {
++                const duration = basePrefix !== lastBasePrefix ? Kirigami.Units.longDuration : Kirigami.Units.shortDuration;
++                if (frameFade.running && key === JSON.stringify(upperFrame.prefix)) {
++                    // Back to the element on top: fade it (back) in from here.
++                    frameFade.stop();
++                    frameFade.to = 1;
++                } else if (frameFade.running && key === JSON.stringify(lowerFrame.prefix)) {
++                    // Back to the element below: fade the top one out from here.
++                    frameFade.stop();
++                    frameFade.to = 0;
++                } else {
++                    frameFade.stop();
++                    if (task.frameRank(basePrefix, isHovered) >= task.frameRank(lastBasePrefix, lastHovered)) {
++                        lowerFrame.prefix = task.prefixCopy(lastPrefix);
++                        upperFrame.prefix = task.prefixCopy(prefix);
++                        upperFrame.opacity = 0;
++                        frameFade.to = 1;
++                    } else {
++                        lowerFrame.prefix = task.prefixCopy(prefix);
++                        upperFrame.prefix = task.prefixCopy(lastPrefix);
++                        upperFrame.opacity = 1;
++                        frameFade.to = 0;
++                    }
++                }
++                frameFade.duration = duration;
++                frameFade.start();
++            } else if (!frameFade.running) {
++                lowerFrame.prefix = task.prefixCopy(prefix);
++            }
++            lastPrefix = task.prefixCopy(prefix);
++            lastBasePrefix = basePrefix;
++            lastHovered = isHovered;
++        }
++
+         // Avoid repositioning delegate item after dragFinished
+         DragHandler {
+             id: dragHandler
+@@ -698,6 +795,10 @@ PlasmaCore.ToolTipArea {
+         if (!inPopup && !model.IsWindow) {
+             taskInitComponent.createObject(task);
+         }
++        frame.lastPrefix = prefixCopy(frame.prefix);
++        frame.lastBasePrefix = frame.basePrefix;
++        frame.lastHovered = frame.isHovered;
++        lowerFrame.prefix = prefixCopy(frame.prefix);
+         completed = true;
+     }
+     Component.onDestruction: {
+-- 
+2.55.0
+

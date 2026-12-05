@@ -1,0 +1,24 @@
+# Stock package versions this overlay was built against ("package version").
+# startkinea switches the overlay off if any installed version differs.
+# plasma-desktop: source of the patched task manager plugin
+# plasma-desktop-data, kubuntu-settings-desktop: the overlay holds a full copy of
+#                 the desktop shell package (both install files into it)
+# plasma-workspace: source of the patched system tray and digital clock plugins
+# kwin-data:      source of the copied fadingpopups script effect
+# libqt6qml6:     compiled QML in the plugins uses Qt's private QML ABI
+# libkf6svg6, qml6-module-org-kde-ksvg: the patched org.kde.ksvg QML plugin uses
+#                 KSvg's private API, so it must match the installed KSvg exactly
+# plasma-desktoptheme, libplasma7, libplasmaquick7: the patched org.kde.plasma.core
+#                 QML plugin (libplasma) uses libplasma's private API, so it must
+#                 match the installed libplasma exactly
+plasma-desktop 4:6.7.5-0ubuntu1
+plasma-desktop-data 4:6.7.5-0ubuntu1
+kubuntu-settings-desktop 1:26.10.2
+plasma-workspace 4:6.7.5-0ubuntu1
+kwin-data 4:6.7.5-0ubuntu1
+libqt6qml6 6.11.2+dfsg-2ubuntu1
+libkf6svg6 6.29.0-0ubuntu1
+qml6-module-org-kde-ksvg 6.29.0-0ubuntu1
+plasma-desktoptheme 6.7.5-0ubuntu1
+libplasma7 6.7.5-0ubuntu1
+libplasmaquick7 6.7.5-0ubuntu1

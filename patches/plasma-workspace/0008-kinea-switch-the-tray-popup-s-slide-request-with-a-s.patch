@@ -1,0 +1,42 @@
+From ca96e571f3633405a2beae1919543edd49c38f13 Mon Sep 17 00:00:00 2001
+From: egg400 <156111195+egg400@users.noreply.github.com>
+Date: Mon, 30 Nov 2026 21:59:53 +0100
+Subject: [PATCH 08/10] kinea: switch the tray popup's slide request with a
+ setting
+
+Kinea setting "Popup slide" (Kinea.Settings.popupSlide, key PopupSlide,
+default on), as for the other applet popups. When it is off, the tray popup
+asks KWin for its stock slide again (animated: true).
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ applets/systemtray/qml/main.qml | 6 +++++-
+ 1 file changed, 5 insertions(+), 1 deletion(-)
+
+diff --git a/applets/systemtray/qml/main.qml b/applets/systemtray/qml/main.qml
+index 6fa8c73..d3cae0a 100644
+--- a/applets/systemtray/qml/main.qml
++++ b/applets/systemtray/qml/main.qml
+@@ -17,6 +17,8 @@ import org.kde.ksvg as KSvg
+ import org.kde.plasma.core as PlasmaCore
+ import org.kde.plasma.plasmoid
+ 
++import org.eggnos.kinea as Kinea
++
+ ContainmentItem {
+     id: root
+ 
+@@ -281,7 +283,9 @@ ContainmentItem {
+             // No KWin slide request: the Kinea session animates applet
+             // popups with its own KWin effect (kinea_popupslide), which
+             // slides them in from off screen, from under the panel, without fading.
+-            animated: false
++            // Kinea setting "Popup slide" (Kinea.Settings.popupSlide): off = KWin's
++            // stock slide again; the Kinea app then also turns the effect off.
++            animated: !Kinea.Settings.popupSlide
+             visualParent: root
+             popupDirection: switch (Plasmoid.location) {
+                 case PlasmaCore.Types.TopEdge:
+-- 
+2.55.0
+

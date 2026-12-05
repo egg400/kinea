@@ -1,0 +1,17 @@
+#!/bin/sh
+# Autostarted in every Plasma session. Does nothing unless this is the Kinea
+# session and the version guard switched the overlay off.
+
+[ "${KINEA_SESSION:-}" = "1" ] || exit 0
+[ "${KINEA_OVERLAY:-}" = "off" ] || exit 0
+
+title="Kinea is running as stock Plasma"
+body="Your distro updated Plasma or Qt, and this Kinea build was made for the previous versions. Kinea's changes come back with the next Kinea update.
+${KINEA_GUARD_REASON:-}"
+
+if command -v notify-send >/dev/null 2>&1; then
+    notify-send --app-name="Kinea" --icon=org.eggnos.Kinea \
+        --expire-time=0 "$title" "$body"
+else
+    logger -t kinea -- "$title: $body"
+fi

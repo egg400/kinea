@@ -1,0 +1,18 @@
+name: Feature request
+description: An idea for Kinea.
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would you like?
+      description: Describe what should change and where (panel, task manager, popups, windows, ...).
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why?
+      description: What it improves, or what bothers you today. Kinea stays close to stock Plasma; changes that make it feel more responsive, move more smoothly or fix bugs fit best.
+    validations:
+      required: true

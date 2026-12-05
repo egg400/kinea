@@ -1,0 +1,1688 @@
+<svg version="1.1" viewBox="0 0 1114 192" xmlns="http://www.w3.org/2000/svg">
+    <style id="current-color-scheme" type="text/css">
+        .ColorScheme-Text { color:#232629; }
+        .ColorScheme-Highlight { color:#3daee9; }
+        .ColorScheme-PositiveText { color:#27ae60; }
+        .ColorScheme-NeutralText { color:#f67400; }
+        .ColorScheme-ButtonFocus { color:#3daee9; }
+        .ColorScheme-ButtonHover { color:#93cee9; }
+    </style>
+    <g id="group-expander-bottom" transform="matrix(1.2222222 0 0 1.2222222 -97 -16.777778)">
+        <path id="path4927" d="m211.5 89.000002a4.4999957 4.5000003 0 0 0-4.5 4.5 4.4999957 4.5000003 0 0 0 4.5 4.5 4.4999957 4.5000003 0 0 0 4.5-4.5 4.4999957 4.5000003 0 0 0-4.5-4.5z" opacity=".25"/>
+        <path id="path4931" class="ColorScheme-ButtonFocus" d="m211.50001 89.818184a3.6818164 3.6818182 0 0 0-3.68182 3.681818 3.6818164 3.6818182 0 0 0 3.68182 3.681818 3.6818164 3.6818182 0 0 0 3.68182-3.681818 3.6818164 3.6818182 0 0 0-3.68182-3.681818z" fill="currentColor"/>
+        <path id="path4930" d="m210.67561 91.045464.00097 1.630631-1.63462.01145.007 1.626089 1.63908.0091-.006 1.634313 1.62575-.005.007-1.631618 1.63976-.000027v-1.632877h-1.64636l.0204-1.642077z" opacity=".25"/>
+        <path id="path4949" d="m211.08482 91.454555.00097 1.630633-1.63474.01145.007.807899 1.6392.0091-.006 1.634319.8077-.005.007-1.631624 1.63951-.000027v-.814687h-1.64611l.0204-1.642079z" fill="#fff"/>
+    </g>
+    <g id="group-expander-left" transform="matrix(1.2222222 0 0 1.2222222 -74.999995 -16.777778)">
+        <path id="path4934" d="m211.5 89.000002a4.4999957 4.5000003 0 0 0-4.5 4.5 4.4999957 4.5000003 0 0 0 4.5 4.5 4.4999957 4.5000003 0 0 0 4.5-4.5 4.4999957 4.5000003 0 0 0-4.5-4.5z" opacity=".25"/>
+        <path id="path4938" class="ColorScheme-ButtonFocus" d="m211.50001 89.818184a3.6818164 3.6818182 0 0 0-3.68182 3.681818 3.6818164 3.6818182 0 0 0 3.68182 3.681818 3.6818164 3.6818182 0 0 0 3.68182-3.681818 3.6818164 3.6818182 0 0 0-3.68182-3.681818z" fill="currentColor"/>
+        <path id="path4940" d="m210.67561 91.045464.00097 1.630631-1.63462.01145.007 1.626089 1.63908.0091-.006 1.634313 1.62575-.005.007-1.631618 1.63976-.000027v-1.632877h-1.64636l.0204-1.642077z" opacity=".25"/>
+        <path id="path4942" d="m211.08482 91.454555.00097 1.630633-1.63474.01145.007.807899 1.6392.0091-.006 1.634319.8077-.005.007-1.631624 1.63951-.000027v-.814687h-1.64611l.0204-1.642079z" fill="#fff"/>
+    </g>
+    <g id="group-expander-top" transform="matrix(1.2222222 0 0 1.2222222 -97 1.222222)">
+        <path id="path4946" d="m211.5 89.000002a4.4999957 4.5000003 0 0 0-4.5 4.5 4.4999957 4.5000003 0 0 0 4.5 4.5 4.4999957 4.5000003 0 0 0 4.5-4.5 4.4999957 4.5000003 0 0 0-4.5-4.5z" opacity=".25"/>
+        <path id="path4950" class="ColorScheme-ButtonFocus" d="m211.50001 89.818184a3.6818164 3.6818182 0 0 0-3.68182 3.681818 3.6818164 3.6818182 0 0 0 3.68182 3.681818 3.6818164 3.6818182 0 0 0 3.68182-3.681818 3.6818164 3.6818182 0 0 0-3.68182-3.681818z" fill="currentColor"/>
+        <path id="path4952" d="m210.67561 91.045464.00097 1.630631-1.63462.01145.007 1.626089 1.63908.0091-.006 1.634313 1.62575-.005.007-1.631618 1.63976-.000027v-1.632877h-1.64636l.0204-1.642077z" opacity=".25"/>
+        <path id="path4954" d="m211.08482 91.454555.00097 1.630633-1.63474.01145.007.807899 1.6392.0091-.006 1.634319.8077-.005.007-1.631624 1.63951-.000027v-.814687h-1.64611l.0204-1.642079z" fill="#fff"/>
+    </g>
+    <g id="group-expander-right" transform="matrix(1.2222222 0 0 1.2222222 -74.999995 1.222222)">
+        <path id="path4958" d="m211.5 89.000002a4.4999957 4.5000003 0 0 0-4.5 4.5 4.4999957 4.5000003 0 0 0 4.5 4.5 4.4999957 4.5000003 0 0 0 4.5-4.5 4.4999957 4.5000003 0 0 0-4.5-4.5z" opacity=".25"/>
+        <path id="path4962" class="ColorScheme-ButtonFocus" d="m211.50001 89.818184a3.6818164 3.6818182 0 0 0-3.68182 3.681818 3.6818164 3.6818182 0 0 0 3.68182 3.681818 3.6818164 3.6818182 0 0 0 3.68182-3.681818 3.6818164 3.6818182 0 0 0-3.68182-3.681818z" fill="currentColor"/>
+        <path id="path4964" d="m210.67561 91.045464.00097 1.630631-1.63462.01145.007 1.626089 1.63908.0091-.006 1.634313 1.62575-.005.007-1.631618 1.63976-.000027v-1.632877h-1.64636l.0204-1.642077z" opacity=".25"/>
+        <path id="path4966" d="m211.08482 91.454555.00097 1.630633-1.63474.01145.007.807899 1.6392.0091-.006 1.634319.8077-.005.007-1.631624 1.63951-.000027v-.814687h-1.64611l.0204-1.642079z" fill="#fff"/>
+    </g>
+    <rect id="hint-stretch-borders" x="290" y="0" width="4" height="4" fill="#f0f" fill-opacity="0"/>
+    <rect id="hint-qml-indicator" x="280" y="0" width="4" height="4" fill="#f0f" fill-opacity="0"/>
+    <g id="normal-topleft">
+        <rect x="300" y="0" width="8" height="8" fill="none"/>
+    </g>
+    <g id="normal-top">
+        <rect x="308" y="0" width="28" height="8" fill="none"/>
+    </g>
+    <g id="normal-topright">
+        <rect x="336" y="0" width="8" height="8" fill="none"/>
+    </g>
+    <g id="normal-left">
+        <rect x="300" y="8" width="8" height="28" fill="none"/>
+    </g>
+    <g id="normal-center">
+        <rect x="308" y="8" width="28" height="28" fill="none"/>
+    </g>
+    <g id="normal-right">
+        <rect x="336" y="8" width="8" height="28" fill="none"/>
+    </g>
+    <g id="normal-bottomleft">
+        <rect x="300" y="36" width="8" height="8" fill="none"/>
+    </g>
+    <g id="normal-bottom">
+        <rect x="308" y="36" width="28" height="8" fill="none"/>
+    </g>
+    <g id="normal-bottomright">
+        <rect x="336" y="36" width="8" height="8" fill="none"/>
+    </g>
+    <rect id="normal-hint-left-margin" x="348" y="0" width="0.001" height="0.001" fill="#f0f" fill-opacity="0"/>
+    <rect id="normal-hint-right-margin" x="348" y="10" width="0.001" height="0.001" fill="#f0f" fill-opacity="0"/>
+    <rect id="normal-hint-top-margin" x="348" y="20" width="8" height="8" fill="#f0f" fill-opacity="0"/>
+    <rect id="normal-hint-bottom-margin" x="348" y="30" width="8" height="8" fill="#f0f" fill-opacity="0"/>
+    <g id="minimized-topleft">
+        <rect x="374" y="0" width="8" height="8" fill="none"/>
+    </g>
+    <g id="minimized-top">
+        <rect x="382" y="0" width="28" height="8" fill="none"/>
+    </g>
+    <g id="minimized-topright">
+        <rect x="410" y="0" width="8" height="8" fill="none"/>
+    </g>
+    <g id="minimized-left">
+        <rect x="374" y="8" width="8" height="28" fill="none"/>
+    </g>
+    <g id="minimized-center">
+        <rect x="382" y="8" width="28" height="28" fill="none"/>
+    </g>
+    <g id="minimized-right">
+        <rect x="410" y="8" width="8" height="28" fill="none"/>
+    </g>
+    <g id="minimized-bottomleft">
+        <rect x="374" y="36" width="8" height="8" fill="none"/>
+    </g>
+    <g id="minimized-bottom">
+        <rect x="382" y="36" width="28" height="8" fill="none"/>
+    </g>
+    <g id="minimized-bottomright">
+        <rect x="410" y="36" width="8" height="8" fill="none"/>
+    </g>
+    <rect id="minimized-hint-left-margin" x="422" y="0" width="0.001" height="0.001" fill="#f0f" fill-opacity="0"/>
+    <rect id="minimized-hint-right-margin" x="422" y="10" width="0.001" height="0.001" fill="#f0f" fill-opacity="0"/>
+    <rect id="minimized-hint-top-margin" x="422" y="20" width="8" height="8" fill="#f0f" fill-opacity="0"/>
+    <rect id="minimized-hint-bottom-margin" x="422" y="30" width="8" height="8" fill="#f0f" fill-opacity="0"/>
+    <g id="focus-topleft">
+        <rect x="448" y="0" width="8" height="8" fill="none"/>
+    </g>
+    <g id="focus-top">
+        <rect x="456" y="0" width="28" height="8" fill="none"/>
+    </g>
+    <g id="focus-topright">
+        <rect x="484" y="0" width="8" height="8" fill="none"/>
+    </g>
+    <g id="focus-left">
+        <rect x="448" y="8" width="8" height="28" fill="none"/>
+    </g>
+    <g id="focus-center">
+        <rect x="456" y="8" width="28" height="28" fill="none"/>
+    </g>
+    <g id="focus-right">
+        <rect x="484" y="8" width="8" height="28" fill="none"/>
+    </g>
+    <g id="focus-bottomleft">
+        <rect x="448" y="36" width="8" height="8" fill="none"/>
+    </g>
+    <g id="focus-bottom">
+        <rect x="456" y="36" width="28" height="8" fill="none"/>
+    </g>
+    <g id="focus-bottomright">
+        <rect x="484" y="36" width="8" height="8" fill="none"/>
+    </g>
+    <rect id="focus-hint-left-margin" x="496" y="0" width="0.001" height="0.001" fill="#f0f" fill-opacity="0"/>
+    <rect id="focus-hint-right-margin" x="496" y="10" width="0.001" height="0.001" fill="#f0f" fill-opacity="0"/>
+    <rect id="focus-hint-top-margin" x="496" y="20" width="8" height="8" fill="#f0f" fill-opacity="0"/>
+    <rect id="focus-hint-bottom-margin" x="496" y="30" width="8" height="8" fill="#f0f" fill-opacity="0"/>
+    <g id="attention-topleft">
+        <rect x="522" y="0" width="8" height="8" fill="none"/>
+        <path d="M525,8 A5,5 0 0 1 530,3 L530,8 Z" class="ColorScheme-NeutralText" fill="currentColor" fill-opacity="0.2"/>
+    </g>
+    <g id="attention-top">
+        <rect x="530" y="0" width="28" height="8" fill="none"/>
+        <rect x="530" y="3" width="28" height="5" class="ColorScheme-NeutralText" fill="currentColor" fill-opacity="0.2"/>
+    </g>
+    <g id="attention-topright">
+        <rect x="558" y="0" width="8" height="8" fill="none"/>
+        <path d="M563,8 A5,5 0 0 0 558,3 L558,8 Z" class="ColorScheme-NeutralText" fill="currentColor" fill-opacity="0.2"/>
+    </g>
+    <g id="attention-left">
+        <rect x="522" y="8" width="8" height="28" fill="none"/>
+        <rect x="525" y="8" width="5" height="28" class="ColorScheme-NeutralText" fill="currentColor" fill-opacity="0.2"/>
+    </g>
+    <g id="attention-center">
+        <rect x="530" y="8" width="28" height="28" fill="none"/>
+        <rect x="530" y="8" width="28" height="28" class="ColorScheme-NeutralText" fill="currentColor" fill-opacity="0.2"/>
+    </g>
+    <g id="attention-right">
+        <rect x="558" y="8" width="8" height="28" fill="none"/>
+        <rect x="558" y="8" width="5" height="28" class="ColorScheme-NeutralText" fill="currentColor" fill-opacity="0.2"/>
+    </g>
+    <g id="attention-bottomleft">
+        <rect x="522" y="36" width="8" height="8" fill="none"/>
+        <path d="M525,36 A5,5 0 0 0 530,41 L530,36 Z" class="ColorScheme-NeutralText" fill="currentColor" fill-opacity="0.2"/>
+    </g>
+    <g id="attention-bottom">
+        <rect x="530" y="36" width="28" height="8" fill="none"/>
+        <rect x="530" y="36" width="28" height="5" class="ColorScheme-NeutralText" fill="currentColor" fill-opacity="0.2"/>
+    </g>
+    <g id="attention-bottomright">
+        <rect x="558" y="36" width="8" height="8" fill="none"/>
+        <path d="M563,36 A5,5 0 0 1 558,41 L558,36 Z" class="ColorScheme-NeutralText" fill="currentColor" fill-opacity="0.2"/>
+    </g>
+    <rect id="attention-hint-left-margin" x="570" y="0" width="0.001" height="0.001" fill="#f0f" fill-opacity="0"/>
+    <rect id="attention-hint-right-margin" x="570" y="10" width="0.001" height="0.001" fill="#f0f" fill-opacity="0"/>
+    <rect id="attention-hint-top-margin" x="570" y="20" width="8" height="8" fill="#f0f" fill-opacity="0"/>
+    <rect id="attention-hint-bottom-margin" x="570" y="30" width="8" height="8" fill="#f0f" fill-opacity="0"/>
+    <g id="normal-hover-topleft">
+        <rect x="596" y="0" width="8" height="8" fill="none"/>
+        <path d="M599,8 A5,5 0 0 1 604,3 L604,8 Z" class="ColorScheme-Text" fill="currentColor" fill-opacity="0.12"/>
+    </g>
+    <g id="normal-hover-top">
+        <rect x="604" y="0" width="28" height="8" fill="none"/>
+        <rect x="604" y="3" width="28" height="5" class="ColorScheme-Text" fill="currentColor" fill-opacity="0.12"/>
+    </g>
+    <g id="normal-hover-topright">
+        <rect x="632" y="0" width="8" height="8" fill="none"/>
+        <path d="M637,8 A5,5 0 0 0 632,3 L632,8 Z" class="ColorScheme-Text" fill="currentColor" fill-opacity="0.12"/>
+    </g>
+    <g id="normal-hover-left">
+        <rect x="596" y="8" width="8" height="28" fill="none"/>
+        <rect x="599" y="8" width="5" height="28" class="ColorScheme-Text" fill="currentColor" fill-opacity="0.12"/>
+    </g>
+    <g id="normal-hover-center">
+        <rect x="604" y="8" width="28" height="28" fill="none"/>
+        <rect x="604" y="8" width="28" height="28" class="ColorScheme-Text" fill="currentColor" fill-opacity="0.12"/>
+    </g>
+    <g id="normal-hover-right">
+        <rect x="632" y="8" width="8" height="28" fill="none"/>
+        <rect x="632" y="8" width="5" height="28" class="ColorScheme-Text" fill="currentColor" fill-opacity="0.12"/>
+    </g>
+    <g id="normal-hover-bottomleft">
+        <rect x="596" y="36" width="8" height="8" fill="none"/>
+        <path d="M599,36 A5,5 0 0 0 604,41 L604,36 Z" class="ColorScheme-Text" fill="currentColor" fill-opacity="0.12"/>
+    </g>
+    <g id="normal-hover-bottom">
+        <rect x="604" y="36" width="28" height="8" fill="none"/>
+        <rect x="604" y="36" width="28" height="5" class="ColorScheme-Text" fill="currentColor" fill-opacity="0.12"/>
+    </g>
+    <g id="normal-hover-bottomright">
+        <rect x="632" y="36" width="8" height="8" fill="none"/>
+        <path d="M637,36 A5,5 0 0 1 632,41 L632,36 Z" class="ColorScheme-Text" fill="currentColor" fill-opacity="0.12"/>
+    </g>
+    <rect id="normal-hover-hint-left-margin" x="644" y="0" width="0.001" height="0.001" fill="#f0f" fill-opacity="0"/>
+    <rect id="normal-hover-hint-right-margin" x="644" y="10" width="0.001" height="0.001" fill="#f0f" fill-opacity="0"/>
+    <rect id="normal-hover-hint-top-margin" x="644" y="20" width="8" height="8" fill="#f0f" fill-opacity="0"/>
+    <rect id="normal-hover-hint-bottom-margin" x="644" y="30" width="8" height="8" fill="#f0f" fill-opacity="0"/>
+    <g id="minimized-hover-topleft">
+        <rect x="670" y="0" width="8" height="8" fill="none"/>
+        <path d="M673,8 A5,5 0 0 1 678,3 L678,8 Z" class="ColorScheme-Text" fill="currentColor" fill-opacity="0.12"/>
+    </g>
+    <g id="minimized-hover-top">
+        <rect x="678" y="0" width="28" height="8" fill="none"/>
+        <rect x="678" y="3" width="28" height="5" class="ColorScheme-Text" fill="currentColor" fill-opacity="0.12"/>
+    </g>
+    <g id="minimized-hover-topright">
+        <rect x="706" y="0" width="8" height="8" fill="none"/>
+        <path d="M711,8 A5,5 0 0 0 706,3 L706,8 Z" class="ColorScheme-Text" fill="currentColor" fill-opacity="0.12"/>
+    </g>
+    <g id="minimized-hover-left">
+        <rect x="670" y="8" width="8" height="28" fill="none"/>
+        <rect x="673" y="8" width="5" height="28" class="ColorScheme-Text" fill="currentColor" fill-opacity="0.12"/>
+    </g>
+    <g id="minimized-hover-center">
+        <rect x="678" y="8" width="28" height="28" fill="none"/>
+        <rect x="678" y="8" width="28" height="28" class="ColorScheme-Text" fill="currentColor" fill-opacity="0.12"/>
+    </g>
+    <g id="minimized-hover-right">
+        <rect x="706" y="8" width="8" height="28" fill="none"/>
+        <rect x="706" y="8" width="5" height="28" class="ColorScheme-Text" fill="currentColor" fill-opacity="0.12"/>
+    </g>
+    <g id="minimized-hover-bottomleft">
+        <rect x="670" y="36" width="8" height="8" fill="none"/>
+        <path d="M673,36 A5,5 0 0 0 678,41 L678,36 Z" class="ColorScheme-Text" fill="currentColor" fill-opacity="0.12"/>
+    </g>
+    <g id="minimized-hover-bottom">
+        <rect x="678" y="36" width="28" height="8" fill="none"/>
+        <rect x="678" y="36" width="28" height="5" class="ColorScheme-Text" fill="currentColor" fill-opacity="0.12"/>
+    </g>
+    <g id="minimized-hover-bottomright">
+        <rect x="706" y="36" width="8" height="8" fill="none"/>
+        <path d="M711,36 A5,5 0 0 1 706,41 L706,36 Z" class="ColorScheme-Text" fill="currentColor" fill-opacity="0.12"/>
+    </g>
+    <rect id="minimized-hover-hint-left-margin" x="718" y="0" width="0.001" height="0.001" fill="#f0f" fill-opacity="0"/>
+    <rect id="minimized-hover-hint-right-margin" x="718" y="10" width="0.001" height="0.001" fill="#f0f" fill-opacity="0"/>
+    <rect id="minimized-hover-hint-top-margin" x="718" y="20" width="8" height="8" fill="#f0f" fill-opacity="0"/>
+    <rect id="minimized-hover-hint-bottom-margin" x="718" y="30" width="8" height="8" fill="#f0f" fill-opacity="0"/>
+    <g id="focus-hover-topleft">
+        <rect x="744" y="0" width="8" height="8" fill="none"/>
+        <path d="M747,8 A5,5 0 0 1 752,3 L752,8 Z" class="ColorScheme-Text" fill="currentColor" fill-opacity="0.12"/>
+    </g>
+    <g id="focus-hover-top">
+        <rect x="752" y="0" width="28" height="8" fill="none"/>
+        <rect x="752" y="3" width="28" height="5" class="ColorScheme-Text" fill="currentColor" fill-opacity="0.12"/>
+    </g>
+    <g id="focus-hover-topright">
+        <rect x="780" y="0" width="8" height="8" fill="none"/>
+        <path d="M785,8 A5,5 0 0 0 780,3 L780,8 Z" class="ColorScheme-Text" fill="currentColor" fill-opacity="0.12"/>
+    </g>
+    <g id="focus-hover-left">
+        <rect x="744" y="8" width="8" height="28" fill="none"/>
+        <rect x="747" y="8" width="5" height="28" class="ColorScheme-Text" fill="currentColor" fill-opacity="0.12"/>
+    </g>
+    <g id="focus-hover-center">
+        <rect x="752" y="8" width="28" height="28" fill="none"/>
+        <rect x="752" y="8" width="28" height="28" class="ColorScheme-Text" fill="currentColor" fill-opacity="0.12"/>
+    </g>
+    <g id="focus-hover-right">
+        <rect x="780" y="8" width="8" height="28" fill="none"/>
+        <rect x="780" y="8" width="5" height="28" class="ColorScheme-Text" fill="currentColor" fill-opacity="0.12"/>
+    </g>
+    <g id="focus-hover-bottomleft">
+        <rect x="744" y="36" width="8" height="8" fill="none"/>
+        <path d="M747,36 A5,5 0 0 0 752,41 L752,36 Z" class="ColorScheme-Text" fill="currentColor" fill-opacity="0.12"/>
+    </g>
+    <g id="focus-hover-bottom">
+        <rect x="752" y="36" width="28" height="8" fill="none"/>
+        <rect x="752" y="36" width="28" height="5" class="ColorScheme-Text" fill="currentColor" fill-opacity="0.12"/>
+    </g>
+    <g id="focus-hover-bottomright">
+        <rect x="780" y="36" width="8" height="8" fill="none"/>
+        <path d="M785,36 A5,5 0 0 1 780,41 L780,36 Z" class="ColorScheme-Text" fill="currentColor" fill-opacity="0.12"/>
+    </g>
+    <rect id="focus-hover-hint-left-margin" x="792" y="0" width="0.001" height="0.001" fill="#f0f" fill-opacity="0"/>
+    <rect id="focus-hover-hint-right-margin" x="792" y="10" width="0.001" height="0.001" fill="#f0f" fill-opacity="0"/>
+    <rect id="focus-hover-hint-top-margin" x="792" y="20" width="8" height="8" fill="#f0f" fill-opacity="0"/>
+    <rect id="focus-hover-hint-bottom-margin" x="792" y="30" width="8" height="8" fill="#f0f" fill-opacity="0"/>
+    <g id="attention-hover-topleft">
+        <rect x="818" y="0" width="8" height="8" fill="none"/>
+        <path d="M821,8 A5,5 0 0 1 826,3 L826,8 Z" class="ColorScheme-NeutralText" fill="currentColor" fill-opacity="0.3"/>
+    </g>
+    <g id="attention-hover-top">
+        <rect x="826" y="0" width="28" height="8" fill="none"/>
+        <rect x="826" y="3" width="28" height="5" class="ColorScheme-NeutralText" fill="currentColor" fill-opacity="0.3"/>
+    </g>
+    <g id="attention-hover-topright">
+        <rect x="854" y="0" width="8" height="8" fill="none"/>
+        <path d="M859,8 A5,5 0 0 0 854,3 L854,8 Z" class="ColorScheme-NeutralText" fill="currentColor" fill-opacity="0.3"/>
+    </g>
+    <g id="attention-hover-left">
+        <rect x="818" y="8" width="8" height="28" fill="none"/>
+        <rect x="821" y="8" width="5" height="28" class="ColorScheme-NeutralText" fill="currentColor" fill-opacity="0.3"/>
+    </g>
+    <g id="attention-hover-center">
+        <rect x="826" y="8" width="28" height="28" fill="none"/>
+        <rect x="826" y="8" width="28" height="28" class="ColorScheme-NeutralText" fill="currentColor" fill-opacity="0.3"/>
+    </g>
+    <g id="attention-hover-right">
+        <rect x="854" y="8" width="8" height="28" fill="none"/>
+        <rect x="854" y="8" width="5" height="28" class="ColorScheme-NeutralText" fill="currentColor" fill-opacity="0.3"/>
+    </g>
+    <g id="attention-hover-bottomleft">
+        <rect x="818" y="36" width="8" height="8" fill="none"/>
+        <path d="M821,36 A5,5 0 0 0 826,41 L826,36 Z" class="ColorScheme-NeutralText" fill="currentColor" fill-opacity="0.3"/>
+    </g>
+    <g id="attention-hover-bottom">
+        <rect x="826" y="36" width="28" height="8" fill="none"/>
+        <rect x="826" y="36" width="28" height="5" class="ColorScheme-NeutralText" fill="currentColor" fill-opacity="0.3"/>
+    </g>
+    <g id="attention-hover-bottomright">
+        <rect x="854" y="36" width="8" height="8" fill="none"/>
+        <path d="M859,36 A5,5 0 0 1 854,41 L854,36 Z" class="ColorScheme-NeutralText" fill="currentColor" fill-opacity="0.3"/>
+    </g>
+    <rect id="attention-hover-hint-left-margin" x="866" y="0" width="0.001" height="0.001" fill="#f0f" fill-opacity="0"/>
+    <rect id="attention-hover-hint-right-margin" x="866" y="10" width="0.001" height="0.001" fill="#f0f" fill-opacity="0"/>
+    <rect id="attention-hover-hint-top-margin" x="866" y="20" width="8" height="8" fill="#f0f" fill-opacity="0"/>
+    <rect id="attention-hover-hint-bottom-margin" x="866" y="30" width="8" height="8" fill="#f0f" fill-opacity="0"/>
+    <g id="launcher-hover-topleft">
+        <rect x="892" y="0" width="8" height="8" fill="none"/>
+        <path d="M895,8 A5,5 0 0 1 900,3 L900,8 Z" class="ColorScheme-Text" fill="currentColor" fill-opacity="0.12"/>
+    </g>
+    <g id="launcher-hover-top">
+        <rect x="900" y="0" width="28" height="8" fill="none"/>
+        <rect x="900" y="3" width="28" height="5" class="ColorScheme-Text" fill="currentColor" fill-opacity="0.12"/>
+    </g>
+    <g id="launcher-hover-topright">
+        <rect x="928" y="0" width="8" height="8" fill="none"/>
+        <path d="M933,8 A5,5 0 0 0 928,3 L928,8 Z" class="ColorScheme-Text" fill="currentColor" fill-opacity="0.12"/>
+    </g>
+    <g id="launcher-hover-left">
+        <rect x="892" y="8" width="8" height="28" fill="none"/>
+        <rect x="895" y="8" width="5" height="28" class="ColorScheme-Text" fill="currentColor" fill-opacity="0.12"/>
+    </g>
+    <g id="launcher-hover-center">
+        <rect x="900" y="8" width="28" height="28" fill="none"/>
+        <rect x="900" y="8" width="28" height="28" class="ColorScheme-Text" fill="currentColor" fill-opacity="0.12"/>
+    </g>
+    <g id="launcher-hover-right">
+        <rect x="928" y="8" width="8" height="28" fill="none"/>
+        <rect x="928" y="8" width="5" height="28" class="ColorScheme-Text" fill="currentColor" fill-opacity="0.12"/>
+    </g>
+    <g id="launcher-hover-bottomleft">
+        <rect x="892" y="36" width="8" height="8" fill="none"/>
+        <path d="M895,36 A5,5 0 0 0 900,41 L900,36 Z" class="ColorScheme-Text" fill="currentColor" fill-opacity="0.12"/>
+    </g>
+    <g id="launcher-hover-bottom">
+        <rect x="900" y="36" width="28" height="8" fill="none"/>
+        <rect x="900" y="36" width="28" height="5" class="ColorScheme-Text" fill="currentColor" fill-opacity="0.12"/>
+    </g>
+    <g id="launcher-hover-bottomright">
+        <rect x="928" y="36" width="8" height="8" fill="none"/>
+        <path d="M933,36 A5,5 0 0 1 928,41 L928,36 Z" class="ColorScheme-Text" fill="currentColor" fill-opacity="0.12"/>
+    </g>
+    <rect id="launcher-hover-hint-left-margin" x="940" y="0" width="0.001" height="0.001" fill="#f0f" fill-opacity="0"/>
+    <rect id="launcher-hover-hint-right-margin" x="940" y="10" width="0.001" height="0.001" fill="#f0f" fill-opacity="0"/>
+    <rect id="launcher-hover-hint-top-margin" x="940" y="20" width="8" height="8" fill="#f0f" fill-opacity="0"/>
+    <rect id="launcher-hover-hint-bottom-margin" x="940" y="30" width="8" height="8" fill="#f0f" fill-opacity="0"/>
+    <g id="hover-topleft">
+        <rect x="966" y="0" width="8" height="8" fill="none"/>
+        <path d="M969,8 A5,5 0 0 1 974,3 L974,8 Z" class="ColorScheme-Text" fill="currentColor" fill-opacity="0.12"/>
+    </g>
+    <g id="hover-top">
+        <rect x="974" y="0" width="28" height="8" fill="none"/>
+        <rect x="974" y="3" width="28" height="5" class="ColorScheme-Text" fill="currentColor" fill-opacity="0.12"/>
+    </g>
+    <g id="hover-topright">
+        <rect x="1002" y="0" width="8" height="8" fill="none"/>
+        <path d="M1007,8 A5,5 0 0 0 1002,3 L1002,8 Z" class="ColorScheme-Text" fill="currentColor" fill-opacity="0.12"/>
+    </g>
+    <g id="hover-left">
+        <rect x="966" y="8" width="8" height="28" fill="none"/>
+        <rect x="969" y="8" width="5" height="28" class="ColorScheme-Text" fill="currentColor" fill-opacity="0.12"/>
+    </g>
+    <g id="hover-center">
+        <rect x="974" y="8" width="28" height="28" fill="none"/>
+        <rect x="974" y="8" width="28" height="28" class="ColorScheme-Text" fill="currentColor" fill-opacity="0.12"/>
+    </g>
+    <g id="hover-right">
+        <rect x="1002" y="8" width="8" height="28" fill="none"/>
+        <rect x="1002" y="8" width="5" height="28" class="ColorScheme-Text" fill="currentColor" fill-opacity="0.12"/>
+    </g>
+    <g id="hover-bottomleft">
+        <rect x="966" y="36" width="8" height="8" fill="none"/>
+        <path d="M969,36 A5,5 0 0 0 974,41 L974,36 Z" class="ColorScheme-Text" fill="currentColor" fill-opacity="0.12"/>
+    </g>
+    <g id="hover-bottom">
+        <rect x="974" y="36" width="28" height="8" fill="none"/>
+        <rect x="974" y="36" width="28" height="5" class="ColorScheme-Text" fill="currentColor" fill-opacity="0.12"/>
+    </g>
+    <g id="hover-bottomright">
+        <rect x="1002" y="36" width="8" height="8" fill="none"/>
+        <path d="M1007,36 A5,5 0 0 1 1002,41 L1002,36 Z" class="ColorScheme-Text" fill="currentColor" fill-opacity="0.12"/>
+    </g>
+    <rect id="hover-hint-left-margin" x="1014" y="0" width="0.001" height="0.001" fill="#f0f" fill-opacity="0"/>
+    <rect id="hover-hint-right-margin" x="1014" y="10" width="0.001" height="0.001" fill="#f0f" fill-opacity="0"/>
+    <rect id="hover-hint-top-margin" x="1014" y="20" width="8" height="8" fill="#f0f" fill-opacity="0"/>
+    <rect id="hover-hint-bottom-margin" x="1014" y="30" width="8" height="8" fill="#f0f" fill-opacity="0"/>
+    <g id="progress-topleft">
+        <rect x="1040" y="0" width="8" height="8" fill="none"/>
+        <path d="M1043,8 A5,5 0 0 1 1048,3 L1048,8 Z" class="ColorScheme-PositiveText" fill="currentColor" fill-opacity="0.3"/>
+    </g>
+    <g id="progress-top">
+        <rect x="1048" y="0" width="28" height="8" fill="none"/>
+        <rect x="1048" y="3" width="28" height="5" class="ColorScheme-PositiveText" fill="currentColor" fill-opacity="0.3"/>
+    </g>
+    <g id="progress-topright">
+        <rect x="1076" y="0" width="8" height="8" fill="none"/>
+        <path d="M1081,8 A5,5 0 0 0 1076,3 L1076,8 Z" class="ColorScheme-PositiveText" fill="currentColor" fill-opacity="0.3"/>
+    </g>
+    <g id="progress-left">
+        <rect x="1040" y="8" width="8" height="28" fill="none"/>
+        <rect x="1043" y="8" width="5" height="28" class="ColorScheme-PositiveText" fill="currentColor" fill-opacity="0.3"/>
+    </g>
+    <g id="progress-center">
+        <rect x="1048" y="8" width="28" height="28" fill="none"/>
+        <rect x="1048" y="8" width="28" height="28" class="ColorScheme-PositiveText" fill="currentColor" fill-opacity="0.3"/>
+    </g>
+    <g id="progress-right">
+        <rect x="1076" y="8" width="8" height="28" fill="none"/>
+        <rect x="1076" y="8" width="5" height="28" class="ColorScheme-PositiveText" fill="currentColor" fill-opacity="0.3"/>
+    </g>
+    <g id="progress-bottomleft">
+        <rect x="1040" y="36" width="8" height="8" fill="none"/>
+        <path d="M1043,36 A5,5 0 0 0 1048,41 L1048,36 Z" class="ColorScheme-PositiveText" fill="currentColor" fill-opacity="0.3"/>
+    </g>
+    <g id="progress-bottom">
+        <rect x="1048" y="36" width="28" height="8" fill="none"/>
+        <rect x="1048" y="36" width="28" height="5" class="ColorScheme-PositiveText" fill="currentColor" fill-opacity="0.3"/>
+    </g>
+    <g id="progress-bottomright">
+        <rect x="1076" y="36" width="8" height="8" fill="none"/>
+        <path d="M1081,36 A5,5 0 0 1 1076,41 L1076,36 Z" class="ColorScheme-PositiveText" fill="currentColor" fill-opacity="0.3"/>
+    </g>
+    <rect id="progress-hint-left-margin" x="1088" y="0" width="0.001" height="0.001" fill="#f0f" fill-opacity="0"/>
+    <rect id="progress-hint-right-margin" x="1088" y="10" width="0.001" height="0.001" fill="#f0f" fill-opacity="0"/>
+    <rect id="progress-hint-top-margin" x="1088" y="20" width="8" height="8" fill="#f0f" fill-opacity="0"/>
+    <rect id="progress-hint-bottom-margin" x="1088" y="30" width="8" height="8" fill="#f0f" fill-opacity="0"/>
+    <g id="north-normal-topleft">
+        <rect x="300" y="48" width="8" height="8" fill="none"/>
+    </g>
+    <g id="north-normal-top">
+        <rect x="308" y="48" width="28" height="8" fill="none"/>
+    </g>
+    <g id="north-normal-topright">
+        <rect x="336" y="48" width="8" height="8" fill="none"/>
+    </g>
+    <g id="north-normal-left">
+        <rect x="300" y="56" width="8" height="28" fill="none"/>
+    </g>
+    <g id="north-normal-center">
+        <rect x="308" y="56" width="28" height="28" fill="none"/>
+    </g>
+    <g id="north-normal-right">
+        <rect x="336" y="56" width="8" height="28" fill="none"/>
+    </g>
+    <g id="north-normal-bottomleft">
+        <rect x="300" y="84" width="8" height="8" fill="none"/>
+    </g>
+    <g id="north-normal-bottom">
+        <rect x="308" y="84" width="28" height="8" fill="none"/>
+    </g>
+    <g id="north-normal-bottomright">
+        <rect x="336" y="84" width="8" height="8" fill="none"/>
+    </g>
+    <rect id="north-normal-hint-left-margin" x="348" y="48" width="0.001" height="0.001" fill="#f0f" fill-opacity="0"/>
+    <rect id="north-normal-hint-right-margin" x="348" y="58" width="0.001" height="0.001" fill="#f0f" fill-opacity="0"/>
+    <rect id="north-normal-hint-top-margin" x="348" y="68" width="8" height="8" fill="#f0f" fill-opacity="0"/>
+    <rect id="north-normal-hint-bottom-margin" x="348" y="78" width="8" height="8" fill="#f0f" fill-opacity="0"/>
+    <g id="north-minimized-topleft">
+        <rect x="374" y="48" width="8" height="8" fill="none"/>
+    </g>
+    <g id="north-minimized-top">
+        <rect x="382" y="48" width="28" height="8" fill="none"/>
+    </g>
+    <g id="north-minimized-topright">
+        <rect x="410" y="48" width="8" height="8" fill="none"/>
+    </g>
+    <g id="north-minimized-left">
+        <rect x="374" y="56" width="8" height="28" fill="none"/>
+    </g>
+    <g id="north-minimized-center">
+        <rect x="382" y="56" width="28" height="28" fill="none"/>
+    </g>
+    <g id="north-minimized-right">
+        <rect x="410" y="56" width="8" height="28" fill="none"/>
+    </g>
+    <g id="north-minimized-bottomleft">
+        <rect x="374" y="84" width="8" height="8" fill="none"/>
+    </g>
+    <g id="north-minimized-bottom">
+        <rect x="382" y="84" width="28" height="8" fill="none"/>
+    </g>
+    <g id="north-minimized-bottomright">
+        <rect x="410" y="84" width="8" height="8" fill="none"/>
+    </g>
+    <rect id="north-minimized-hint-left-margin" x="422" y="48" width="0.001" height="0.001" fill="#f0f" fill-opacity="0"/>
+    <rect id="north-minimized-hint-right-margin" x="422" y="58" width="0.001" height="0.001" fill="#f0f" fill-opacity="0"/>
+    <rect id="north-minimized-hint-top-margin" x="422" y="68" width="8" height="8" fill="#f0f" fill-opacity="0"/>
+    <rect id="north-minimized-hint-bottom-margin" x="422" y="78" width="8" height="8" fill="#f0f" fill-opacity="0"/>
+    <g id="north-focus-topleft">
+        <rect x="448" y="48" width="8" height="8" fill="none"/>
+    </g>
+    <g id="north-focus-top">
+        <rect x="456" y="48" width="28" height="8" fill="none"/>
+    </g>
+    <g id="north-focus-topright">
+        <rect x="484" y="48" width="8" height="8" fill="none"/>
+    </g>
+    <g id="north-focus-left">
+        <rect x="448" y="56" width="8" height="28" fill="none"/>
+    </g>
+    <g id="north-focus-center">
+        <rect x="456" y="56" width="28" height="28" fill="none"/>
+    </g>
+    <g id="north-focus-right">
+        <rect x="484" y="56" width="8" height="28" fill="none"/>
+    </g>
+    <g id="north-focus-bottomleft">
+        <rect x="448" y="84" width="8" height="8" fill="none"/>
+    </g>
+    <g id="north-focus-bottom">
+        <rect x="456" y="84" width="28" height="8" fill="none"/>
+    </g>
+    <g id="north-focus-bottomright">
+        <rect x="484" y="84" width="8" height="8" fill="none"/>
+    </g>
+    <rect id="north-focus-hint-left-margin" x="496" y="48" width="0.001" height="0.001" fill="#f0f" fill-opacity="0"/>
+    <rect id="north-focus-hint-right-margin" x="496" y="58" width="0.001" height="0.001" fill="#f0f" fill-opacity="0"/>
+    <rect id="north-focus-hint-top-margin" x="496" y="68" width="8" height="8" fill="#f0f" fill-opacity="0"/>
+    <rect id="north-focus-hint-bottom-margin" x="496" y="78" width="8" height="8" fill="#f0f" fill-opacity="0"/>
+    <g id="north-attention-topleft">
+        <rect x="522" y="48" width="8" height="8" fill="none"/>
+        <path d="M525,56 A5,5 0 0 1 530,51 L530,56 Z" class="ColorScheme-NeutralText" fill="currentColor" fill-opacity="0.2"/>
+    </g>
+    <g id="north-attention-top">
+        <rect x="530" y="48" width="28" height="8" fill="none"/>
+        <rect x="530" y="51" width="28" height="5" class="ColorScheme-NeutralText" fill="currentColor" fill-opacity="0.2"/>
+    </g>
+    <g id="north-attention-topright">
+        <rect x="558" y="48" width="8" height="8" fill="none"/>
+        <path d="M563,56 A5,5 0 0 0 558,51 L558,56 Z" class="ColorScheme-NeutralText" fill="currentColor" fill-opacity="0.2"/>
+    </g>
+    <g id="north-attention-left">
+        <rect x="522" y="56" width="8" height="28" fill="none"/>
+        <rect x="525" y="56" width="5" height="28" class="ColorScheme-NeutralText" fill="currentColor" fill-opacity="0.2"/>
+    </g>
+    <g id="north-attention-center">
+        <rect x="530" y="56" width="28" height="28" fill="none"/>
+        <rect x="530" y="56" width="28" height="28" class="ColorScheme-NeutralText" fill="currentColor" fill-opacity="0.2"/>
+    </g>
+    <g id="north-attention-right">
+        <rect x="558" y="56" width="8" height="28" fill="none"/>
+        <rect x="558" y="56" width="5" height="28" class="ColorScheme-NeutralText" fill="currentColor" fill-opacity="0.2"/>
+    </g>
+    <g id="north-attention-bottomleft">
+        <rect x="522" y="84" width="8" height="8" fill="none"/>
+        <path d="M525,84 A5,5 0 0 0 530,89 L530,84 Z" class="ColorScheme-NeutralText" fill="currentColor" fill-opacity="0.2"/>
+    </g>
+    <g id="north-attention-bottom">
+        <rect x="530" y="84" width="28" height="8" fill="none"/>
+        <rect x="530" y="84" width="28" height="5" class="ColorScheme-NeutralText" fill="currentColor" fill-opacity="0.2"/>
+    </g>
+    <g id="north-attention-bottomright">
+        <rect x="558" y="84" width="8" height="8" fill="none"/>
+        <path d="M563,84 A5,5 0 0 1 558,89 L558,84 Z" class="ColorScheme-NeutralText" fill="currentColor" fill-opacity="0.2"/>
+    </g>
+    <rect id="north-attention-hint-left-margin" x="570" y="48" width="0.001" height="0.001" fill="#f0f" fill-opacity="0"/>
+    <rect id="north-attention-hint-right-margin" x="570" y="58" width="0.001" height="0.001" fill="#f0f" fill-opacity="0"/>
+    <rect id="north-attention-hint-top-margin" x="570" y="68" width="8" height="8" fill="#f0f" fill-opacity="0"/>
+    <rect id="north-attention-hint-bottom-margin" x="570" y="78" width="8" height="8" fill="#f0f" fill-opacity="0"/>
+    <g id="north-normal-hover-topleft">
+        <rect x="596" y="48" width="8" height="8" fill="none"/>
+        <path d="M599,56 A5,5 0 0 1 604,51 L604,56 Z" class="ColorScheme-Text" fill="currentColor" fill-opacity="0.12"/>
+    </g>
+    <g id="north-normal-hover-top">
+        <rect x="604" y="48" width="28" height="8" fill="none"/>
+        <rect x="604" y="51" width="28" height="5" class="ColorScheme-Text" fill="currentColor" fill-opacity="0.12"/>
+    </g>
+    <g id="north-normal-hover-topright">
+        <rect x="632" y="48" width="8" height="8" fill="none"/>
+        <path d="M637,56 A5,5 0 0 0 632,51 L632,56 Z" class="ColorScheme-Text" fill="currentColor" fill-opacity="0.12"/>
+    </g>
+    <g id="north-normal-hover-left">
+        <rect x="596" y="56" width="8" height="28" fill="none"/>
+        <rect x="599" y="56" width="5" height="28" class="ColorScheme-Text" fill="currentColor" fill-opacity="0.12"/>
+    </g>
+    <g id="north-normal-hover-center">
+        <rect x="604" y="56" width="28" height="28" fill="none"/>
+        <rect x="604" y="56" width="28" height="28" class="ColorScheme-Text" fill="currentColor" fill-opacity="0.12"/>
+    </g>
+    <g id="north-normal-hover-right">
+        <rect x="632" y="56" width="8" height="28" fill="none"/>
+        <rect x="632" y="56" width="5" height="28" class="ColorScheme-Text" fill="currentColor" fill-opacity="0.12"/>
+    </g>
+    <g id="north-normal-hover-bottomleft">
+        <rect x="596" y="84" width="8" height="8" fill="none"/>
+        <path d="M599,84 A5,5 0 0 0 604,89 L604,84 Z" class="ColorScheme-Text" fill="currentColor" fill-opacity="0.12"/>
+    </g>
+    <g id="north-normal-hover-bottom">
+        <rect x="604" y="84" width="28" height="8" fill="none"/>
+        <rect x="604" y="84" width="28" height="5" class="ColorScheme-Text" fill="currentColor" fill-opacity="0.12"/>
+    </g>
+    <g id="north-normal-hover-bottomright">
+        <rect x="632" y="84" width="8" height="8" fill="none"/>
+        <path d="M637,84 A5,5 0 0 1 632,89 L632,84 Z" class="ColorScheme-Text" fill="currentColor" fill-opacity="0.12"/>
+    </g>
+    <rect id="north-normal-hover-hint-left-margin" x="644" y="48" width="0.001" height="0.001" fill="#f0f" fill-opacity="0"/>
+    <rect id="north-normal-hover-hint-right-margin" x="644" y="58" width="0.001" height="0.001" fill="#f0f" fill-opacity="0"/>
+    <rect id="north-normal-hover-hint-top-margin" x="644" y="68" width="8" height="8" fill="#f0f" fill-opacity="0"/>
+    <rect id="north-normal-hover-hint-bottom-margin" x="644" y="78" width="8" height="8" fill="#f0f" fill-opacity="0"/>
+    <g id="north-minimized-hover-topleft">
+        <rect x="670" y="48" width="8" height="8" fill="none"/>
+        <path d="M673,56 A5,5 0 0 1 678,51 L678,56 Z" class="ColorScheme-Text" fill="currentColor" fill-opacity="0.12"/>
+    </g>
+    <g id="north-minimized-hover-top">
+        <rect x="678" y="48" width="28" height="8" fill="none"/>
+        <rect x="678" y="51" width="28" height="5" class="ColorScheme-Text" fill="currentColor" fill-opacity="0.12"/>
+    </g>
+    <g id="north-minimized-hover-topright">
+        <rect x="706" y="48" width="8" height="8" fill="none"/>
+        <path d="M711,56 A5,5 0 0 0 706,51 L706,56 Z" class="ColorScheme-Text" fill="currentColor" fill-opacity="0.12"/>
+    </g>
+    <g id="north-minimized-hover-left">
+        <rect x="670" y="56" width="8" height="28" fill="none"/>
+        <rect x="673" y="56" width="5" height="28" class="ColorScheme-Text" fill="currentColor" fill-opacity="0.12"/>
+    </g>
+    <g id="north-minimized-hover-center">
+        <rect x="678" y="56" width="28" height="28" fill="none"/>
+        <rect x="678" y="56" width="28" height="28" class="ColorScheme-Text" fill="currentColor" fill-opacity="0.12"/>
+    </g>
+    <g id="north-minimized-hover-right">
+        <rect x="706" y="56" width="8" height="28" fill="none"/>
+        <rect x="706" y="56" width="5" height="28" class="ColorScheme-Text" fill="currentColor" fill-opacity="0.12"/>
+    </g>
+    <g id="north-minimized-hover-bottomleft">
+        <rect x="670" y="84" width="8" height="8" fill="none"/>
+        <path d="M673,84 A5,5 0 0 0 678,89 L678,84 Z" class="ColorScheme-Text" fill="currentColor" fill-opacity="0.12"/>
+    </g>
+    <g id="north-minimized-hover-bottom">
+        <rect x="678" y="84" width="28" height="8" fill="none"/>
+        <rect x="678" y="84" width="28" height="5" class="ColorScheme-Text" fill="currentColor" fill-opacity="0.12"/>
+    </g>
+    <g id="north-minimized-hover-bottomright">
+        <rect x="706" y="84" width="8" height="8" fill="none"/>
+        <path d="M711,84 A5,5 0 0 1 706,89 L706,84 Z" class="ColorScheme-Text" fill="currentColor" fill-opacity="0.12"/>
+    </g>
+    <rect id="north-minimized-hover-hint-left-margin" x="718" y="48" width="0.001" height="0.001" fill="#f0f" fill-opacity="0"/>
+    <rect id="north-minimized-hover-hint-right-margin" x="718" y="58" width="0.001" height="0.001" fill="#f0f" fill-opacity="0"/>
+    <rect id="north-minimized-hover-hint-top-margin" x="718" y="68" width="8" height="8" fill="#f0f" fill-opacity="0"/>
+    <rect id="north-minimized-hover-hint-bottom-margin" x="718" y="78" width="8" height="8" fill="#f0f" fill-opacity="0"/>
+    <g id="north-focus-hover-topleft">
+        <rect x="744" y="48" width="8" height="8" fill="none"/>
+        <path d="M747,56 A5,5 0 0 1 752,51 L752,56 Z" class="ColorScheme-Text" fill="currentColor" fill-opacity="0.12"/>
+    </g>
+    <g id="north-focus-hover-top">
+        <rect x="752" y="48" width="28" height="8" fill="none"/>
+        <rect x="752" y="51" width="28" height="5" class="ColorScheme-Text" fill="currentColor" fill-opacity="0.12"/>
+    </g>
+    <g id="north-focus-hover-topright">
+        <rect x="780" y="48" width="8" height="8" fill="none"/>
+        <path d="M785,56 A5,5 0 0 0 780,51 L780,56 Z" class="ColorScheme-Text" fill="currentColor" fill-opacity="0.12"/>
+    </g>
+    <g id="north-focus-hover-left">
+        <rect x="744" y="56" width="8" height="28" fill="none"/>
+        <rect x="747" y="56" width="5" height="28" class="ColorScheme-Text" fill="currentColor" fill-opacity="0.12"/>
+    </g>
+    <g id="north-focus-hover-center">
+        <rect x="752" y="56" width="28" height="28" fill="none"/>
+        <rect x="752" y="56" width="28" height="28" class="ColorScheme-Text" fill="currentColor" fill-opacity="0.12"/>
+    </g>
+    <g id="north-focus-hover-right">
+        <rect x="780" y="56" width="8" height="28" fill="none"/>
+        <rect x="780" y="56" width="5" height="28" class="ColorScheme-Text" fill="currentColor" fill-opacity="0.12"/>
+    </g>
+    <g id="north-focus-hover-bottomleft">
+        <rect x="744" y="84" width="8" height="8" fill="none"/>
+        <path d="M747,84 A5,5 0 0 0 752,89 L752,84 Z" class="ColorScheme-Text" fill="currentColor" fill-opacity="0.12"/>
+    </g>
+    <g id="north-focus-hover-bottom">
+        <rect x="752" y="84" width="28" height="8" fill="none"/>
+        <rect x="752" y="84" width="28" height="5" class="ColorScheme-Text" fill="currentColor" fill-opacity="0.12"/>
+    </g>
+    <g id="north-focus-hover-bottomright">
+        <rect x="780" y="84" width="8" height="8" fill="none"/>
+        <path d="M785,84 A5,5 0 0 1 780,89 L780,84 Z" class="ColorScheme-Text" fill="currentColor" fill-opacity="0.12"/>
+    </g>
+    <rect id="north-focus-hover-hint-left-margin" x="792" y="48" width="0.001" height="0.001" fill="#f0f" fill-opacity="0"/>
+    <rect id="north-focus-hover-hint-right-margin" x="792" y="58" width="0.001" height="0.001" fill="#f0f" fill-opacity="0"/>
+    <rect id="north-focus-hover-hint-top-margin" x="792" y="68" width="8" height="8" fill="#f0f" fill-opacity="0"/>
+    <rect id="north-focus-hover-hint-bottom-margin" x="792" y="78" width="8" height="8" fill="#f0f" fill-opacity="0"/>
+    <g id="north-attention-hover-topleft">
+        <rect x="818" y="48" width="8" height="8" fill="none"/>
+        <path d="M821,56 A5,5 0 0 1 826,51 L826,56 Z" class="ColorScheme-NeutralText" fill="currentColor" fill-opacity="0.3"/>
+    </g>
+    <g id="north-attention-hover-top">
+        <rect x="826" y="48" width="28" height="8" fill="none"/>
+        <rect x="826" y="51" width="28" height="5" class="ColorScheme-NeutralText" fill="currentColor" fill-opacity="0.3"/>
+    </g>
+    <g id="north-attention-hover-topright">
+        <rect x="854" y="48" width="8" height="8" fill="none"/>
+        <path d="M859,56 A5,5 0 0 0 854,51 L854,56 Z" class="ColorScheme-NeutralText" fill="currentColor" fill-opacity="0.3"/>
+    </g>
+    <g id="north-attention-hover-left">
+        <rect x="818" y="56" width="8" height="28" fill="none"/>
+        <rect x="821" y="56" width="5" height="28" class="ColorScheme-NeutralText" fill="currentColor" fill-opacity="0.3"/>
+    </g>
+    <g id="north-attention-hover-center">
+        <rect x="826" y="56" width="28" height="28" fill="none"/>
+        <rect x="826" y="56" width="28" height="28" class="ColorScheme-NeutralText" fill="currentColor" fill-opacity="0.3"/>
+    </g>
+    <g id="north-attention-hover-right">
+        <rect x="854" y="56" width="8" height="28" fill="none"/>
+        <rect x="854" y="56" width="5" height="28" class="ColorScheme-NeutralText" fill="currentColor" fill-opacity="0.3"/>
+    </g>
+    <g id="north-attention-hover-bottomleft">
+        <rect x="818" y="84" width="8" height="8" fill="none"/>
+        <path d="M821,84 A5,5 0 0 0 826,89 L826,84 Z" class="ColorScheme-NeutralText" fill="currentColor" fill-opacity="0.3"/>
+    </g>
+    <g id="north-attention-hover-bottom">
+        <rect x="826" y="84" width="28" height="8" fill="none"/>
+        <rect x="826" y="84" width="28" height="5" class="ColorScheme-NeutralText" fill="currentColor" fill-opacity="0.3"/>
+    </g>
+    <g id="north-attention-hover-bottomright">
+        <rect x="854" y="84" width="8" height="8" fill="none"/>
+        <path d="M859,84 A5,5 0 0 1 854,89 L854,84 Z" class="ColorScheme-NeutralText" fill="currentColor" fill-opacity="0.3"/>
+    </g>
+    <rect id="north-attention-hover-hint-left-margin" x="866" y="48" width="0.001" height="0.001" fill="#f0f" fill-opacity="0"/>
+    <rect id="north-attention-hover-hint-right-margin" x="866" y="58" width="0.001" height="0.001" fill="#f0f" fill-opacity="0"/>
+    <rect id="north-attention-hover-hint-top-margin" x="866" y="68" width="8" height="8" fill="#f0f" fill-opacity="0"/>
+    <rect id="north-attention-hover-hint-bottom-margin" x="866" y="78" width="8" height="8" fill="#f0f" fill-opacity="0"/>
+    <g id="north-launcher-hover-topleft">
+        <rect x="892" y="48" width="8" height="8" fill="none"/>
+        <path d="M895,56 A5,5 0 0 1 900,51 L900,56 Z" class="ColorScheme-Text" fill="currentColor" fill-opacity="0.12"/>
+    </g>
+    <g id="north-launcher-hover-top">
+        <rect x="900" y="48" width="28" height="8" fill="none"/>
+        <rect x="900" y="51" width="28" height="5" class="ColorScheme-Text" fill="currentColor" fill-opacity="0.12"/>
+    </g>
+    <g id="north-launcher-hover-topright">
+        <rect x="928" y="48" width="8" height="8" fill="none"/>
+        <path d="M933,56 A5,5 0 0 0 928,51 L928,56 Z" class="ColorScheme-Text" fill="currentColor" fill-opacity="0.12"/>
+    </g>
+    <g id="north-launcher-hover-left">
+        <rect x="892" y="56" width="8" height="28" fill="none"/>
+        <rect x="895" y="56" width="5" height="28" class="ColorScheme-Text" fill="currentColor" fill-opacity="0.12"/>
+    </g>
+    <g id="north-launcher-hover-center">
+        <rect x="900" y="56" width="28" height="28" fill="none"/>
+        <rect x="900" y="56" width="28" height="28" class="ColorScheme-Text" fill="currentColor" fill-opacity="0.12"/>
+    </g>
+    <g id="north-launcher-hover-right">
+        <rect x="928" y="56" width="8" height="28" fill="none"/>
+        <rect x="928" y="56" width="5" height="28" class="ColorScheme-Text" fill="currentColor" fill-opacity="0.12"/>
+    </g>
+    <g id="north-launcher-hover-bottomleft">
+        <rect x="892" y="84" width="8" height="8" fill="none"/>
+        <path d="M895,84 A5,5 0 0 0 900,89 L900,84 Z" class="ColorScheme-Text" fill="currentColor" fill-opacity="0.12"/>
+    </g>
+    <g id="north-launcher-hover-bottom">
+        <rect x="900" y="84" width="28" height="8" fill="none"/>
+        <rect x="900" y="84" width="28" height="5" class="ColorScheme-Text" fill="currentColor" fill-opacity="0.12"/>
+    </g>
+    <g id="north-launcher-hover-bottomright">
+        <rect x="928" y="84" width="8" height="8" fill="none"/>
+        <path d="M933,84 A5,5 0 0 1 928,89 L928,84 Z" class="ColorScheme-Text" fill="currentColor" fill-opacity="0.12"/>
+    </g>
+    <rect id="north-launcher-hover-hint-left-margin" x="940" y="48" width="0.001" height="0.001" fill="#f0f" fill-opacity="0"/>
+    <rect id="north-launcher-hover-hint-right-margin" x="940" y="58" width="0.001" height="0.001" fill="#f0f" fill-opacity="0"/>
+    <rect id="north-launcher-hover-hint-top-margin" x="940" y="68" width="8" height="8" fill="#f0f" fill-opacity="0"/>
+    <rect id="north-launcher-hover-hint-bottom-margin" x="940" y="78" width="8" height="8" fill="#f0f" fill-opacity="0"/>
+    <g id="north-hover-topleft">
+        <rect x="966" y="48" width="8" height="8" fill="none"/>
+        <path d="M969,56 A5,5 0 0 1 974,51 L974,56 Z" class="ColorScheme-Text" fill="currentColor" fill-opacity="0.12"/>
+    </g>
+    <g id="north-hover-top">
+        <rect x="974" y="48" width="28" height="8" fill="none"/>
+        <rect x="974" y="51" width="28" height="5" class="ColorScheme-Text" fill="currentColor" fill-opacity="0.12"/>
+    </g>
+    <g id="north-hover-topright">
+        <rect x="1002" y="48" width="8" height="8" fill="none"/>
+        <path d="M1007,56 A5,5 0 0 0 1002,51 L1002,56 Z" class="ColorScheme-Text" fill="currentColor" fill-opacity="0.12"/>
+    </g>
+    <g id="north-hover-left">
+        <rect x="966" y="56" width="8" height="28" fill="none"/>
+        <rect x="969" y="56" width="5" height="28" class="ColorScheme-Text" fill="currentColor" fill-opacity="0.12"/>
+    </g>
+    <g id="north-hover-center">
+        <rect x="974" y="56" width="28" height="28" fill="none"/>
+        <rect x="974" y="56" width="28" height="28" class="ColorScheme-Text" fill="currentColor" fill-opacity="0.12"/>
+    </g>
+    <g id="north-hover-right">
+        <rect x="1002" y="56" width="8" height="28" fill="none"/>
+        <rect x="1002" y="56" width="5" height="28" class="ColorScheme-Text" fill="currentColor" fill-opacity="0.12"/>
+    </g>
+    <g id="north-hover-bottomleft">
+        <rect x="966" y="84" width="8" height="8" fill="none"/>
+        <path d="M969,84 A5,5 0 0 0 974,89 L974,84 Z" class="ColorScheme-Text" fill="currentColor" fill-opacity="0.12"/>
+    </g>
+    <g id="north-hover-bottom">
+        <rect x="974" y="84" width="28" height="8" fill="none"/>
+        <rect x="974" y="84" width="28" height="5" class="ColorScheme-Text" fill="currentColor" fill-opacity="0.12"/>
+    </g>
+    <g id="north-hover-bottomright">
+        <rect x="1002" y="84" width="8" height="8" fill="none"/>
+        <path d="M1007,84 A5,5 0 0 1 1002,89 L1002,84 Z" class="ColorScheme-Text" fill="currentColor" fill-opacity="0.12"/>
+    </g>
+    <rect id="north-hover-hint-left-margin" x="1014" y="48" width="0.001" height="0.001" fill="#f0f" fill-opacity="0"/>
+    <rect id="north-hover-hint-right-margin" x="1014" y="58" width="0.001" height="0.001" fill="#f0f" fill-opacity="0"/>
+    <rect id="north-hover-hint-top-margin" x="1014" y="68" width="8" height="8" fill="#f0f" fill-opacity="0"/>
+    <rect id="north-hover-hint-bottom-margin" x="1014" y="78" width="8" height="8" fill="#f0f" fill-opacity="0"/>
+    <g id="north-progress-topleft">
+        <rect x="1040" y="48" width="8" height="8" fill="none"/>
+        <path d="M1043,56 A5,5 0 0 1 1048,51 L1048,56 Z" class="ColorScheme-PositiveText" fill="currentColor" fill-opacity="0.3"/>
+    </g>
+    <g id="north-progress-top">
+        <rect x="1048" y="48" width="28" height="8" fill="none"/>
+        <rect x="1048" y="51" width="28" height="5" class="ColorScheme-PositiveText" fill="currentColor" fill-opacity="0.3"/>
+    </g>
+    <g id="north-progress-topright">
+        <rect x="1076" y="48" width="8" height="8" fill="none"/>
+        <path d="M1081,56 A5,5 0 0 0 1076,51 L1076,56 Z" class="ColorScheme-PositiveText" fill="currentColor" fill-opacity="0.3"/>
+    </g>
+    <g id="north-progress-left">
+        <rect x="1040" y="56" width="8" height="28" fill="none"/>
+        <rect x="1043" y="56" width="5" height="28" class="ColorScheme-PositiveText" fill="currentColor" fill-opacity="0.3"/>
+    </g>
+    <g id="north-progress-center">
+        <rect x="1048" y="56" width="28" height="28" fill="none"/>
+        <rect x="1048" y="56" width="28" height="28" class="ColorScheme-PositiveText" fill="currentColor" fill-opacity="0.3"/>
+    </g>
+    <g id="north-progress-right">
+        <rect x="1076" y="56" width="8" height="28" fill="none"/>
+        <rect x="1076" y="56" width="5" height="28" class="ColorScheme-PositiveText" fill="currentColor" fill-opacity="0.3"/>
+    </g>
+    <g id="north-progress-bottomleft">
+        <rect x="1040" y="84" width="8" height="8" fill="none"/>
+        <path d="M1043,84 A5,5 0 0 0 1048,89 L1048,84 Z" class="ColorScheme-PositiveText" fill="currentColor" fill-opacity="0.3"/>
+    </g>
+    <g id="north-progress-bottom">
+        <rect x="1048" y="84" width="28" height="8" fill="none"/>
+        <rect x="1048" y="84" width="28" height="5" class="ColorScheme-PositiveText" fill="currentColor" fill-opacity="0.3"/>
+    </g>
+    <g id="north-progress-bottomright">
+        <rect x="1076" y="84" width="8" height="8" fill="none"/>
+        <path d="M1081,84 A5,5 0 0 1 1076,89 L1076,84 Z" class="ColorScheme-PositiveText" fill="currentColor" fill-opacity="0.3"/>
+    </g>
+    <rect id="north-progress-hint-left-margin" x="1088" y="48" width="0.001" height="0.001" fill="#f0f" fill-opacity="0"/>
+    <rect id="north-progress-hint-right-margin" x="1088" y="58" width="0.001" height="0.001" fill="#f0f" fill-opacity="0"/>
+    <rect id="north-progress-hint-top-margin" x="1088" y="68" width="8" height="8" fill="#f0f" fill-opacity="0"/>
+    <rect id="north-progress-hint-bottom-margin" x="1088" y="78" width="8" height="8" fill="#f0f" fill-opacity="0"/>
+    <g id="west-normal-topleft">
+        <rect x="300" y="96" width="8" height="8" fill="none"/>
+    </g>
+    <g id="west-normal-top">
+        <rect x="308" y="96" width="28" height="8" fill="none"/>
+    </g>
+    <g id="west-normal-topright">
+        <rect x="336" y="96" width="8" height="8" fill="none"/>
+    </g>
+    <g id="west-normal-left">
+        <rect x="300" y="104" width="8" height="28" fill="none"/>
+    </g>
+    <g id="west-normal-center">
+        <rect x="308" y="104" width="28" height="28" fill="none"/>
+    </g>
+    <g id="west-normal-right">
+        <rect x="336" y="104" width="8" height="28" fill="none"/>
+    </g>
+    <g id="west-normal-bottomleft">
+        <rect x="300" y="132" width="8" height="8" fill="none"/>
+    </g>
+    <g id="west-normal-bottom">
+        <rect x="308" y="132" width="28" height="8" fill="none"/>
+    </g>
+    <g id="west-normal-bottomright">
+        <rect x="336" y="132" width="8" height="8" fill="none"/>
+    </g>
+    <rect id="west-normal-hint-left-margin" x="348" y="96" width="8" height="8" fill="#f0f" fill-opacity="0"/>
+    <rect id="west-normal-hint-right-margin" x="348" y="106" width="8" height="8" fill="#f0f" fill-opacity="0"/>
+    <rect id="west-normal-hint-top-margin" x="348" y="116" width="0.001" height="0.001" fill="#f0f" fill-opacity="0"/>
+    <rect id="west-normal-hint-bottom-margin" x="348" y="126" width="0.001" height="0.001" fill="#f0f" fill-opacity="0"/>
+    <g id="west-minimized-topleft">
+        <rect x="374" y="96" width="8" height="8" fill="none"/>
+    </g>
+    <g id="west-minimized-top">
+        <rect x="382" y="96" width="28" height="8" fill="none"/>
+    </g>
+    <g id="west-minimized-topright">
+        <rect x="410" y="96" width="8" height="8" fill="none"/>
+    </g>
+    <g id="west-minimized-left">
+        <rect x="374" y="104" width="8" height="28" fill="none"/>
+    </g>
+    <g id="west-minimized-center">
+        <rect x="382" y="104" width="28" height="28" fill="none"/>
+    </g>
+    <g id="west-minimized-right">
+        <rect x="410" y="104" width="8" height="28" fill="none"/>
+    </g>
+    <g id="west-minimized-bottomleft">
+        <rect x="374" y="132" width="8" height="8" fill="none"/>
+    </g>
+    <g id="west-minimized-bottom">
+        <rect x="382" y="132" width="28" height="8" fill="none"/>
+    </g>
+    <g id="west-minimized-bottomright">
+        <rect x="410" y="132" width="8" height="8" fill="none"/>
+    </g>
+    <rect id="west-minimized-hint-left-margin" x="422" y="96" width="8" height="8" fill="#f0f" fill-opacity="0"/>
+    <rect id="west-minimized-hint-right-margin" x="422" y="106" width="8" height="8" fill="#f0f" fill-opacity="0"/>
+    <rect id="west-minimized-hint-top-margin" x="422" y="116" width="0.001" height="0.001" fill="#f0f" fill-opacity="0"/>
+    <rect id="west-minimized-hint-bottom-margin" x="422" y="126" width="0.001" height="0.001" fill="#f0f" fill-opacity="0"/>
+    <g id="west-focus-topleft">
+        <rect x="448" y="96" width="8" height="8" fill="none"/>
+    </g>
+    <g id="west-focus-top">
+        <rect x="456" y="96" width="28" height="8" fill="none"/>
+    </g>
+    <g id="west-focus-topright">
+        <rect x="484" y="96" width="8" height="8" fill="none"/>
+    </g>
+    <g id="west-focus-left">
+        <rect x="448" y="104" width="8" height="28" fill="none"/>
+    </g>
+    <g id="west-focus-center">
+        <rect x="456" y="104" width="28" height="28" fill="none"/>
+    </g>
+    <g id="west-focus-right">
+        <rect x="484" y="104" width="8" height="28" fill="none"/>
+    </g>
+    <g id="west-focus-bottomleft">
+        <rect x="448" y="132" width="8" height="8" fill="none"/>
+    </g>
+    <g id="west-focus-bottom">
+        <rect x="456" y="132" width="28" height="8" fill="none"/>
+    </g>
+    <g id="west-focus-bottomright">
+        <rect x="484" y="132" width="8" height="8" fill="none"/>
+    </g>
+    <rect id="west-focus-hint-left-margin" x="496" y="96" width="8" height="8" fill="#f0f" fill-opacity="0"/>
+    <rect id="west-focus-hint-right-margin" x="496" y="106" width="8" height="8" fill="#f0f" fill-opacity="0"/>
+    <rect id="west-focus-hint-top-margin" x="496" y="116" width="0.001" height="0.001" fill="#f0f" fill-opacity="0"/>
+    <rect id="west-focus-hint-bottom-margin" x="496" y="126" width="0.001" height="0.001" fill="#f0f" fill-opacity="0"/>
+    <g id="west-attention-topleft">
+        <rect x="522" y="96" width="8" height="8" fill="none"/>
+        <path d="M525,104 A5,5 0 0 1 530,99 L530,104 Z" class="ColorScheme-NeutralText" fill="currentColor" fill-opacity="0.2"/>
+    </g>
+    <g id="west-attention-top">
+        <rect x="530" y="96" width="28" height="8" fill="none"/>
+        <rect x="530" y="99" width="28" height="5" class="ColorScheme-NeutralText" fill="currentColor" fill-opacity="0.2"/>
+    </g>
+    <g id="west-attention-topright">
+        <rect x="558" y="96" width="8" height="8" fill="none"/>
+        <path d="M563,104 A5,5 0 0 0 558,99 L558,104 Z" class="ColorScheme-NeutralText" fill="currentColor" fill-opacity="0.2"/>
+    </g>
+    <g id="west-attention-left">
+        <rect x="522" y="104" width="8" height="28" fill="none"/>
+        <rect x="525" y="104" width="5" height="28" class="ColorScheme-NeutralText" fill="currentColor" fill-opacity="0.2"/>
+    </g>
+    <g id="west-attention-center">
+        <rect x="530" y="104" width="28" height="28" fill="none"/>
+        <rect x="530" y="104" width="28" height="28" class="ColorScheme-NeutralText" fill="currentColor" fill-opacity="0.2"/>
+    </g>
+    <g id="west-attention-right">
+        <rect x="558" y="104" width="8" height="28" fill="none"/>
+        <rect x="558" y="104" width="5" height="28" class="ColorScheme-NeutralText" fill="currentColor" fill-opacity="0.2"/>
+    </g>
+    <g id="west-attention-bottomleft">
+        <rect x="522" y="132" width="8" height="8" fill="none"/>
+        <path d="M525,132 A5,5 0 0 0 530,137 L530,132 Z" class="ColorScheme-NeutralText" fill="currentColor" fill-opacity="0.2"/>
+    </g>
+    <g id="west-attention-bottom">
+        <rect x="530" y="132" width="28" height="8" fill="none"/>
+        <rect x="530" y="132" width="28" height="5" class="ColorScheme-NeutralText" fill="currentColor" fill-opacity="0.2"/>
+    </g>
+    <g id="west-attention-bottomright">
+        <rect x="558" y="132" width="8" height="8" fill="none"/>
+        <path d="M563,132 A5,5 0 0 1 558,137 L558,132 Z" class="ColorScheme-NeutralText" fill="currentColor" fill-opacity="0.2"/>
+    </g>
+    <rect id="west-attention-hint-left-margin" x="570" y="96" width="8" height="8" fill="#f0f" fill-opacity="0"/>
+    <rect id="west-attention-hint-right-margin" x="570" y="106" width="8" height="8" fill="#f0f" fill-opacity="0"/>
+    <rect id="west-attention-hint-top-margin" x="570" y="116" width="0.001" height="0.001" fill="#f0f" fill-opacity="0"/>
+    <rect id="west-attention-hint-bottom-margin" x="570" y="126" width="0.001" height="0.001" fill="#f0f" fill-opacity="0"/>
+    <g id="west-normal-hover-topleft">
+        <rect x="596" y="96" width="8" height="8" fill="none"/>
+        <path d="M599,104 A5,5 0 0 1 604,99 L604,104 Z" class="ColorScheme-Text" fill="currentColor" fill-opacity="0.12"/>
+    </g>
+    <g id="west-normal-hover-top">
+        <rect x="604" y="96" width="28" height="8" fill="none"/>
+        <rect x="604" y="99" width="28" height="5" class="ColorScheme-Text" fill="currentColor" fill-opacity="0.12"/>
+    </g>
+    <g id="west-normal-hover-topright">
+        <rect x="632" y="96" width="8" height="8" fill="none"/>
+        <path d="M637,104 A5,5 0 0 0 632,99 L632,104 Z" class="ColorScheme-Text" fill="currentColor" fill-opacity="0.12"/>
+    </g>
+    <g id="west-normal-hover-left">
+        <rect x="596" y="104" width="8" height="28" fill="none"/>
+        <rect x="599" y="104" width="5" height="28" class="ColorScheme-Text" fill="currentColor" fill-opacity="0.12"/>
+    </g>
+    <g id="west-normal-hover-center">
+        <rect x="604" y="104" width="28" height="28" fill="none"/>
+        <rect x="604" y="104" width="28" height="28" class="ColorScheme-Text" fill="currentColor" fill-opacity="0.12"/>
+    </g>
+    <g id="west-normal-hover-right">
+        <rect x="632" y="104" width="8" height="28" fill="none"/>
+        <rect x="632" y="104" width="5" height="28" class="ColorScheme-Text" fill="currentColor" fill-opacity="0.12"/>
+    </g>
+    <g id="west-normal-hover-bottomleft">
+        <rect x="596" y="132" width="8" height="8" fill="none"/>
+        <path d="M599,132 A5,5 0 0 0 604,137 L604,132 Z" class="ColorScheme-Text" fill="currentColor" fill-opacity="0.12"/>
+    </g>
+    <g id="west-normal-hover-bottom">
+        <rect x="604" y="132" width="28" height="8" fill="none"/>
+        <rect x="604" y="132" width="28" height="5" class="ColorScheme-Text" fill="currentColor" fill-opacity="0.12"/>
+    </g>
+    <g id="west-normal-hover-bottomright">
+        <rect x="632" y="132" width="8" height="8" fill="none"/>
+        <path d="M637,132 A5,5 0 0 1 632,137 L632,132 Z" class="ColorScheme-Text" fill="currentColor" fill-opacity="0.12"/>
+    </g>
+    <rect id="west-normal-hover-hint-left-margin" x="644" y="96" width="8" height="8" fill="#f0f" fill-opacity="0"/>
+    <rect id="west-normal-hover-hint-right-margin" x="644" y="106" width="8" height="8" fill="#f0f" fill-opacity="0"/>
+    <rect id="west-normal-hover-hint-top-margin" x="644" y="116" width="0.001" height="0.001" fill="#f0f" fill-opacity="0"/>
+    <rect id="west-normal-hover-hint-bottom-margin" x="644" y="126" width="0.001" height="0.001" fill="#f0f" fill-opacity="0"/>
+    <g id="west-minimized-hover-topleft">
+        <rect x="670" y="96" width="8" height="8" fill="none"/>
+        <path d="M673,104 A5,5 0 0 1 678,99 L678,104 Z" class="ColorScheme-Text" fill="currentColor" fill-opacity="0.12"/>
+    </g>
+    <g id="west-minimized-hover-top">
+        <rect x="678" y="96" width="28" height="8" fill="none"/>
+        <rect x="678" y="99" width="28" height="5" class="ColorScheme-Text" fill="currentColor" fill-opacity="0.12"/>
+    </g>
+    <g id="west-minimized-hover-topright">
+        <rect x="706" y="96" width="8" height="8" fill="none"/>
+        <path d="M711,104 A5,5 0 0 0 706,99 L706,104 Z" class="ColorScheme-Text" fill="currentColor" fill-opacity="0.12"/>
+    </g>
+    <g id="west-minimized-hover-left">
+        <rect x="670" y="104" width="8" height="28" fill="none"/>
+        <rect x="673" y="104" width="5" height="28" class="ColorScheme-Text" fill="currentColor" fill-opacity="0.12"/>
+    </g>
+    <g id="west-minimized-hover-center">
+        <rect x="678" y="104" width="28" height="28" fill="none"/>
+        <rect x="678" y="104" width="28" height="28" class="ColorScheme-Text" fill="currentColor" fill-opacity="0.12"/>
+    </g>
+    <g id="west-minimized-hover-right">
+        <rect x="706" y="104" width="8" height="28" fill="none"/>
+        <rect x="706" y="104" width="5" height="28" class="ColorScheme-Text" fill="currentColor" fill-opacity="0.12"/>
+    </g>
+    <g id="west-minimized-hover-bottomleft">
+        <rect x="670" y="132" width="8" height="8" fill="none"/>
+        <path d="M673,132 A5,5 0 0 0 678,137 L678,132 Z" class="ColorScheme-Text" fill="currentColor" fill-opacity="0.12"/>
+    </g>
+    <g id="west-minimized-hover-bottom">
+        <rect x="678" y="132" width="28" height="8" fill="none"/>
+        <rect x="678" y="132" width="28" height="5" class="ColorScheme-Text" fill="currentColor" fill-opacity="0.12"/>
+    </g>
+    <g id="west-minimized-hover-bottomright">
+        <rect x="706" y="132" width="8" height="8" fill="none"/>
+        <path d="M711,132 A5,5 0 0 1 706,137 L706,132 Z" class="ColorScheme-Text" fill="currentColor" fill-opacity="0.12"/>
+    </g>
+    <rect id="west-minimized-hover-hint-left-margin" x="718" y="96" width="8" height="8" fill="#f0f" fill-opacity="0"/>
+    <rect id="west-minimized-hover-hint-right-margin" x="718" y="106" width="8" height="8" fill="#f0f" fill-opacity="0"/>
+    <rect id="west-minimized-hover-hint-top-margin" x="718" y="116" width="0.001" height="0.001" fill="#f0f" fill-opacity="0"/>
+    <rect id="west-minimized-hover-hint-bottom-margin" x="718" y="126" width="0.001" height="0.001" fill="#f0f" fill-opacity="0"/>
+    <g id="west-focus-hover-topleft">
+        <rect x="744" y="96" width="8" height="8" fill="none"/>
+        <path d="M747,104 A5,5 0 0 1 752,99 L752,104 Z" class="ColorScheme-Text" fill="currentColor" fill-opacity="0.12"/>
+    </g>
+    <g id="west-focus-hover-top">
+        <rect x="752" y="96" width="28" height="8" fill="none"/>
+        <rect x="752" y="99" width="28" height="5" class="ColorScheme-Text" fill="currentColor" fill-opacity="0.12"/>
+    </g>
+    <g id="west-focus-hover-topright">
+        <rect x="780" y="96" width="8" height="8" fill="none"/>
+        <path d="M785,104 A5,5 0 0 0 780,99 L780,104 Z" class="ColorScheme-Text" fill="currentColor" fill-opacity="0.12"/>
+    </g>
+    <g id="west-focus-hover-left">
+        <rect x="744" y="104" width="8" height="28" fill="none"/>
+        <rect x="747" y="104" width="5" height="28" class="ColorScheme-Text" fill="currentColor" fill-opacity="0.12"/>
+    </g>
+    <g id="west-focus-hover-center">
+        <rect x="752" y="104" width="28" height="28" fill="none"/>
+        <rect x="752" y="104" width="28" height="28" class="ColorScheme-Text" fill="currentColor" fill-opacity="0.12"/>
+    </g>
+    <g id="west-focus-hover-right">
+        <rect x="780" y="104" width="8" height="28" fill="none"/>
+        <rect x="780" y="104" width="5" height="28" class="ColorScheme-Text" fill="currentColor" fill-opacity="0.12"/>
+    </g>
+    <g id="west-focus-hover-bottomleft">
+        <rect x="744" y="132" width="8" height="8" fill="none"/>
+        <path d="M747,132 A5,5 0 0 0 752,137 L752,132 Z" class="ColorScheme-Text" fill="currentColor" fill-opacity="0.12"/>
+    </g>
+    <g id="west-focus-hover-bottom">
+        <rect x="752" y="132" width="28" height="8" fill="none"/>
+        <rect x="752" y="132" width="28" height="5" class="ColorScheme-Text" fill="currentColor" fill-opacity="0.12"/>
+    </g>
+    <g id="west-focus-hover-bottomright">
+        <rect x="780" y="132" width="8" height="8" fill="none"/>
+        <path d="M785,132 A5,5 0 0 1 780,137 L780,132 Z" class="ColorScheme-Text" fill="currentColor" fill-opacity="0.12"/>
+    </g>
+    <rect id="west-focus-hover-hint-left-margin" x="792" y="96" width="8" height="8" fill="#f0f" fill-opacity="0"/>
+    <rect id="west-focus-hover-hint-right-margin" x="792" y="106" width="8" height="8" fill="#f0f" fill-opacity="0"/>
+    <rect id="west-focus-hover-hint-top-margin" x="792" y="116" width="0.001" height="0.001" fill="#f0f" fill-opacity="0"/>
+    <rect id="west-focus-hover-hint-bottom-margin" x="792" y="126" width="0.001" height="0.001" fill="#f0f" fill-opacity="0"/>
+    <g id="west-attention-hover-topleft">
+        <rect x="818" y="96" width="8" height="8" fill="none"/>
+        <path d="M821,104 A5,5 0 0 1 826,99 L826,104 Z" class="ColorScheme-NeutralText" fill="currentColor" fill-opacity="0.3"/>
+    </g>
+    <g id="west-attention-hover-top">
+        <rect x="826" y="96" width="28" height="8" fill="none"/>
+        <rect x="826" y="99" width="28" height="5" class="ColorScheme-NeutralText" fill="currentColor" fill-opacity="0.3"/>
+    </g>
+    <g id="west-attention-hover-topright">
+        <rect x="854" y="96" width="8" height="8" fill="none"/>
+        <path d="M859,104 A5,5 0 0 0 854,99 L854,104 Z" class="ColorScheme-NeutralText" fill="currentColor" fill-opacity="0.3"/>
+    </g>
+    <g id="west-attention-hover-left">
+        <rect x="818" y="104" width="8" height="28" fill="none"/>
+        <rect x="821" y="104" width="5" height="28" class="ColorScheme-NeutralText" fill="currentColor" fill-opacity="0.3"/>
+    </g>
+    <g id="west-attention-hover-center">
+        <rect x="826" y="104" width="28" height="28" fill="none"/>
+        <rect x="826" y="104" width="28" height="28" class="ColorScheme-NeutralText" fill="currentColor" fill-opacity="0.3"/>
+    </g>
+    <g id="west-attention-hover-right">
+        <rect x="854" y="104" width="8" height="28" fill="none"/>
+        <rect x="854" y="104" width="5" height="28" class="ColorScheme-NeutralText" fill="currentColor" fill-opacity="0.3"/>
+    </g>
+    <g id="west-attention-hover-bottomleft">
+        <rect x="818" y="132" width="8" height="8" fill="none"/>
+        <path d="M821,132 A5,5 0 0 0 826,137 L826,132 Z" class="ColorScheme-NeutralText" fill="currentColor" fill-opacity="0.3"/>
+    </g>
+    <g id="west-attention-hover-bottom">
+        <rect x="826" y="132" width="28" height="8" fill="none"/>
+        <rect x="826" y="132" width="28" height="5" class="ColorScheme-NeutralText" fill="currentColor" fill-opacity="0.3"/>
+    </g>
+    <g id="west-attention-hover-bottomright">
+        <rect x="854" y="132" width="8" height="8" fill="none"/>
+        <path d="M859,132 A5,5 0 0 1 854,137 L854,132 Z" class="ColorScheme-NeutralText" fill="currentColor" fill-opacity="0.3"/>
+    </g>
+    <rect id="west-attention-hover-hint-left-margin" x="866" y="96" width="8" height="8" fill="#f0f" fill-opacity="0"/>
+    <rect id="west-attention-hover-hint-right-margin" x="866" y="106" width="8" height="8" fill="#f0f" fill-opacity="0"/>
+    <rect id="west-attention-hover-hint-top-margin" x="866" y="116" width="0.001" height="0.001" fill="#f0f" fill-opacity="0"/>
+    <rect id="west-attention-hover-hint-bottom-margin" x="866" y="126" width="0.001" height="0.001" fill="#f0f" fill-opacity="0"/>
+    <g id="west-launcher-hover-topleft">
+        <rect x="892" y="96" width="8" height="8" fill="none"/>
+        <path d="M895,104 A5,5 0 0 1 900,99 L900,104 Z" class="ColorScheme-Text" fill="currentColor" fill-opacity="0.12"/>
+    </g>
+    <g id="west-launcher-hover-top">
+        <rect x="900" y="96" width="28" height="8" fill="none"/>
+        <rect x="900" y="99" width="28" height="5" class="ColorScheme-Text" fill="currentColor" fill-opacity="0.12"/>
+    </g>
+    <g id="west-launcher-hover-topright">
+        <rect x="928" y="96" width="8" height="8" fill="none"/>
+        <path d="M933,104 A5,5 0 0 0 928,99 L928,104 Z" class="ColorScheme-Text" fill="currentColor" fill-opacity="0.12"/>
+    </g>
+    <g id="west-launcher-hover-left">
+        <rect x="892" y="104" width="8" height="28" fill="none"/>
+        <rect x="895" y="104" width="5" height="28" class="ColorScheme-Text" fill="currentColor" fill-opacity="0.12"/>
+    </g>
+    <g id="west-launcher-hover-center">
+        <rect x="900" y="104" width="28" height="28" fill="none"/>
+        <rect x="900" y="104" width="28" height="28" class="ColorScheme-Text" fill="currentColor" fill-opacity="0.12"/>
+    </g>
+    <g id="west-launcher-hover-right">
+        <rect x="928" y="104" width="8" height="28" fill="none"/>
+        <rect x="928" y="104" width="5" height="28" class="ColorScheme-Text" fill="currentColor" fill-opacity="0.12"/>
+    </g>
+    <g id="west-launcher-hover-bottomleft">
+        <rect x="892" y="132" width="8" height="8" fill="none"/>
+        <path d="M895,132 A5,5 0 0 0 900,137 L900,132 Z" class="ColorScheme-Text" fill="currentColor" fill-opacity="0.12"/>
+    </g>
+    <g id="west-launcher-hover-bottom">
+        <rect x="900" y="132" width="28" height="8" fill="none"/>
+        <rect x="900" y="132" width="28" height="5" class="ColorScheme-Text" fill="currentColor" fill-opacity="0.12"/>
+    </g>
+    <g id="west-launcher-hover-bottomright">
+        <rect x="928" y="132" width="8" height="8" fill="none"/>
+        <path d="M933,132 A5,5 0 0 1 928,137 L928,132 Z" class="ColorScheme-Text" fill="currentColor" fill-opacity="0.12"/>
+    </g>
+    <rect id="west-launcher-hover-hint-left-margin" x="940" y="96" width="8" height="8" fill="#f0f" fill-opacity="0"/>
+    <rect id="west-launcher-hover-hint-right-margin" x="940" y="106" width="8" height="8" fill="#f0f" fill-opacity="0"/>
+    <rect id="west-launcher-hover-hint-top-margin" x="940" y="116" width="0.001" height="0.001" fill="#f0f" fill-opacity="0"/>
+    <rect id="west-launcher-hover-hint-bottom-margin" x="940" y="126" width="0.001" height="0.001" fill="#f0f" fill-opacity="0"/>
+    <g id="west-hover-topleft">
+        <rect x="966" y="96" width="8" height="8" fill="none"/>
+        <path d="M969,104 A5,5 0 0 1 974,99 L974,104 Z" class="ColorScheme-Text" fill="currentColor" fill-opacity="0.12"/>
+    </g>
+    <g id="west-hover-top">
+        <rect x="974" y="96" width="28" height="8" fill="none"/>
+        <rect x="974" y="99" width="28" height="5" class="ColorScheme-Text" fill="currentColor" fill-opacity="0.12"/>
+    </g>
+    <g id="west-hover-topright">
+        <rect x="1002" y="96" width="8" height="8" fill="none"/>
+        <path d="M1007,104 A5,5 0 0 0 1002,99 L1002,104 Z" class="ColorScheme-Text" fill="currentColor" fill-opacity="0.12"/>
+    </g>
+    <g id="west-hover-left">
+        <rect x="966" y="104" width="8" height="28" fill="none"/>
+        <rect x="969" y="104" width="5" height="28" class="ColorScheme-Text" fill="currentColor" fill-opacity="0.12"/>
+    </g>
+    <g id="west-hover-center">
+        <rect x="974" y="104" width="28" height="28" fill="none"/>
+        <rect x="974" y="104" width="28" height="28" class="ColorScheme-Text" fill="currentColor" fill-opacity="0.12"/>
+    </g>
+    <g id="west-hover-right">
+        <rect x="1002" y="104" width="8" height="28" fill="none"/>
+        <rect x="1002" y="104" width="5" height="28" class="ColorScheme-Text" fill="currentColor" fill-opacity="0.12"/>
+    </g>
+    <g id="west-hover-bottomleft">
+        <rect x="966" y="132" width="8" height="8" fill="none"/>
+        <path d="M969,132 A5,5 0 0 0 974,137 L974,132 Z" class="ColorScheme-Text" fill="currentColor" fill-opacity="0.12"/>
+    </g>
+    <g id="west-hover-bottom">
+        <rect x="974" y="132" width="28" height="8" fill="none"/>
+        <rect x="974" y="132" width="28" height="5" class="ColorScheme-Text" fill="currentColor" fill-opacity="0.12"/>
+    </g>
+    <g id="west-hover-bottomright">
+        <rect x="1002" y="132" width="8" height="8" fill="none"/>
+        <path d="M1007,132 A5,5 0 0 1 1002,137 L1002,132 Z" class="ColorScheme-Text" fill="currentColor" fill-opacity="0.12"/>
+    </g>
+    <rect id="west-hover-hint-left-margin" x="1014" y="96" width="8" height="8" fill="#f0f" fill-opacity="0"/>
+    <rect id="west-hover-hint-right-margin" x="1014" y="106" width="8" height="8" fill="#f0f" fill-opacity="0"/>
+    <rect id="west-hover-hint-top-margin" x="1014" y="116" width="0.001" height="0.001" fill="#f0f" fill-opacity="0"/>
+    <rect id="west-hover-hint-bottom-margin" x="1014" y="126" width="0.001" height="0.001" fill="#f0f" fill-opacity="0"/>
+    <g id="west-progress-topleft">
+        <rect x="1040" y="96" width="8" height="8" fill="none"/>
+        <path d="M1043,104 A5,5 0 0 1 1048,99 L1048,104 Z" class="ColorScheme-PositiveText" fill="currentColor" fill-opacity="0.3"/>
+    </g>
+    <g id="west-progress-top">
+        <rect x="1048" y="96" width="28" height="8" fill="none"/>
+        <rect x="1048" y="99" width="28" height="5" class="ColorScheme-PositiveText" fill="currentColor" fill-opacity="0.3"/>
+    </g>
+    <g id="west-progress-topright">
+        <rect x="1076" y="96" width="8" height="8" fill="none"/>
+        <path d="M1081,104 A5,5 0 0 0 1076,99 L1076,104 Z" class="ColorScheme-PositiveText" fill="currentColor" fill-opacity="0.3"/>
+    </g>
+    <g id="west-progress-left">
+        <rect x="1040" y="104" width="8" height="28" fill="none"/>
+        <rect x="1043" y="104" width="5" height="28" class="ColorScheme-PositiveText" fill="currentColor" fill-opacity="0.3"/>
+    </g>
+    <g id="west-progress-center">
+        <rect x="1048" y="104" width="28" height="28" fill="none"/>
+        <rect x="1048" y="104" width="28" height="28" class="ColorScheme-PositiveText" fill="currentColor" fill-opacity="0.3"/>
+    </g>
+    <g id="west-progress-right">
+        <rect x="1076" y="104" width="8" height="28" fill="none"/>
+        <rect x="1076" y="104" width="5" height="28" class="ColorScheme-PositiveText" fill="currentColor" fill-opacity="0.3"/>
+    </g>
+    <g id="west-progress-bottomleft">
+        <rect x="1040" y="132" width="8" height="8" fill="none"/>
+        <path d="M1043,132 A5,5 0 0 0 1048,137 L1048,132 Z" class="ColorScheme-PositiveText" fill="currentColor" fill-opacity="0.3"/>
+    </g>
+    <g id="west-progress-bottom">
+        <rect x="1048" y="132" width="28" height="8" fill="none"/>
+        <rect x="1048" y="132" width="28" height="5" class="ColorScheme-PositiveText" fill="currentColor" fill-opacity="0.3"/>
+    </g>
+    <g id="west-progress-bottomright">
+        <rect x="1076" y="132" width="8" height="8" fill="none"/>
+        <path d="M1081,132 A5,5 0 0 1 1076,137 L1076,132 Z" class="ColorScheme-PositiveText" fill="currentColor" fill-opacity="0.3"/>
+    </g>
+    <rect id="west-progress-hint-left-margin" x="1088" y="96" width="8" height="8" fill="#f0f" fill-opacity="0"/>
+    <rect id="west-progress-hint-right-margin" x="1088" y="106" width="8" height="8" fill="#f0f" fill-opacity="0"/>
+    <rect id="west-progress-hint-top-margin" x="1088" y="116" width="0.001" height="0.001" fill="#f0f" fill-opacity="0"/>
+    <rect id="west-progress-hint-bottom-margin" x="1088" y="126" width="0.001" height="0.001" fill="#f0f" fill-opacity="0"/>
+    <g id="east-normal-topleft">
+        <rect x="300" y="144" width="8" height="8" fill="none"/>
+    </g>
+    <g id="east-normal-top">
+        <rect x="308" y="144" width="28" height="8" fill="none"/>
+    </g>
+    <g id="east-normal-topright">
+        <rect x="336" y="144" width="8" height="8" fill="none"/>
+    </g>
+    <g id="east-normal-left">
+        <rect x="300" y="152" width="8" height="28" fill="none"/>
+    </g>
+    <g id="east-normal-center">
+        <rect x="308" y="152" width="28" height="28" fill="none"/>
+    </g>
+    <g id="east-normal-right">
+        <rect x="336" y="152" width="8" height="28" fill="none"/>
+    </g>
+    <g id="east-normal-bottomleft">
+        <rect x="300" y="180" width="8" height="8" fill="none"/>
+    </g>
+    <g id="east-normal-bottom">
+        <rect x="308" y="180" width="28" height="8" fill="none"/>
+    </g>
+    <g id="east-normal-bottomright">
+        <rect x="336" y="180" width="8" height="8" fill="none"/>
+    </g>
+    <rect id="east-normal-hint-left-margin" x="348" y="144" width="8" height="8" fill="#f0f" fill-opacity="0"/>
+    <rect id="east-normal-hint-right-margin" x="348" y="154" width="8" height="8" fill="#f0f" fill-opacity="0"/>
+    <rect id="east-normal-hint-top-margin" x="348" y="164" width="0.001" height="0.001" fill="#f0f" fill-opacity="0"/>
+    <rect id="east-normal-hint-bottom-margin" x="348" y="174" width="0.001" height="0.001" fill="#f0f" fill-opacity="0"/>
+    <g id="east-minimized-topleft">
+        <rect x="374" y="144" width="8" height="8" fill="none"/>
+    </g>
+    <g id="east-minimized-top">
+        <rect x="382" y="144" width="28" height="8" fill="none"/>
+    </g>
+    <g id="east-minimized-topright">
+        <rect x="410" y="144" width="8" height="8" fill="none"/>
+    </g>
+    <g id="east-minimized-left">
+        <rect x="374" y="152" width="8" height="28" fill="none"/>
+    </g>
+    <g id="east-minimized-center">
+        <rect x="382" y="152" width="28" height="28" fill="none"/>
+    </g>
+    <g id="east-minimized-right">
+        <rect x="410" y="152" width="8" height="28" fill="none"/>
+    </g>
+    <g id="east-minimized-bottomleft">
+        <rect x="374" y="180" width="8" height="8" fill="none"/>
+    </g>
+    <g id="east-minimized-bottom">
+        <rect x="382" y="180" width="28" height="8" fill="none"/>
+    </g>
+    <g id="east-minimized-bottomright">
+        <rect x="410" y="180" width="8" height="8" fill="none"/>
+    </g>
+    <rect id="east-minimized-hint-left-margin" x="422" y="144" width="8" height="8" fill="#f0f" fill-opacity="0"/>
+    <rect id="east-minimized-hint-right-margin" x="422" y="154" width="8" height="8" fill="#f0f" fill-opacity="0"/>
+    <rect id="east-minimized-hint-top-margin" x="422" y="164" width="0.001" height="0.001" fill="#f0f" fill-opacity="0"/>
+    <rect id="east-minimized-hint-bottom-margin" x="422" y="174" width="0.001" height="0.001" fill="#f0f" fill-opacity="0"/>
+    <g id="east-focus-topleft">
+        <rect x="448" y="144" width="8" height="8" fill="none"/>
+    </g>
+    <g id="east-focus-top">
+        <rect x="456" y="144" width="28" height="8" fill="none"/>
+    </g>
+    <g id="east-focus-topright">
+        <rect x="484" y="144" width="8" height="8" fill="none"/>
+    </g>
+    <g id="east-focus-left">
+        <rect x="448" y="152" width="8" height="28" fill="none"/>
+    </g>
+    <g id="east-focus-center">
+        <rect x="456" y="152" width="28" height="28" fill="none"/>
+    </g>
+    <g id="east-focus-right">
+        <rect x="484" y="152" width="8" height="28" fill="none"/>
+    </g>
+    <g id="east-focus-bottomleft">
+        <rect x="448" y="180" width="8" height="8" fill="none"/>
+    </g>
+    <g id="east-focus-bottom">
+        <rect x="456" y="180" width="28" height="8" fill="none"/>
+    </g>
+    <g id="east-focus-bottomright">
+        <rect x="484" y="180" width="8" height="8" fill="none"/>
+    </g>
+    <rect id="east-focus-hint-left-margin" x="496" y="144" width="8" height="8" fill="#f0f" fill-opacity="0"/>
+    <rect id="east-focus-hint-right-margin" x="496" y="154" width="8" height="8" fill="#f0f" fill-opacity="0"/>
+    <rect id="east-focus-hint-top-margin" x="496" y="164" width="0.001" height="0.001" fill="#f0f" fill-opacity="0"/>
+    <rect id="east-focus-hint-bottom-margin" x="496" y="174" width="0.001" height="0.001" fill="#f0f" fill-opacity="0"/>
+    <g id="east-attention-topleft">
+        <rect x="522" y="144" width="8" height="8" fill="none"/>
+        <path d="M525,152 A5,5 0 0 1 530,147 L530,152 Z" class="ColorScheme-NeutralText" fill="currentColor" fill-opacity="0.2"/>
+    </g>
+    <g id="east-attention-top">
+        <rect x="530" y="144" width="28" height="8" fill="none"/>
+        <rect x="530" y="147" width="28" height="5" class="ColorScheme-NeutralText" fill="currentColor" fill-opacity="0.2"/>
+    </g>
+    <g id="east-attention-topright">
+        <rect x="558" y="144" width="8" height="8" fill="none"/>
+        <path d="M563,152 A5,5 0 0 0 558,147 L558,152 Z" class="ColorScheme-NeutralText" fill="currentColor" fill-opacity="0.2"/>
+    </g>
+    <g id="east-attention-left">
+        <rect x="522" y="152" width="8" height="28" fill="none"/>
+        <rect x="525" y="152" width="5" height="28" class="ColorScheme-NeutralText" fill="currentColor" fill-opacity="0.2"/>
+    </g>
+    <g id="east-attention-center">
+        <rect x="530" y="152" width="28" height="28" fill="none"/>
+        <rect x="530" y="152" width="28" height="28" class="ColorScheme-NeutralText" fill="currentColor" fill-opacity="0.2"/>
+    </g>
+    <g id="east-attention-right">
+        <rect x="558" y="152" width="8" height="28" fill="none"/>
+        <rect x="558" y="152" width="5" height="28" class="ColorScheme-NeutralText" fill="currentColor" fill-opacity="0.2"/>
+    </g>
+    <g id="east-attention-bottomleft">
+        <rect x="522" y="180" width="8" height="8" fill="none"/>
+        <path d="M525,180 A5,5 0 0 0 530,185 L530,180 Z" class="ColorScheme-NeutralText" fill="currentColor" fill-opacity="0.2"/>
+    </g>
+    <g id="east-attention-bottom">
+        <rect x="530" y="180" width="28" height="8" fill="none"/>
+        <rect x="530" y="180" width="28" height="5" class="ColorScheme-NeutralText" fill="currentColor" fill-opacity="0.2"/>
+    </g>
+    <g id="east-attention-bottomright">
+        <rect x="558" y="180" width="8" height="8" fill="none"/>
+        <path d="M563,180 A5,5 0 0 1 558,185 L558,180 Z" class="ColorScheme-NeutralText" fill="currentColor" fill-opacity="0.2"/>
+    </g>
+    <rect id="east-attention-hint-left-margin" x="570" y="144" width="8" height="8" fill="#f0f" fill-opacity="0"/>
+    <rect id="east-attention-hint-right-margin" x="570" y="154" width="8" height="8" fill="#f0f" fill-opacity="0"/>
+    <rect id="east-attention-hint-top-margin" x="570" y="164" width="0.001" height="0.001" fill="#f0f" fill-opacity="0"/>
+    <rect id="east-attention-hint-bottom-margin" x="570" y="174" width="0.001" height="0.001" fill="#f0f" fill-opacity="0"/>
+    <g id="east-normal-hover-topleft">
+        <rect x="596" y="144" width="8" height="8" fill="none"/>
+        <path d="M599,152 A5,5 0 0 1 604,147 L604,152 Z" class="ColorScheme-Text" fill="currentColor" fill-opacity="0.12"/>
+    </g>
+    <g id="east-normal-hover-top">
+        <rect x="604" y="144" width="28" height="8" fill="none"/>
+        <rect x="604" y="147" width="28" height="5" class="ColorScheme-Text" fill="currentColor" fill-opacity="0.12"/>
+    </g>
+    <g id="east-normal-hover-topright">
+        <rect x="632" y="144" width="8" height="8" fill="none"/>
+        <path d="M637,152 A5,5 0 0 0 632,147 L632,152 Z" class="ColorScheme-Text" fill="currentColor" fill-opacity="0.12"/>
+    </g>
+    <g id="east-normal-hover-left">
+        <rect x="596" y="152" width="8" height="28" fill="none"/>
+        <rect x="599" y="152" width="5" height="28" class="ColorScheme-Text" fill="currentColor" fill-opacity="0.12"/>
+    </g>
+    <g id="east-normal-hover-center">
+        <rect x="604" y="152" width="28" height="28" fill="none"/>
+        <rect x="604" y="152" width="28" height="28" class="ColorScheme-Text" fill="currentColor" fill-opacity="0.12"/>
+    </g>
+    <g id="east-normal-hover-right">
+        <rect x="632" y="152" width="8" height="28" fill="none"/>
+        <rect x="632" y="152" width="5" height="28" class="ColorScheme-Text" fill="currentColor" fill-opacity="0.12"/>
+    </g>
+    <g id="east-normal-hover-bottomleft">
+        <rect x="596" y="180" width="8" height="8" fill="none"/>
+        <path d="M599,180 A5,5 0 0 0 604,185 L604,180 Z" class="ColorScheme-Text" fill="currentColor" fill-opacity="0.12"/>
+    </g>
+    <g id="east-normal-hover-bottom">
+        <rect x="604" y="180" width="28" height="8" fill="none"/>
+        <rect x="604" y="180" width="28" height="5" class="ColorScheme-Text" fill="currentColor" fill-opacity="0.12"/>
+    </g>
+    <g id="east-normal-hover-bottomright">
+        <rect x="632" y="180" width="8" height="8" fill="none"/>
+        <path d="M637,180 A5,5 0 0 1 632,185 L632,180 Z" class="ColorScheme-Text" fill="currentColor" fill-opacity="0.12"/>
+    </g>
+    <rect id="east-normal-hover-hint-left-margin" x="644" y="144" width="8" height="8" fill="#f0f" fill-opacity="0"/>
+    <rect id="east-normal-hover-hint-right-margin" x="644" y="154" width="8" height="8" fill="#f0f" fill-opacity="0"/>
+    <rect id="east-normal-hover-hint-top-margin" x="644" y="164" width="0.001" height="0.001" fill="#f0f" fill-opacity="0"/>
+    <rect id="east-normal-hover-hint-bottom-margin" x="644" y="174" width="0.001" height="0.001" fill="#f0f" fill-opacity="0"/>
+    <g id="east-minimized-hover-topleft">
+        <rect x="670" y="144" width="8" height="8" fill="none"/>
+        <path d="M673,152 A5,5 0 0 1 678,147 L678,152 Z" class="ColorScheme-Text" fill="currentColor" fill-opacity="0.12"/>
+    </g>
+    <g id="east-minimized-hover-top">
+        <rect x="678" y="144" width="28" height="8" fill="none"/>
+        <rect x="678" y="147" width="28" height="5" class="ColorScheme-Text" fill="currentColor" fill-opacity="0.12"/>
+    </g>
+    <g id="east-minimized-hover-topright">
+        <rect x="706" y="144" width="8" height="8" fill="none"/>
+        <path d="M711,152 A5,5 0 0 0 706,147 L706,152 Z" class="ColorScheme-Text" fill="currentColor" fill-opacity="0.12"/>
+    </g>
+    <g id="east-minimized-hover-left">
+        <rect x="670" y="152" width="8" height="28" fill="none"/>
+        <rect x="673" y="152" width="5" height="28" class="ColorScheme-Text" fill="currentColor" fill-opacity="0.12"/>
+    </g>
+    <g id="east-minimized-hover-center">
+        <rect x="678" y="152" width="28" height="28" fill="none"/>
+        <rect x="678" y="152" width="28" height="28" class="ColorScheme-Text" fill="currentColor" fill-opacity="0.12"/>
+    </g>
+    <g id="east-minimized-hover-right">
+        <rect x="706" y="152" width="8" height="28" fill="none"/>
+        <rect x="706" y="152" width="5" height="28" class="ColorScheme-Text" fill="currentColor" fill-opacity="0.12"/>
+    </g>
+    <g id="east-minimized-hover-bottomleft">
+        <rect x="670" y="180" width="8" height="8" fill="none"/>
+        <path d="M673,180 A5,5 0 0 0 678,185 L678,180 Z" class="ColorScheme-Text" fill="currentColor" fill-opacity="0.12"/>
+    </g>
+    <g id="east-minimized-hover-bottom">
+        <rect x="678" y="180" width="28" height="8" fill="none"/>
+        <rect x="678" y="180" width="28" height="5" class="ColorScheme-Text" fill="currentColor" fill-opacity="0.12"/>
+    </g>
+    <g id="east-minimized-hover-bottomright">
+        <rect x="706" y="180" width="8" height="8" fill="none"/>
+        <path d="M711,180 A5,5 0 0 1 706,185 L706,180 Z" class="ColorScheme-Text" fill="currentColor" fill-opacity="0.12"/>
+    </g>
+    <rect id="east-minimized-hover-hint-left-margin" x="718" y="144" width="8" height="8" fill="#f0f" fill-opacity="0"/>
+    <rect id="east-minimized-hover-hint-right-margin" x="718" y="154" width="8" height="8" fill="#f0f" fill-opacity="0"/>
+    <rect id="east-minimized-hover-hint-top-margin" x="718" y="164" width="0.001" height="0.001" fill="#f0f" fill-opacity="0"/>
+    <rect id="east-minimized-hover-hint-bottom-margin" x="718" y="174" width="0.001" height="0.001" fill="#f0f" fill-opacity="0"/>
+    <g id="east-focus-hover-topleft">
+        <rect x="744" y="144" width="8" height="8" fill="none"/>
+        <path d="M747,152 A5,5 0 0 1 752,147 L752,152 Z" class="ColorScheme-Text" fill="currentColor" fill-opacity="0.12"/>
+    </g>
+    <g id="east-focus-hover-top">
+        <rect x="752" y="144" width="28" height="8" fill="none"/>
+        <rect x="752" y="147" width="28" height="5" class="ColorScheme-Text" fill="currentColor" fill-opacity="0.12"/>
+    </g>
+    <g id="east-focus-hover-topright">
+        <rect x="780" y="144" width="8" height="8" fill="none"/>
+        <path d="M785,152 A5,5 0 0 0 780,147 L780,152 Z" class="ColorScheme-Text" fill="currentColor" fill-opacity="0.12"/>
+    </g>
+    <g id="east-focus-hover-left">
+        <rect x="744" y="152" width="8" height="28" fill="none"/>
+        <rect x="747" y="152" width="5" height="28" class="ColorScheme-Text" fill="currentColor" fill-opacity="0.12"/>
+    </g>
+    <g id="east-focus-hover-center">
+        <rect x="752" y="152" width="28" height="28" fill="none"/>
+        <rect x="752" y="152" width="28" height="28" class="ColorScheme-Text" fill="currentColor" fill-opacity="0.12"/>
+    </g>
+    <g id="east-focus-hover-right">
+        <rect x="780" y="152" width="8" height="28" fill="none"/>
+        <rect x="780" y="152" width="5" height="28" class="ColorScheme-Text" fill="currentColor" fill-opacity="0.12"/>
+    </g>
+    <g id="east-focus-hover-bottomleft">
+        <rect x="744" y="180" width="8" height="8" fill="none"/>
+        <path d="M747,180 A5,5 0 0 0 752,185 L752,180 Z" class="ColorScheme-Text" fill="currentColor" fill-opacity="0.12"/>
+    </g>
+    <g id="east-focus-hover-bottom">
+        <rect x="752" y="180" width="28" height="8" fill="none"/>
+        <rect x="752" y="180" width="28" height="5" class="ColorScheme-Text" fill="currentColor" fill-opacity="0.12"/>
+    </g>
+    <g id="east-focus-hover-bottomright">
+        <rect x="780" y="180" width="8" height="8" fill="none"/>
+        <path d="M785,180 A5,5 0 0 1 780,185 L780,180 Z" class="ColorScheme-Text" fill="currentColor" fill-opacity="0.12"/>
+    </g>
+    <rect id="east-focus-hover-hint-left-margin" x="792" y="144" width="8" height="8" fill="#f0f" fill-opacity="0"/>
+    <rect id="east-focus-hover-hint-right-margin" x="792" y="154" width="8" height="8" fill="#f0f" fill-opacity="0"/>
+    <rect id="east-focus-hover-hint-top-margin" x="792" y="164" width="0.001" height="0.001" fill="#f0f" fill-opacity="0"/>
+    <rect id="east-focus-hover-hint-bottom-margin" x="792" y="174" width="0.001" height="0.001" fill="#f0f" fill-opacity="0"/>
+    <g id="east-attention-hover-topleft">
+        <rect x="818" y="144" width="8" height="8" fill="none"/>
+        <path d="M821,152 A5,5 0 0 1 826,147 L826,152 Z" class="ColorScheme-NeutralText" fill="currentColor" fill-opacity="0.3"/>
+    </g>
+    <g id="east-attention-hover-top">
+        <rect x="826" y="144" width="28" height="8" fill="none"/>
+        <rect x="826" y="147" width="28" height="5" class="ColorScheme-NeutralText" fill="currentColor" fill-opacity="0.3"/>
+    </g>
+    <g id="east-attention-hover-topright">
+        <rect x="854" y="144" width="8" height="8" fill="none"/>
+        <path d="M859,152 A5,5 0 0 0 854,147 L854,152 Z" class="ColorScheme-NeutralText" fill="currentColor" fill-opacity="0.3"/>
+    </g>
+    <g id="east-attention-hover-left">
+        <rect x="818" y="152" width="8" height="28" fill="none"/>
+        <rect x="821" y="152" width="5" height="28" class="ColorScheme-NeutralText" fill="currentColor" fill-opacity="0.3"/>
+    </g>
+    <g id="east-attention-hover-center">
+        <rect x="826" y="152" width="28" height="28" fill="none"/>
+        <rect x="826" y="152" width="28" height="28" class="ColorScheme-NeutralText" fill="currentColor" fill-opacity="0.3"/>
+    </g>
+    <g id="east-attention-hover-right">
+        <rect x="854" y="152" width="8" height="28" fill="none"/>
+        <rect x="854" y="152" width="5" height="28" class="ColorScheme-NeutralText" fill="currentColor" fill-opacity="0.3"/>
+    </g>
+    <g id="east-attention-hover-bottomleft">
+        <rect x="818" y="180" width="8" height="8" fill="none"/>
+        <path d="M821,180 A5,5 0 0 0 826,185 L826,180 Z" class="ColorScheme-NeutralText" fill="currentColor" fill-opacity="0.3"/>
+    </g>
+    <g id="east-attention-hover-bottom">
+        <rect x="826" y="180" width="28" height="8" fill="none"/>
+        <rect x="826" y="180" width="28" height="5" class="ColorScheme-NeutralText" fill="currentColor" fill-opacity="0.3"/>
+    </g>
+    <g id="east-attention-hover-bottomright">
+        <rect x="854" y="180" width="8" height="8" fill="none"/>
+        <path d="M859,180 A5,5 0 0 1 854,185 L854,180 Z" class="ColorScheme-NeutralText" fill="currentColor" fill-opacity="0.3"/>
+    </g>
+    <rect id="east-attention-hover-hint-left-margin" x="866" y="144" width="8" height="8" fill="#f0f" fill-opacity="0"/>
+    <rect id="east-attention-hover-hint-right-margin" x="866" y="154" width="8" height="8" fill="#f0f" fill-opacity="0"/>
+    <rect id="east-attention-hover-hint-top-margin" x="866" y="164" width="0.001" height="0.001" fill="#f0f" fill-opacity="0"/>
+    <rect id="east-attention-hover-hint-bottom-margin" x="866" y="174" width="0.001" height="0.001" fill="#f0f" fill-opacity="0"/>
+    <g id="east-launcher-hover-topleft">
+        <rect x="892" y="144" width="8" height="8" fill="none"/>
+        <path d="M895,152 A5,5 0 0 1 900,147 L900,152 Z" class="ColorScheme-Text" fill="currentColor" fill-opacity="0.12"/>
+    </g>
+    <g id="east-launcher-hover-top">
+        <rect x="900" y="144" width="28" height="8" fill="none"/>
+        <rect x="900" y="147" width="28" height="5" class="ColorScheme-Text" fill="currentColor" fill-opacity="0.12"/>
+    </g>
+    <g id="east-launcher-hover-topright">
+        <rect x="928" y="144" width="8" height="8" fill="none"/>
+        <path d="M933,152 A5,5 0 0 0 928,147 L928,152 Z" class="ColorScheme-Text" fill="currentColor" fill-opacity="0.12"/>
+    </g>
+    <g id="east-launcher-hover-left">
+        <rect x="892" y="152" width="8" height="28" fill="none"/>
+        <rect x="895" y="152" width="5" height="28" class="ColorScheme-Text" fill="currentColor" fill-opacity="0.12"/>
+    </g>
+    <g id="east-launcher-hover-center">
+        <rect x="900" y="152" width="28" height="28" fill="none"/>
+        <rect x="900" y="152" width="28" height="28" class="ColorScheme-Text" fill="currentColor" fill-opacity="0.12"/>
+    </g>
+    <g id="east-launcher-hover-right">
+        <rect x="928" y="152" width="8" height="28" fill="none"/>
+        <rect x="928" y="152" width="5" height="28" class="ColorScheme-Text" fill="currentColor" fill-opacity="0.12"/>
+    </g>
+    <g id="east-launcher-hover-bottomleft">
+        <rect x="892" y="180" width="8" height="8" fill="none"/>
+        <path d="M895,180 A5,5 0 0 0 900,185 L900,180 Z" class="ColorScheme-Text" fill="currentColor" fill-opacity="0.12"/>
+    </g>
+    <g id="east-launcher-hover-bottom">
+        <rect x="900" y="180" width="28" height="8" fill="none"/>
+        <rect x="900" y="180" width="28" height="5" class="ColorScheme-Text" fill="currentColor" fill-opacity="0.12"/>
+    </g>
+    <g id="east-launcher-hover-bottomright">
+        <rect x="928" y="180" width="8" height="8" fill="none"/>
+        <path d="M933,180 A5,5 0 0 1 928,185 L928,180 Z" class="ColorScheme-Text" fill="currentColor" fill-opacity="0.12"/>
+    </g>
+    <rect id="east-launcher-hover-hint-left-margin" x="940" y="144" width="8" height="8" fill="#f0f" fill-opacity="0"/>
+    <rect id="east-launcher-hover-hint-right-margin" x="940" y="154" width="8" height="8" fill="#f0f" fill-opacity="0"/>
+    <rect id="east-launcher-hover-hint-top-margin" x="940" y="164" width="0.001" height="0.001" fill="#f0f" fill-opacity="0"/>
+    <rect id="east-launcher-hover-hint-bottom-margin" x="940" y="174" width="0.001" height="0.001" fill="#f0f" fill-opacity="0"/>
+    <g id="east-hover-topleft">
+        <rect x="966" y="144" width="8" height="8" fill="none"/>
+        <path d="M969,152 A5,5 0 0 1 974,147 L974,152 Z" class="ColorScheme-Text" fill="currentColor" fill-opacity="0.12"/>
+    </g>
+    <g id="east-hover-top">
+        <rect x="974" y="144" width="28" height="8" fill="none"/>
+        <rect x="974" y="147" width="28" height="5" class="ColorScheme-Text" fill="currentColor" fill-opacity="0.12"/>
+    </g>
+    <g id="east-hover-topright">
+        <rect x="1002" y="144" width="8" height="8" fill="none"/>
+        <path d="M1007,152 A5,5 0 0 0 1002,147 L1002,152 Z" class="ColorScheme-Text" fill="currentColor" fill-opacity="0.12"/>
+    </g>
+    <g id="east-hover-left">
+        <rect x="966" y="152" width="8" height="28" fill="none"/>
+        <rect x="969" y="152" width="5" height="28" class="ColorScheme-Text" fill="currentColor" fill-opacity="0.12"/>
+    </g>
+    <g id="east-hover-center">
+        <rect x="974" y="152" width="28" height="28" fill="none"/>
+        <rect x="974" y="152" width="28" height="28" class="ColorScheme-Text" fill="currentColor" fill-opacity="0.12"/>
+    </g>
+    <g id="east-hover-right">
+        <rect x="1002" y="152" width="8" height="28" fill="none"/>
+        <rect x="1002" y="152" width="5" height="28" class="ColorScheme-Text" fill="currentColor" fill-opacity="0.12"/>
+    </g>
+    <g id="east-hover-bottomleft">
+        <rect x="966" y="180" width="8" height="8" fill="none"/>
+        <path d="M969,180 A5,5 0 0 0 974,185 L974,180 Z" class="ColorScheme-Text" fill="currentColor" fill-opacity="0.12"/>
+    </g>
+    <g id="east-hover-bottom">
+        <rect x="974" y="180" width="28" height="8" fill="none"/>
+        <rect x="974" y="180" width="28" height="5" class="ColorScheme-Text" fill="currentColor" fill-opacity="0.12"/>
+    </g>
+    <g id="east-hover-bottomright">
+        <rect x="1002" y="180" width="8" height="8" fill="none"/>
+        <path d="M1007,180 A5,5 0 0 1 1002,185 L1002,180 Z" class="ColorScheme-Text" fill="currentColor" fill-opacity="0.12"/>
+    </g>
+    <rect id="east-hover-hint-left-margin" x="1014" y="144" width="8" height="8" fill="#f0f" fill-opacity="0"/>
+    <rect id="east-hover-hint-right-margin" x="1014" y="154" width="8" height="8" fill="#f0f" fill-opacity="0"/>
+    <rect id="east-hover-hint-top-margin" x="1014" y="164" width="0.001" height="0.001" fill="#f0f" fill-opacity="0"/>
+    <rect id="east-hover-hint-bottom-margin" x="1014" y="174" width="0.001" height="0.001" fill="#f0f" fill-opacity="0"/>
+    <g id="east-progress-topleft">
+        <rect x="1040" y="144" width="8" height="8" fill="none"/>
+        <path d="M1043,152 A5,5 0 0 1 1048,147 L1048,152 Z" class="ColorScheme-PositiveText" fill="currentColor" fill-opacity="0.3"/>
+    </g>
+    <g id="east-progress-top">
+        <rect x="1048" y="144" width="28" height="8" fill="none"/>
+        <rect x="1048" y="147" width="28" height="5" class="ColorScheme-PositiveText" fill="currentColor" fill-opacity="0.3"/>
+    </g>
+    <g id="east-progress-topright">
+        <rect x="1076" y="144" width="8" height="8" fill="none"/>
+        <path d="M1081,152 A5,5 0 0 0 1076,147 L1076,152 Z" class="ColorScheme-PositiveText" fill="currentColor" fill-opacity="0.3"/>
+    </g>
+    <g id="east-progress-left">
+        <rect x="1040" y="152" width="8" height="28" fill="none"/>
+        <rect x="1043" y="152" width="5" height="28" class="ColorScheme-PositiveText" fill="currentColor" fill-opacity="0.3"/>
+    </g>
+    <g id="east-progress-center">
+        <rect x="1048" y="152" width="28" height="28" fill="none"/>
+        <rect x="1048" y="152" width="28" height="28" class="ColorScheme-PositiveText" fill="currentColor" fill-opacity="0.3"/>
+    </g>
+    <g id="east-progress-right">
+        <rect x="1076" y="152" width="8" height="28" fill="none"/>
+        <rect x="1076" y="152" width="5" height="28" class="ColorScheme-PositiveText" fill="currentColor" fill-opacity="0.3"/>
+    </g>
+    <g id="east-progress-bottomleft">
+        <rect x="1040" y="180" width="8" height="8" fill="none"/>
+        <path d="M1043,180 A5,5 0 0 0 1048,185 L1048,180 Z" class="ColorScheme-PositiveText" fill="currentColor" fill-opacity="0.3"/>
+    </g>
+    <g id="east-progress-bottom">
+        <rect x="1048" y="180" width="28" height="8" fill="none"/>
+        <rect x="1048" y="180" width="28" height="5" class="ColorScheme-PositiveText" fill="currentColor" fill-opacity="0.3"/>
+    </g>
+    <g id="east-progress-bottomright">
+        <rect x="1076" y="180" width="8" height="8" fill="none"/>
+        <path d="M1081,180 A5,5 0 0 1 1076,185 L1076,180 Z" class="ColorScheme-PositiveText" fill="currentColor" fill-opacity="0.3"/>
+    </g>
+    <rect id="east-progress-hint-left-margin" x="1088" y="144" width="8" height="8" fill="#f0f" fill-opacity="0"/>
+    <rect id="east-progress-hint-right-margin" x="1088" y="154" width="8" height="8" fill="#f0f" fill-opacity="0"/>
+    <rect id="east-progress-hint-top-margin" x="1088" y="164" width="0.001" height="0.001" fill="#f0f" fill-opacity="0"/>
+    <rect id="east-progress-hint-bottom-margin" x="1088" y="174" width="0.001" height="0.001" fill="#f0f" fill-opacity="0"/>
+</svg>

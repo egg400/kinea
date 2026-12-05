@@ -1,0 +1,42 @@
+From 911e04ac3d4d4ee28d636ef1affd0d6a296c9b99 Mon Sep 17 00:00:00 2001
+From: egg400 <156111195+egg400@users.noreply.github.com>
+Date: Mon, 30 Nov 2026 20:23:18 +0100
+Subject: [PATCH 19/31] kinea: switch the task open/close animation with a
+ setting
+
+Kinea setting "Apps slide into the task manager" (Kinea.Settings.taskOpenClose,
+key TaskOpenClose, default on). When it is off, tasks of unpinned apps
+appear and disappear at once, as in stock Plasma (no stand-ins).
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ applets/taskmanager/qml/main.qml | 5 ++++-
+ 1 file changed, 4 insertions(+), 1 deletion(-)
+
+diff --git a/applets/taskmanager/qml/main.qml b/applets/taskmanager/qml/main.qml
+index 53403e7..c1c9df3 100644
+--- a/applets/taskmanager/qml/main.qml
++++ b/applets/taskmanager/qml/main.qml
+@@ -21,6 +21,8 @@ import org.kde.taskmanager as TaskManager
+ import plasma.applet.org.kde.plasma.taskmanager as TaskManagerApplet
+ import org.kde.plasma.workspace.dbus as DBus
+ 
++import org.eggnos.kinea as Kinea
++
+ PlasmoidItem {
+     id: tasks
+ 
+@@ -56,8 +58,9 @@ PlasmoidItem {
+ 
+     // Tasks of unpinned apps (not launchers, not windows or startups of a
+     // pinned app) appear and disappear animated.
++    // Kinea setting "Apps slide into the task manager" (Kinea.Settings.taskOpenClose).
+     function animatesOpenClose(pinned: bool): bool {
+-        return animateTaskChanges && !pinned && slotDuration > 0;
++        return animateTaskChanges && !pinned && slotDuration > 0 && Kinea.Settings.taskOpenClose;
+     }
+ 
+     // Live task delegates and stand-ins in the task list, other than item,
+-- 
+2.55.0
+
