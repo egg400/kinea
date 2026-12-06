@@ -83,4 +83,4 @@ License, version 2 or later
 ([LICENSES/LGPL-2.0-or-later.txt](LICENSES/LGPL-2.0-or-later.txt)), like the
 code they change.
 
-KDE and Plasma are trademarks of KDE e.V.
+KDE® and the K Desktop Environment® logo are registered trademarks of KDE e.V.
