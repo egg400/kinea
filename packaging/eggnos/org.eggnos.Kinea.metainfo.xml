@@ -47,6 +47,9 @@
     </screenshot>
   </screenshots>
   <releases>
+    <release version="1.1.0" date="2026-12-06" type="stable">
+      <description><ul><li><em>Fedora 45 support</em> (Plasma 6.8.4).</li><li>&quot;Popups avoid all panels&quot; no longer pushes popups away from their own floating panel, also while a window makes the panel stop floating.</li></ul></description>
+    </release>
     <release version="1.0.0" date="2026-12-06" type="stable">
       <description><p>The first release of Kinea, for Kubuntu 26.10 (Plasma 6.7.5, Wayland).</p></description>
     </release>
