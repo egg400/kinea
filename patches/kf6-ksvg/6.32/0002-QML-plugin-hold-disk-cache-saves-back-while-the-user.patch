@@ -1,0 +1,147 @@
+From 537c8fe6da632b8452b86194a748a4ee1868b779 Mon Sep 17 00:00:00 2001
+From: egg400 <156111195+egg400@users.noreply.github.com>
+Date: Thu, 19 Nov 2026 17:05:29 +0100
+Subject: [PATCH 2/3] QML plugin: hold disk cache saves back while the user is
+ interacting
+
+ImageSet saves newly rendered images to the disk cache 600 ms after rendering, PNG-encoding each on the main thread (20-70 ms at a time, right after new UI was shown). An application event filter keeps that timer's timeout from being delivered until there has been no input for 3 s; the single-shot timer stays active and retries, so the save happens once it is quiet.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ src/declarativeimports/CMakeLists.txt        |   1 +
+ src/declarativeimports/deferredcachesave.cpp | 111 +++++++++++++++++++
+ 2 files changed, 112 insertions(+)
+ create mode 100644 src/declarativeimports/deferredcachesave.cpp
+
+diff --git a/src/declarativeimports/CMakeLists.txt b/src/declarativeimports/CMakeLists.txt
+index ea16617..f4316fa 100644
+--- a/src/declarativeimports/CMakeLists.txt
++++ b/src/declarativeimports/CMakeLists.txt
+@@ -5,6 +5,7 @@ target_sources(corebindingsplugin PRIVATE
+     framesvgitem.cpp
+     managedtexturenode.cpp
+     imagetexturescache.cpp
++    deferredcachesave.cpp
+     types.h
+ )
+ 
+diff --git a/src/declarativeimports/deferredcachesave.cpp b/src/declarativeimports/deferredcachesave.cpp
+new file mode 100644
+index 0000000..b97c2ce
+--- /dev/null
++++ b/src/declarativeimports/deferredcachesave.cpp
+@@ -0,0 +1,111 @@
++/*
++    SPDX-FileCopyrightText: 2026 Kinea contributors
++
++    SPDX-License-Identifier: LGPL-2.0-or-later
++*/
++
++// Hold KSvg's disk cache saves back while the user is interacting.
++//
++// KSvg's ImageSet saves newly rendered images to its disk cache 600 ms after
++// they were rendered (ImageSetPrivate::pixmapSaveTimer, single shot, then
++// scheduledCacheUpdate()), encoding each one as PNG on the main thread. That is
++// 20-70 ms at a time right after a popup or other new UI was shown, which can
++// drop frames of whatever is animating then. This filter keeps that timer's
++// timeout from being delivered until there has been no input for a while; a
++// single-shot QTimer whose timer event is not delivered stays active and fires
++// again after its interval, so the save simply happens later, once it is quiet.
++//
++// Only that timer is affected: a QTimer child of KSvg::ImageSetPrivate with the
++// 600 ms interval (the other ImageSetPrivate timer, 100 ms, sends change
++// notifications and is left alone). If KSvg changes either, nothing is held.
++
++#include <QCoreApplication>
++#include <QElapsedTimer>
++#include <QEvent>
++#include <QTimer>
++
++#include "debug_p.h"
++
++namespace
++{
++constexpr int saveTimerInterval = 600; // ImageSetPrivate::pixmapSaveTimer
++constexpr qint64 quietPeriodMs = 3000; // no input for this long before saving
++
++class DeferredCacheSave : public QObject
++{
++public:
++    explicit DeferredCacheSave(QObject *parent)
++        : QObject(parent)
++    {
++        m_sinceInput.start();
++    }
++
++protected:
++    bool eventFilter(QObject *watched, QEvent *event) override
++    {
++        switch (event->type()) {
++        case QEvent::MouseButtonPress:
++        case QEvent::MouseButtonRelease:
++        case QEvent::MouseMove:
++        case QEvent::Wheel:
++        case QEvent::KeyPress:
++        case QEvent::KeyRelease:
++        case QEvent::TouchBegin:
++        case QEvent::TouchUpdate:
++        case QEvent::TouchEnd:
++        case QEvent::TabletMove:
++        case QEvent::TabletPress:
++        case QEvent::Expose: // e.g. a popup opened by a keyboard shortcut
++            m_sinceInput.restart();
++            break;
++        case QEvent::Timer:
++            if (m_sinceInput.elapsed() < quietPeriodMs && isCacheSaveTimer(watched)) {
++                qCDebug(LOG_KSVGQML) << "holding the disk cache save back," << m_sinceInput.elapsed() << "ms since input";
++                return true; // not now; it fires again in 600 ms
++            }
++            break;
++        default:
++            break;
++        }
++        return false;
++    }
++
++private:
++    static bool isCacheSaveTimer(QObject *watched)
++    {
++        auto timer = qobject_cast<QTimer *>(watched);
++        if (!timer || timer->interval() != saveTimerInterval || !timer->isSingleShot()) {
++            return false;
++        }
++        const QObject *owner = timer->parent();
++        return owner && qstrcmp(owner->metaObject()->className(), "KSvg::ImageSetPrivate") == 0;
++    }
++
++    QElapsedTimer m_sinceInput;
++};
++
++void installDeferredCacheSave()
++{
++    QCoreApplication *app = QCoreApplication::instance();
++    if (!app) {
++        return;
++    }
++    // The plugin can be loaded on the QML loader thread; an application event
++    // filter only works when created and installed on the application's thread.
++    QMetaObject::invokeMethod(
++        app,
++        [app] {
++            static bool installed = false;
++            if (installed) {
++                return;
++            }
++            installed = true;
++            app->installEventFilter(new DeferredCacheSave(app));
++            qCDebug(LOG_KSVGQML) << "holding disk cache saves while the user is interacting";
++        },
++        Qt::QueuedConnection);
++}
++}
++
++// Runs when the plugin is loaded (QCoreApplication exists by then).
++Q_COREAPP_STARTUP_FUNCTION(installDeferredCacheSave)
+-- 
+2.55.0
+

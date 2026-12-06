@@ -1,0 +1,36 @@
+From a44ea251a288d6a2ec96aec10c94c09785e40bcc Mon Sep 17 00:00:00 2001
+From: egg400 <156111195+egg400@users.noreply.github.com>
+Date: Sat, 5 Dec 2026 19:29:53 +0100
+Subject: [PATCH 30/31] kinea: hide the open-popup line while the button
+ background shows it
+
+Kinea setting "No open-popup line" (HideOpenPopupLine, default on): with
+"Panel button feedback", a panel button whose popup is open is marked by
+its own background; the style's open-popup indicator (expandedItem) is
+hidden then. Not while the panel is being edited.
+---
+ desktoppackage/contents/applet/CompactApplet.qml | 8 +++++++-
+ 1 file changed, 7 insertions(+), 1 deletion(-)
+
+diff --git a/desktoppackage/contents/applet/CompactApplet.qml b/desktoppackage/contents/applet/CompactApplet.qml
+index 1e27cca..60f2a92 100644
+--- a/desktoppackage/contents/applet/CompactApplet.qml
++++ b/desktoppackage/contents/applet/CompactApplet.qml
+@@ -219,7 +219,13 @@ PlasmaCore.ToolTipArea {
+             }
+             return prefix;
+         }
+-        opacity: root.plasmoidItem.expanded ? 1 : 0
++        // Kinea setting "No open-popup line" (Kinea.Settings.hideOpenPopupLine):
++        // with "Panel button feedback" the button's own background shows the
++        // popup is open (in panels, not while editing them).
++        readonly property bool kineaLineHidden: Kinea.Settings.hideOpenPopupLine && Kinea.Settings.panelButtonFeedback
++            && (Plasmoid.formFactor === PlasmaCore.Types.Horizontal || Plasmoid.formFactor === PlasmaCore.Types.Vertical)
++            && !(Plasmoid.containment?.corona?.editMode ?? false)
++        opacity: root.plasmoidItem.expanded && !kineaLineHidden ? 1 : 0
+         Behavior on opacity {
+             NumberAnimation {
+                 duration: Kirigami.Units.shortDuration
+-- 
+2.55.0
+

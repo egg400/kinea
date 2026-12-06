@@ -1,0 +1,232 @@
+From cc8aecd770d581d3852ef23f7dfec9c0653d7a24 Mon Sep 17 00:00:00 2001
+From: egg400 <156111195+egg400@users.noreply.github.com>
+Date: Sat, 14 Nov 2026 20:01:41 +0100
+Subject: [PATCH 02/31] panel: hover and press feedback for panel buttons
+
+Most panel applets other than the task manager and system tray (Kickoff,
+the clock, show desktop, ...) have no hover or press feedback, or only
+draw their icon slightly brighter on hover.
+
+Add it once in the panel's applet container, using the same look as the
+taskbar and the system tray: the Plasma style's widgets/tasks "hover"
+frame (panel-edge prefixes, and a "pressed" frame if the style has one),
+fading with OutCubic over Kirigami.Units.shortDuration and centred on the
+applet. Along the panel it is the applet's length plus the frame's padding
+across the panel minus 2px; across the panel it is the applet's thickness
+plus that padding, limited by the panel thickness (about 2px from the
+edges).
+
+- Hover shows the background; it stays visible while the applet's popup
+  is open.
+- Press shows it stronger (the hover frame twice when the style has no
+  "pressed" frame), and roughly square, icon-like applets shrink to 85%
+  like taskbar entries.
+- The pointer is watched by a HoverHandler and a PointHandler on an
+  input-less item above the applet, so the applet still gets all events.
+  (A TapHandler there, even with DragThreshold and a passive grab,
+  accepted the press, and applets stopped opening their popups.)
+- Skipped for applets with their own feedback or that are not buttons
+  (system tray, task managers, spacers, margin separators, global menu,
+  pagers), applets that fill the panel or show their full representation
+  in it, and while the panel is being edited.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ containments/panel/CMakeLists.txt           |  1 +
+ containments/panel/PanelHoverBackground.qml | 87 +++++++++++++++++++++
+ containments/panel/main.qml                 | 73 +++++++++++++++++
+ 3 files changed, 161 insertions(+)
+ create mode 100644 containments/panel/PanelHoverBackground.qml
+
+diff --git a/containments/panel/CMakeLists.txt b/containments/panel/CMakeLists.txt
+index cf05e44..3eee3da 100644
+--- a/containments/panel/CMakeLists.txt
++++ b/containments/panel/CMakeLists.txt
+@@ -2,6 +2,7 @@ plasma_add_applet(org.kde.panel
+     QML_SOURCES
+         AppletContainer.qml
+         ConfigOverlay.qml
++        PanelHoverBackground.qml
+         main.qml
+         LayoutManager.js
+     RESOURCES
+diff --git a/containments/panel/PanelHoverBackground.qml b/containments/panel/PanelHoverBackground.qml
+new file mode 100644
+index 0000000..57933ea
+--- /dev/null
++++ b/containments/panel/PanelHoverBackground.qml
+@@ -0,0 +1,87 @@
++/*
++    SPDX-License-Identifier: GPL-2.0-or-later
++*/
++
++import QtQuick
++
++import org.kde.kirigami as Kirigami
++import org.kde.ksvg as KSvg
++import org.kde.plasma.core as PlasmaCore
++import org.kde.plasma.plasmoid
++
++// Hover/press background for applets in the panel, drawn with the Plasma
++// style's task manager frames (widgets/tasks) so panel buttons look like
++// taskbar entries. Same look and sizing rules as the system tray's
++// HoverBackground.qml (plasma-workspace).
++//
++// Sizing: centred where it is placed. Along the panel: the applet's length
++// plus the frame's padding across the panel, minus 2px. Across the panel:
++// the applet's thickness plus that padding, limited by the panel's thickness
++// so the visible part stays about 2px from the panel edges.
++KSvg.FrameSvgItem {
++    id: background
++
++    property bool hovered: false
++    property bool pressed: false
++    // The applet's popup is open.
++    property bool active: false
++
++    property bool vertical: false
++    // Size of the applet along and across the panel.
++    property real contentAlong: 0
++    property real contentAcross: 0
++    // Thickness of the panel.
++    property real panelThickness: Infinity
++
++    readonly property string locationPrefix: {
++        switch (Plasmoid.location) {
++        case PlasmaCore.Types.TopEdge:
++            return "north-";
++        case PlasmaCore.Types.LeftEdge:
++            return "west-";
++        case PlasmaCore.Types.RightEdge:
++            return "east-";
++        default:
++            return "";
++        }
++    }
++    readonly property bool hasPressedFrame: hasElementPrefix(locationPrefix + "pressed") || hasElementPrefix("pressed")
++
++    imagePath: "widgets/tasks"
++    prefix: pressed
++        ? [locationPrefix + "pressed", "pressed", locationPrefix + "hover", "hover"]
++        : [locationPrefix + "hover", "hover"]
++
++    readonly property real paddingAcross: vertical ? margins.left + margins.right : margins.top + margins.bottom
++    readonly property real alongSize: Math.round(contentAlong + paddingAcross - 2)
++    readonly property real acrossSize: Math.round(Math.max(contentAcross,
++        Math.min(contentAcross + paddingAcross, panelThickness - 4 + paddingAcross / 2)))
++
++    width: vertical ? acrossSize : alongSize
++    height: vertical ? alongSize : acrossSize
++
++    opacity: (hovered || pressed || active) ? 1 : 0
++    visible: opacity > 0
++    Behavior on opacity {
++        NumberAnimation {
++            duration: Kirigami.Units.shortDuration
++            easing.type: Easing.OutCubic
++        }
++    }
++
++    // Without a "pressed" frame in the style, show the hover frame twice while
++    // pressed, which gives a stronger version of the same look.
++    KSvg.FrameSvgItem {
++        anchors.fill: parent
++        imagePath: background.imagePath
++        prefix: background.prefix
++        opacity: background.pressed && !background.hasPressedFrame ? 1 : 0
++        visible: opacity > 0
++        Behavior on opacity {
++            NumberAnimation {
++                duration: Kirigami.Units.shortDuration
++                easing.type: Easing.OutCubic
++            }
++        }
++    }
++}
+diff --git a/containments/panel/main.qml b/containments/panel/main.qml
+index 15fc51a..07003c2 100644
+--- a/containments/panel/main.qml
++++ b/containments/panel/main.qml
+@@ -343,6 +343,79 @@ ContainmentItem {
+                     }
+                 }
+ 
++                // BEGIN hover and press feedback for panel buttons
++                // Applets that draw their own hover/press feedback or that are
++                // not buttons.
++                readonly property var hoverEffectExcluded: [
++                    "org.kde.plasma.systemtray",
++                    "org.kde.plasma.taskmanager",
++                    "org.kde.plasma.icontasks",
++                    "org.kde.plasma.panelspacer",
++                    "org.kde.plasma.marginsseparator",
++                    "org.kde.plasma.appmenu",
++                    "org.kde.plasma.pager",
++                    "org.kde.plasma.activitypager",
++                ]
++                // Only for button-like applets: showing their compact
++                // representation, not filling the panel, not excluded, and not
++                // while the panel is being edited.
++                readonly property bool hoverEffectEnabled: !!applet && !!applet.Plasmoid
++                    && !wantsToFillWidth && !wantsToFillHeight
++                    && !hoverEffectExcluded.includes(applet.Plasmoid.pluginName)
++                    && (applet.compactRepresentationItem?.visible ?? false)
++                    && !Plasmoid.containment.corona.editMode && !Plasmoid.userConfiguring
++                // Icon-like (roughly square) applets also shrink while pressed,
++                // like taskbar entries; wide ones such as the clock do not.
++                readonly property bool hoverEffectSquare: width > 0 && height > 0
++                    && width / height > 0.75 && width / height < 1.33
++
++                PanelHoverBackground {
++                    anchors.centerIn: parent
++                    z: -1
++                    vertical: !root.isHorizontal
++                    contentAlong: root.isHorizontal ? container.width : container.height
++                    contentAcross: root.isHorizontal ? container.height : container.width
++                    panelThickness: root.isHorizontal ? root.height : root.width
++                    hovered: container.hoverEffectEnabled && appletHoverHandler.hovered
++                    pressed: container.hoverEffectEnabled && appletPointHandler.active
++                    active: container.hoverEffectEnabled && (container.applet?.expanded ?? false)
++                }
++
++                // Watches the pointer above the applet without taking events
++                // from it: a plain Item accepts no input, the HoverHandler does
++                // not block hover, and a PointHandler only monitors (a
++                // TapHandler, even with a passive grab, accepts the press and
++                // the applet below never gets the click).
++                Item {
++                    anchors.fill: parent
++                    z: 1000
++                    HoverHandler {
++                        id: appletHoverHandler
++                        enabled: container.hoverEffectEnabled
++                    }
++                    PointHandler {
++                        id: appletPointHandler
++                        enabled: container.hoverEffectEnabled
++                        acceptedButtons: Qt.LeftButton
++                    }
++                }
++
++                property real pressScale: container.hoverEffectEnabled && container.hoverEffectSquare
++                    && appletPointHandler.active ? 0.85 : 1
++                Behavior on pressScale {
++                    NumberAnimation {
++                        duration: Kirigami.Units.shortDuration
++                        easing.type: Easing.OutCubic
++                    }
++                }
++                Binding {
++                    target: container.applet
++                    property: "scale"
++                    value: container.pressScale
++                    when: !!container.applet
++                }
++                // END hover and press feedback for panel buttons
++
+                 onAppletChanged: {
+                     if (applet) {
+                         applet.parent = container
+-- 
+2.55.0
+

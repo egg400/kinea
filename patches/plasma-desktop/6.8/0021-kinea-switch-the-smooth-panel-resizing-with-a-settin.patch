@@ -1,0 +1,39 @@
+From 9b5bccf6922e2fbb5a49d9264ef684eaf70c87cb Mon Sep 17 00:00:00 2001
+From: egg400 <156111195+egg400@users.noreply.github.com>
+Date: Mon, 30 Nov 2026 20:23:34 +0100
+Subject: [PATCH 21/31] kinea: switch the smooth panel resizing with a setting
+
+Kinea setting "Smooth panel resizing" (Kinea.Settings.smoothPanelResizing,
+key SmoothPanelResizing, default on). When it is off, a panel that fits its
+content resizes its window with the content, as in stock Plasma (and the
+spare room past its ends goes away).
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ desktoppackage/contents/views/Panel.qml | 3 +++
+ 1 file changed, 3 insertions(+)
+
+diff --git a/desktoppackage/contents/views/Panel.qml b/desktoppackage/contents/views/Panel.qml
+index 850beed..2d87c7f 100644
+--- a/desktoppackage/contents/views/Panel.qml
++++ b/desktoppackage/contents/views/Panel.qml
+@@ -19,6 +19,8 @@ import org.kde.plasma.workspace.keyboardlayout as Keyboards
+ 
+ import org.kde.plasma.plasmoid
+ 
++import org.eggnos.kinea as Kinea
++
+ Item {
+     id: root
+ 
+@@ -170,6 +172,7 @@ Item {
+     // resized the window, a frame or two, squeezing e.g. the task icons.)
+     readonly property bool lengthDecoupled: !!containment && panel.lengthMode === Panel.FitContent
+         && !(verticalPanel ? containment.Layout.fillHeight : containment.Layout.fillWidth)
++        && Kinea.Settings.smoothPanelResizing // Kinea setting "Smooth panel resizing"
+     readonly property real contentLength: !containment ? 0
+         : (verticalPanel ? containment.Layout.preferredHeight : containment.Layout.preferredWidth)
+     property int windowLength: 0
+-- 
+2.55.0
+

@@ -1,0 +1,211 @@
+From e3a36d1c32cfdf8c64bbc7169eaf8c024b4c4063 Mon Sep 17 00:00:00 2001
+From: egg400 <156111195+egg400@users.noreply.github.com>
+Date: Fri, 4 Dec 2026 17:12:54 +0100
+Subject: [PATCH 25/31] kinea: keep KWin's minimize targets up to date
+
+KWin minimizes a window into the icon geometry a task manager reported for
+it, per panel on Wayland, using the panel whose centre is nearest the
+window's (Window::iconGeometry); panels without a report are not
+candidates. Stock Plasma reports a task once, 200 ms after it appears, and
+with two or more task managers never again (a leftover from X11, where a
+window has a single icon geometry and several task managers would
+overwrite each other). Its bulk report also skips the task list's last
+child, taking it for the Repeater, which is the first child.
+
+Measured on a two-screen setup: a task opening animated (Kinea's task
+open/close) is still 0 px wide when reported, so a Konsole opened on
+screen 1 and moved to screen 2 had icon geometry 2653,1022 0x50 there and
+vanished on minimize (Squash skips empty targets); and a Konsole on
+screen 2 sometimes minimized into screen 1's panel (icon 1030,1024),
+screen 2's panel having no report for it.
+
+With the Kinea setting "Minimize targets" (Wayland only): every task
+manager reports, empty geometries are never reported, every task in the
+list is visited, and a task reports again 300 ms after its place or size
+changes or its window becomes active, is minimized or restored, or moves
+to another screen; all tasks report again when the panel window resizes
+or is shown.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ applets/taskmanager/qml/Task.qml | 30 +++++++++++
+ applets/taskmanager/qml/main.qml | 91 ++++++++++++++++++++++++++++++--
+ 2 files changed, 116 insertions(+), 5 deletions(-)
+
+diff --git a/applets/taskmanager/qml/Task.qml b/applets/taskmanager/qml/Task.qml
+index 031b2e3..c190861 100644
+--- a/applets/taskmanager/qml/Task.qml
++++ b/applets/taskmanager/qml/Task.qml
+@@ -128,6 +128,36 @@ PlasmaCore.ToolTipArea {
+ 
+     property real oldX: -1
+     property real oldY: -1
++
++    // Kinea setting "Minimize targets" (Kinea.Settings.minimizeTargets): tell
++    // KWin where this task's icon is again once its place or size has
++    // settled. Stock Plasma reports it once, 200 ms after the task appears
++    // (still 0 px wide while it opens animated), and with two or more task
++    // managers never again; KWin then has a stale or empty target and the
++    // window minimizes without an animation. On Wayland each panel's report
++    // is kept separately, so several task managers don't overwrite each other.
++    Timer {
++        id: publishGeometryTimer
++        interval: 300
++        onTriggered: tasksRoot.publishIconGeometry(task)
++    }
++    function geometryChangedForMinimizeTarget(): void {
++        if (Kinea.Settings.minimizeTargets && completed && !inPopup && !isGhost) {
++            publishGeometryTimer.restart();
++        }
++    }
++    // Also report it again when the window becomes active, is minimized or
++    // restored, or moves to another screen, so it is fresh before the next
++    // minimize (KWin reads it at that moment).
++    readonly property var minimizeTargetTrigger: [model.IsActive, model.IsMinimized, model.ScreenGeometry]
++    onMinimizeTargetTriggerChanged: geometryChangedForMinimizeTarget()
++    Connections {
++        target: task
++        function onXChanged(): void { task.geometryChangedForMinimizeTarget(); }
++        function onYChanged(): void { task.geometryChangedForMinimizeTarget(); }
++        function onWidthChanged(): void { task.geometryChangedForMinimizeTarget(); }
++        function onHeightChanged(): void { task.geometryChangedForMinimizeTarget(); }
++    }
+     SequentialAnimation {
+         id: moveAnim
+         property real x
+diff --git a/applets/taskmanager/qml/main.qml b/applets/taskmanager/qml/main.qml
+index 387eda2..430dd41 100644
+--- a/applets/taskmanager/qml/main.qml
++++ b/applets/taskmanager/qml/main.qml
+@@ -240,19 +240,86 @@ PlasmoidItem {
+         return DBus.SessionBus.asyncCall({service: "org.kde.KWin.Effect.WindowView1", path: "/org/kde/KWin/Effect/WindowView1", iface: "org.kde.KWin.Effect.WindowView1", member: "activate", arguments: [winIds.map(s => String(s))], signature: "(as)"});
+     }
+ 
++    // Kinea setting "Minimize targets": with it, every task manager reports
++    // icon geometries on Wayland (kept per panel there, so they don't fight),
++    // and empty ones are never reported. Stock: only with a single task
++    // manager (on X11 there is one geometry per window).
++    readonly property bool publishesAllIconGeometries: Kinea.Settings.minimizeTargets
++        && Qt.platform.pluginName.startsWith("wayland")
++
++    // One task's icon geometry; skipped while it has no size (e.g. a task
++    // that is still opening animated) with "Minimize targets" on.
++    function publishIconGeometry(task: Item): void {
++        if (!task || task.isGhost || task.inPopup || !task.model.IsWindow) {
++            return;
++        }
++        const target = minimizeTargetItem(task);
++        tasksModel.requestPublishDelegateGeometry(task.modelIndex(), backend.globalRect(target), target);
++    }
++
++    // A hidden panel (dodging a maximized window) gets no frame callbacks, so
++    // its animations do not advance: a task added meanwhile (a window opened
++    // on or moved to this screen) stays 0 px wide in its appear animation
++    // until the panel shows. libtaskmanager publishes the geometry of the
++    // item it is given (it ignores the rect), so give it a stand-in of a
++    // finished task's size at the task's slot: the window minimizes into
++    // this panel (not one on another screen) and shrinks to icon size. Once
++    // the task has a size, its own geometry is published.
++    Item {
++        id: minimizeTargetStandIn
++        parent: taskList.parent
++        visible: false
++    }
++    function minimizeTargetItem(task: Item): Item {
++        if (!Kinea.Settings.minimizeTargets || (task.width >= 1 && task.height >= 1) || !task.parent) {
++            return task;
++        }
++        // The other tasks' places are stale too (not yet moved to make room),
++        // so take the task's slot from its index and a finished task's size.
++        const sized = taskList.children.find(child => child !== task && !child.isGhost
++            && typeof child.modelIndex === "function" && child.width >= 1 && child.height >= 1);
++        if (!sized || task.index < 0) {
++            return task;
++        }
++        const w = sized.width;
++        const h = sized.height;
++        const mirrored = taskList.LayoutMirroring.enabled;
++        // TaskList is a GridLayout flowing left to right, row by row.
++        const columns = Math.max(1, taskList.columns);
++        let x = (task.index % columns) * w;
++        const y = Math.floor(task.index / columns) * h;
++        if (mirrored) {
++            x = taskList.width - x - w;
++        }
++        const pos = taskList.mapToItem(minimizeTargetStandIn.parent, x, y);
++        minimizeTargetStandIn.x = pos.x;
++        minimizeTargetStandIn.y = pos.y;
++        minimizeTargetStandIn.width = w;
++        minimizeTargetStandIn.height = h;
++        return minimizeTargetStandIn;
++    }
++
+     function publishIconGeometries(taskItems: /*list<Item>*/var): void {
+-        if (TaskManagerApplet.TaskTools.taskManagerInstanceCount >= 2) {
++        if (TaskManagerApplet.TaskTools.taskManagerInstanceCount >= 2 && !publishesAllIconGeometries) {
+             return;
+         }
+-        for (let i = 0; i < taskItems.length - 1; ++i) {
++        // Stock skips the last child, taking it for the Repeater; the Repeater
++        // is the first child, so the last task was never published. With
++        // "Minimize targets", every child that is a task is visited.
++        const count = Kinea.Settings.minimizeTargets ? taskItems.length : taskItems.length - 1;
++        for (let i = 0; i < count; ++i) {
+             const task = taskItems[i];
+ 
+             if (task.isGhost) { // stand-in of a closed task (TaskGhost.qml)
+                 continue;
+             }
++            if (Kinea.Settings.minimizeTargets && typeof task.modelIndex !== "function") {
++                continue;
++            }
+             if (!task.model.IsLauncher && !task.model.IsStartup) {
++                const target = minimizeTargetItem(task);
+                 tasksModel.requestPublishDelegateGeometry(tasksModel.makeModelIndex(task.index),
+-                    backend.globalRect(task), task);
++                    backend.globalRect(target), target);
+             }
+         }
+     }
+@@ -403,7 +470,9 @@ PlasmoidItem {
+ 
+             onTriggered: {
+                 const task = parent as Task;
+-                if (task) {
++                if (task && Kinea.Settings.minimizeTargets) {
++                    tasks.publishIconGeometry(task);
++                } else if (task) {
+                     tasks.tasksModel.requestPublishDelegateGeometry(task.modelIndex(), tasks.backend.globalRect(task), task);
+                 }
+                 destroy();
+@@ -415,7 +484,7 @@ PlasmoidItem {
+         target: Plasmoid
+ 
+         function onLocationChanged(): void {
+-            if (TaskManagerApplet.TaskTools.taskManagerInstanceCount >= 2) {
++            if (TaskManagerApplet.TaskTools.taskManagerInstanceCount >= 2 && !tasks.publishesAllIconGeometries) {
+                 return;
+             }
+             // This is on a timer because the panel may not have
+@@ -433,6 +502,18 @@ PlasmoidItem {
+         }
+     }
+ 
++    // Kinea "Minimize targets": the panel window resizing (or the applet
++    // moving in it) moves every task without changing its own x/y.
++    Connections {
++        target: tasks.publishesAllIconGeometries ? tasks.Window.window : null
++        function onWidthChanged(): void { iconGeometryTimer.restart(); }
++        function onHeightChanged(): void { iconGeometryTimer.restart(); }
++        // Reports made while the panel window has no surface are dropped.
++        function onVisibleChanged(): void { iconGeometryTimer.restart(); }
++    }
++    onXChanged: if (publishesAllIconGeometries) iconGeometryTimer.restart()
++    onYChanged: if (publishesAllIconGeometries) iconGeometryTimer.restart()
++
+     Mpris.Mpris2Model {
+         id: mpris2Source
+     }
+-- 
+2.55.0
+

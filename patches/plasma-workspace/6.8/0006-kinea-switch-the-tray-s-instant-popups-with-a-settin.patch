@@ -1,0 +1,76 @@
+From e6427f6bc8b180f43ca6a7fee8db5298b4dffeb1 Mon Sep 17 00:00:00 2001
+From: egg400 <156111195+egg400@users.noreply.github.com>
+Date: Mon, 30 Nov 2026 20:24:34 +0100
+Subject: [PATCH 06/10] kinea: switch the tray's instant popups with a setting
+
+Kinea setting "Instant popups" (Kinea.Settings.instantPopups, key
+InstantPopups, default on), as for the other panel popups. When it is off,
+an applet shown in the tray popup for the first time goes in at once and
+without a fade, and the hidden items' grid is populated from the start, as
+in stock Plasma.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ applets/systemtray/qml/HiddenItemsView.qml         | 5 ++++-
+ applets/systemtray/qml/PlasmoidPopupsContainer.qml | 8 ++++++--
+ 2 files changed, 10 insertions(+), 3 deletions(-)
+
+diff --git a/applets/systemtray/qml/HiddenItemsView.qml b/applets/systemtray/qml/HiddenItemsView.qml
+index 399bd33..5ce7dca 100644
+--- a/applets/systemtray/qml/HiddenItemsView.qml
++++ b/applets/systemtray/qml/HiddenItemsView.qml
+@@ -13,6 +13,8 @@ import org.kde.kirigami as Kirigami
+ import org.kde.plasma.components as PlasmaComponents3
+ import org.kde.plasma.extras as PlasmaExtras
+ 
++import org.eggnos.kinea as Kinea
++
+ PlasmaComponents3.ScrollView {
+     id: hiddenTasksView
+ 
+@@ -23,7 +25,8 @@ PlasmaComponents3.ScrollView {
+     // in an open popup). Otherwise the popup's first layout creates a
+     // delegate for every hidden item (and moves each applet into it), even
+     // when the popup opens for one applet: ~400 ms.
+-    property bool populated: false
++    // Kinea setting "Instant popups" off: populated from the start, as in stock.
++    property bool populated: !Kinea.Settings.instantPopups
+ 
+     hoverEnabled: true
+     background: null
+diff --git a/applets/systemtray/qml/PlasmoidPopupsContainer.qml b/applets/systemtray/qml/PlasmoidPopupsContainer.qml
+index 32ddca4..d8a945e 100644
+--- a/applets/systemtray/qml/PlasmoidPopupsContainer.qml
++++ b/applets/systemtray/qml/PlasmoidPopupsContainer.qml
+@@ -13,6 +13,8 @@ import org.kde.plasma.components as PlasmaComponents3
+ import org.kde.plasma.extras as PlasmaExtras
+ import org.kde.plasma.plasmoid
+ 
++import org.eggnos.kinea as Kinea
++
+ QQC2.StackView {
+     id: mainStack
+     focus: true
+@@ -50,7 +52,9 @@ QQC2.StackView {
+     onActiveAppletChanged: {
+         contentFadeIn.stop();
+         const item = activeApplet?.fullRepresentationItem ?? null;
+-        if (item && !activeApplet.preferredRepresentation && !dialog.visible && !shownItems.includes(item)) {
++        // Kinea setting "Instant popups" (Kinea.Settings.instantPopups): off =
++        // content goes in at once, without a fade, as in stock Plasma.
++        if (Kinea.Settings.instantPopups && item && !activeApplet.preferredRepresentation && !dialog.visible && !shownItems.includes(item)) {
+             mainStack.appletHasHeading = false
+             mainStack.appletHasFooter = false
+             mainStack.clear(QQC2.StackView.Immediate);
+@@ -60,7 +64,7 @@ QQC2.StackView {
+         pendingApplet = null;
+         // In an open popup, content shown for the first time fades in
+         // instead of sliding, since its first layout delays its first frame.
+-        const firstShow = item !== null && !shownItems.includes(item) && dialog.visible;
++        const firstShow = Kinea.Settings.instantPopups && item !== null && !shownItems.includes(item) && dialog.visible;
+         showActiveApplet(firstShow);
+         if (firstShow) {
+             dialog.contentStage = 3;
+-- 
+2.55.0
+

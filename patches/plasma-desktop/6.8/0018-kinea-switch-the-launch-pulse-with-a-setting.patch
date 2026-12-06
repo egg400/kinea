@@ -1,0 +1,74 @@
+From ff040847b8b687c8c98067b55e3a6ce836c6e982 Mon Sep 17 00:00:00 2001
+From: egg400 <156111195+egg400@users.noreply.github.com>
+Date: Mon, 30 Nov 2026 20:23:11 +0100
+Subject: [PATCH 18/31] kinea: switch the launch pulse with a setting
+
+Kinea setting "Launch pulse" (Kinea.Settings.launchPulse, key LaunchPulse,
+default on). When it is off, starting tasks show the stock busy indicator
+again and the icon does not pulse; a pulse that is running when the
+setting changes settles back to 100%.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ applets/taskmanager/qml/Task.qml | 13 ++++++++++++-
+ applets/taskmanager/qml/main.qml |  6 ++++++
+ 2 files changed, 18 insertions(+), 1 deletion(-)
+
+diff --git a/applets/taskmanager/qml/Task.qml b/applets/taskmanager/qml/Task.qml
+index c6ce5c5..031b2e3 100644
+--- a/applets/taskmanager/qml/Task.qml
++++ b/applets/taskmanager/qml/Task.qml
+@@ -666,6 +666,10 @@ PlasmaCore.ToolTipArea {
+ 
+     readonly property bool isStartup: model.IsStartup
+     onIsStartupChanged: updateLaunchPulse()
++    // Kinea setting "Launch pulse" (Kinea.Settings.launchPulse): off = the
++    // stock busy indicator over starting tasks (below), no pulse.
++    readonly property bool launchPulseEnabled: Kinea.Settings.launchPulse
++    onLaunchPulseEnabledChanged: updateLaunchPulse()
+ 
+     readonly property string iconScaleKey: appId || String(model.LauncherUrlWithoutIcon)
+ 
+@@ -699,7 +703,7 @@ PlasmaCore.ToolTipArea {
+         if (pressDownAnim.running || releaseAnim.running || leftTapHandler.pressed) {
+             return; // releaseAnim's onFinished calls this again
+         }
+-        if (isStartup && Kirigami.Units.longDuration > 0) {
++        if (isStartup && Kirigami.Units.longDuration > 0 && launchPulseEnabled) {
+             if (!launchPulse.running) {
+                 settleAnim.stop();
+                 launchPulse.start();
+@@ -1116,6 +1120,13 @@ PlasmaCore.ToolTipArea {
+             }
+         ]
+ 
++        Loader {
++            anchors.centerIn: parent
++            width: Math.min(parent.width, parent.height)
++            height: width
++            active: task.model.IsStartup && !task.launchPulseEnabled
++            sourceComponent: busyIndicator
++        }
+     }
+ 
+     PlasmaComponents3.Label {
+diff --git a/applets/taskmanager/qml/main.qml b/applets/taskmanager/qml/main.qml
+index fc1ec0e..5b6879b 100644
+--- a/applets/taskmanager/qml/main.qml
++++ b/applets/taskmanager/qml/main.qml
+@@ -485,6 +485,12 @@ PlasmoidItem {
+             }
+         }
+ 
++        // For starting tasks when the Kinea setting "Launch pulse" is off.
++        Component {
++            id: busyIndicator
++            PlasmaComponents3.BusyIndicator {}
++        }
++
+         // Save drag data
+         Item {
+             id: dragHelper
+-- 
+2.55.0
+

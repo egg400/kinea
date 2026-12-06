@@ -1,0 +1,64 @@
+# Spec for the kinea RPM, filled in by scripts/build-rpm.sh: the version,
+# the Eggnos Apps scriptlets (packaging/eggnos/rpm/), the file list and the
+# changelog (from packaging/changelog). It packages the staged overlay tree
+# (scripts/assemble-overlay.sh) as it is; nothing is compiled here.
+
+Name:           kinea
+Version:        @VERSION@
+Release:        @REVISION@%{?dist}
+Summary:        Livelier, smoother KDE Plasma in its own login session
+License:        GPL-2.0-or-later AND LGPL-2.0-or-later
+URL:            https://apps.eggnos.org/apps/kinea
+ExclusiveArch:  x86_64
+
+Requires:       plasma-workspace
+Requires:       plasma-desktop
+Requires:       kwin
+Requires:       qt6qml(org.kde.kirigami)
+Requires:       qt6qml(org.kde.kirigamiaddons.formcard)
+Recommends:     libnotify
+
+# The scriptlets need these.
+Requires(post): coreutils curl
+
+# Library dependencies are found automatically, except the exact-version
+# dependencies on Qt's private API: they would block stock Qt updates. The
+# version guard (/opt/kinea/stamp) covers them instead.
+%global __requires_exclude ^lib.*\\(Qt_[0-9.]+_PRIVATE_API\\)
+# The plugins and the app are already stripped; there is nothing to debug.
+%global debug_package %{nil}
+
+%description
+Kinea makes KDE Plasma feel livelier and more responsive: buttons react when
+you press them, popups appear the moment you click, apps slide into the task
+manager, and windows minimize and maximize with smoother motion. It also
+fixes a few long-standing bugs and makes popups open and close faster.
+
+Kinea adds a second login session, "Plasma (Kinea)", that runs the installed
+Plasma with patched plugins and KWin effects from /opt/kinea. No package is
+replaced, and the normal Plasma session stays untouched. Every change can be
+switched off in the Kinea app.
+
+Each build is made for the exact Plasma and Qt versions of one distro
+release. After a distro update of Plasma or Qt, the Kinea session runs as
+stock Plasma until a matching Kinea update arrives.
+
+%prep
+
+%build
+
+%install
+cp -a %{kinea_root}/. %{buildroot}/
+install -D -m 644 %{kinea_copyright} %{buildroot}%{_licensedir}/%{name}/copyright
+
+%post
+@POST@
+
+%postun
+@POSTUN@
+
+%files -f %{kinea_files}
+%license %{_licensedir}/%{name}/copyright
+
+%changelog
+@CHANGELOG@

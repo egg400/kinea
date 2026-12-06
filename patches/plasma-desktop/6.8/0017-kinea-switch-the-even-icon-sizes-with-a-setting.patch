@@ -1,0 +1,43 @@
+From 74dd7fd65b2aea5a69e2273e62d92e83f7b9bb68 Mon Sep 17 00:00:00 2001
+From: egg400 <156111195+egg400@users.noreply.github.com>
+Date: Mon, 30 Nov 2026 20:22:58 +0100
+Subject: [PATCH 17/31] kinea: switch the even icon sizes with a setting
+
+Kinea setting "Even icon sizes" (Kinea.Settings.evenIconSizes, key
+EvenIconSizes, default on). When it is off, task icons are shown at the
+stock snapped size and IconMetrics measures nothing.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ applets/taskmanager/qml/Task.qml | 8 +++++---
+ 1 file changed, 5 insertions(+), 3 deletions(-)
+
+diff --git a/applets/taskmanager/qml/Task.qml b/applets/taskmanager/qml/Task.qml
+index 2c45dea..c6ce5c5 100644
+--- a/applets/taskmanager/qml/Task.qml
++++ b/applets/taskmanager/qml/Task.qml
+@@ -1068,8 +1068,10 @@ PlasmaCore.ToolTipArea {
+             // would blur it), centred in the box; at scale 1 it is the
+             // standard snapped icon size, as before.
+             readonly property int baseSize: Kirigami.Units.iconSizes.roundedIconSize(Math.min(parent.width, parent.height))
+-            readonly property bool adjusted: Math.abs(iconMetrics.scale - 1) > 0.02
+-                || Math.abs(iconMetrics.offsetX) > 0.01 || Math.abs(iconMetrics.offsetY) > 0.01
++            // Kinea setting "Even icon sizes" (Kinea.Settings.evenIconSizes).
++            readonly property bool adjusted: Kinea.Settings.evenIconSizes
++                && (Math.abs(iconMetrics.scale - 1) > 0.02
++                    || Math.abs(iconMetrics.offsetX) > 0.01 || Math.abs(iconMetrics.offsetY) > 0.01)
+ 
+             width: adjusted ? Math.round(baseSize * iconMetrics.scale) : parent.width
+             height: adjusted ? width : parent.height
+@@ -1084,7 +1086,7 @@ PlasmaCore.ToolTipArea {
+ 
+             TaskManagerApplet.IconMetrics {
+                 id: iconMetrics
+-                source: task.model.decoration
++                source: Kinea.Settings.evenIconSizes ? task.model.decoration : ""
+                 size: icon.baseSize
+                 devicePixelRatio: icon.Screen.devicePixelRatio
+                 // The panel's colour: artwork that blends into it gets more size.
+-- 
+2.55.0
+

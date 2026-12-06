@@ -1,0 +1,42 @@
+From 6260116c6a67a23aad45a4226230ccdf86b86e4d Mon Sep 17 00:00:00 2001
+From: egg400 <156111195+egg400@users.noreply.github.com>
+Date: Mon, 30 Nov 2026 20:24:34 +0100
+Subject: [PATCH 07/10] kinea: switch the calendar reset check with a setting
+
+Kinea setting "Calendar keeps its place" (Kinea.Settings.calendarKeepsPlace,
+key CalendarKeepsPlace, default on). When it is off, the calendar is reset
+to today on every show/hide, as in stock Plasma.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ applets/digital-clock/CalendarView.qml | 7 ++++++-
+ 1 file changed, 6 insertions(+), 1 deletion(-)
+
+diff --git a/applets/digital-clock/CalendarView.qml b/applets/digital-clock/CalendarView.qml
+index ec71a99..ed546d3 100644
+--- a/applets/digital-clock/CalendarView.qml
++++ b/applets/digital-clock/CalendarView.qml
+@@ -23,6 +23,8 @@ import org.kde.kcmutils as KCMUtils
+ import org.kde.kirigami as Kirigami
+ import org.kde.plasma.clock
+ 
++import org.eggnos.kinea as Kinea
++
+ // Top-level layout containing:
+ // - Leading column with world clock and agenda view
+ // - Trailing column with current date header and calendar
+@@ -71,7 +73,10 @@ PlasmaExtras.Representation {
+     // something to reset: another month or year, the year/decade view, or
+     // another day selected (or the day has changed since).
+     function resetToTodayIfMoved(): void {
+-        if (monthView.selectedMonth !== resetMonth
++        // Kinea setting "Calendar keeps its place" (Kinea.Settings.calendarKeepsPlace):
++        // off = always reset, as in stock Plasma.
++        if (!Kinea.Settings.calendarKeepsPlace
++                || monthView.selectedMonth !== resetMonth
+                 || monthView.selectedYear !== resetYear
+                 || monthView.currentIndex !== 0
+                 || !monthView.isToday(monthView.currentDate)) {
+-- 
+2.55.0
+

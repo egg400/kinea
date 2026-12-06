@@ -1,0 +1,310 @@
+From dcce4b1c7574a2545ba2e61646665e4e0836d358 Mon Sep 17 00:00:00 2001
+From: egg400 <156111195+egg400@users.noreply.github.com>
+Date: Sat, 14 Nov 2026 19:54:37 +0100
+Subject: [PATCH 01/10] systemtray: hover background on tray icons, press
+ feedback on the arrow
+
+Tray icons only showed hover by drawing the icon "active" (slightly
+brighter), which is invisible with monochrome icons, and the expander
+arrow had no press or hover feedback at all.
+
+Add a HoverBackground component that draws the Plasma style's task manager
+hover frame (widgets/tasks, "hover", with the same panel-edge prefixes the
+task manager uses, and a "pressed" frame if the style has one), fading in
+and out with OutCubic over Kirigami.Units.shortDuration.
+
+It is centred on the icon and sized like a taskbar entry: the icon plus the
+padding the style's frame declares across the panel (1px less on each side
+along the panel, so tray icons stay compact). Along the panel that size is
+always used (it may reach slightly past a narrow tray cell; only the
+hovered item shows its background). Across the panel it is limited by the
+panel window's thickness rather than the tray cell, keeping ~2px from the
+window edges, so thin panels (e.g. 26px, where tray cells are only as tall
+as the icon) still get a background larger than the icon.
+
+Use it behind every tray icon in the panel (not in the hidden-items popup,
+which has its own highlight) and behind the expander arrow. Hover is
+tracked with a HoverHandler because applets shown in the tray sit above
+the item's MouseArea.
+
+Give the expander arrow the same press shrink as the tray icons (80%,
+OutCubic in, InCubic out, Kirigami.Units.longDuration).
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ applets/systemtray/CMakeLists.txt          |   1 +
+ applets/systemtray/qml/AbstractItem.qml    |  18 ++++
+ applets/systemtray/qml/ExpanderArrow.qml   | 111 +++++++++++++--------
+ applets/systemtray/qml/HoverBackground.qml |  78 +++++++++++++++
+ 4 files changed, 166 insertions(+), 42 deletions(-)
+ create mode 100644 applets/systemtray/qml/HoverBackground.qml
+
+diff --git a/applets/systemtray/CMakeLists.txt b/applets/systemtray/CMakeLists.txt
+index c670340..ca14d71 100644
+--- a/applets/systemtray/CMakeLists.txt
++++ b/applets/systemtray/CMakeLists.txt
+@@ -63,6 +63,7 @@ plasma_add_applet(org.kde.plasma.systemtray
+         qml/ConfigGeneral.qml
+         qml/CurrentItemHighLight.qml
+         qml/ExpanderArrow.qml
++        qml/HoverBackground.qml
+         qml/ItemLoader.qml
+         qml/PlasmoidItem.qml
+         qml/PulseAnimation.qml
+diff --git a/applets/systemtray/qml/AbstractItem.qml b/applets/systemtray/qml/AbstractItem.qml
+index 007e62c..aa364a5 100644
+--- a/applets/systemtray/qml/AbstractItem.qml
++++ b/applets/systemtray/qml/AbstractItem.qml
+@@ -51,6 +51,24 @@ PlasmaCore.ToolTipArea {
+     signal wheel(var wheel)
+     signal contextMenu(var mouse)
+ 
++    // Hover background for icons in the panel (not in the hidden-items popup,
++    // which has its own highlight). A HoverHandler is used rather than the
++    // MouseArea's containsMouse, because applets shown in the tray (volume,
++    // network, ...) sit above the MouseArea and take its hover events.
++    HoverHandler {
++        id: hoverHandler
++    }
++
++    HoverBackground {
++        // The icon is centred in the item (Layout.alignment of iconContainer).
++        anchors.centerIn: parent
++        contentSize: iconContainer.size
++        panelThickness: root.vertical ? abstractItem.Window.width : abstractItem.Window.height
++        z: -1
++        hovered: hoverHandler.hovered && !abstractItem.inHiddenLayout
++        pressed: (abstractItem.effectivePressed || mouseArea.containsPress) && !abstractItem.inHiddenLayout
++    }
++
+     PulseAnimation {
+         targetItem: iconContainer
+         running: (abstractItem.status === PlasmaCore.Types.NeedsAttentionStatus
+diff --git a/applets/systemtray/qml/ExpanderArrow.qml b/applets/systemtray/qml/ExpanderArrow.qml
+index 5e67066..37aa866 100644
+--- a/applets/systemtray/qml/ExpanderArrow.qml
++++ b/applets/systemtray/qml/ExpanderArrow.qml
+@@ -41,6 +41,7 @@ PlasmaCore.ToolTipArea {
+     property bool wasExpanded
+ 
+     TapHandler {
++        id: tapHandler
+         onPressedChanged: {
+             if (pressed) {
+                 tooltip.wasExpanded = systemTrayState.expanded;
+@@ -52,60 +53,86 @@ PlasmaCore.ToolTipArea {
+         }
+     }
+ 
+-    Kirigami.Icon {
+-        anchors.fill: parent
++    HoverHandler {
++        id: hoverHandler
++    }
++
++    HoverBackground {
++        anchors.centerIn: parent
++        contentSize: tooltip.iconSize
++        panelThickness: tooltip.vertical ? tooltip.Window.width : tooltip.Window.height
++        z: -1
++        hovered: hoverHandler.hovered
++        pressed: tapHandler.pressed
++    }
+ 
+-        rotation: systemTrayState.expanded ? 180 : 0
+-        Behavior on rotation {
+-            RotationAnimation {
+-                duration: tooltip.arrowAnimationDuration
++    // Press feedback, matching the tray icons (AbstractItem.qml).
++    Item {
++        id: arrowIcons
++        anchors.fill: parent
++        scale: tapHandler.pressed ? 0.8 : 1
++        Behavior on scale {
++            ScaleAnimator {
++                duration: Kirigami.Units.longDuration
++                easing.type: tapHandler.pressed ? Easing.OutCubic : Easing.InCubic
+             }
+         }
+-        opacity: systemTrayState.expanded ? 0 : 1
+-        Behavior on opacity {
+-            NumberAnimation {
+-                duration: tooltip.arrowAnimationDuration
++
++        Kirigami.Icon {
++            anchors.fill: parent
++
++            rotation: systemTrayState.expanded ? 180 : 0
++            Behavior on rotation {
++                RotationAnimation {
++                    duration: tooltip.arrowAnimationDuration
++                }
++            }
++            opacity: systemTrayState.expanded ? 0 : 1
++            Behavior on opacity {
++                NumberAnimation {
++                    duration: tooltip.arrowAnimationDuration
++                }
+             }
+-        }
+ 
+-        source: {
+-            if (Plasmoid.location === PlasmaCore.Types.TopEdge) {
+-                return "arrow-down-symbolic";
+-            } else if (Plasmoid.location === PlasmaCore.Types.LeftEdge) {
+-                return "arrow-right-symbolic";
+-            } else if (Plasmoid.location === PlasmaCore.Types.RightEdge) {
+-                return "arrow-left-symbolic";
+-            } else {
+-                return "arrow-up-symbolic";
++            source: {
++                if (Plasmoid.location === PlasmaCore.Types.TopEdge) {
++                    return "arrow-down-symbolic";
++                } else if (Plasmoid.location === PlasmaCore.Types.LeftEdge) {
++                    return "arrow-right-symbolic";
++                } else if (Plasmoid.location === PlasmaCore.Types.RightEdge) {
++                    return "arrow-left-symbolic";
++                } else {
++                    return "arrow-up-symbolic";
++                }
+             }
+         }
+-    }
+ 
+-    Kirigami.Icon {
+-        anchors.fill: parent
++        Kirigami.Icon {
++            anchors.fill: parent
+ 
+-        rotation: systemTrayState.expanded ? 0 : -180
+-        Behavior on rotation {
+-            RotationAnimation {
+-                duration: tooltip.arrowAnimationDuration
++            rotation: systemTrayState.expanded ? 0 : -180
++            Behavior on rotation {
++                RotationAnimation {
++                    duration: tooltip.arrowAnimationDuration
++                }
+             }
+-        }
+-        opacity: systemTrayState.expanded ? 1 : 0
+-        Behavior on opacity {
+-            NumberAnimation {
+-                duration: tooltip.arrowAnimationDuration
++            opacity: systemTrayState.expanded ? 1 : 0
++            Behavior on opacity {
++                NumberAnimation {
++                    duration: tooltip.arrowAnimationDuration
++                }
+             }
+-        }
+ 
+-        source: {
+-            if (Plasmoid.location === PlasmaCore.Types.TopEdge) {
+-                return "arrow-up-symbolic";
+-            } else if (Plasmoid.location === PlasmaCore.Types.LeftEdge) {
+-                return "arrow-left-symbolic";
+-            } else if (Plasmoid.location === PlasmaCore.Types.RightEdge) {
+-                return "arrow-right-symbolic";
+-            } else {
+-                return "arrow-down-symbolic";
++            source: {
++                if (Plasmoid.location === PlasmaCore.Types.TopEdge) {
++                    return "arrow-up-symbolic";
++                } else if (Plasmoid.location === PlasmaCore.Types.LeftEdge) {
++                    return "arrow-left-symbolic";
++                } else if (Plasmoid.location === PlasmaCore.Types.RightEdge) {
++                    return "arrow-right-symbolic";
++                } else {
++                    return "arrow-down-symbolic";
++                }
+             }
+         }
+     }
+diff --git a/applets/systemtray/qml/HoverBackground.qml b/applets/systemtray/qml/HoverBackground.qml
+new file mode 100644
+index 0000000..a099939
+--- /dev/null
++++ b/applets/systemtray/qml/HoverBackground.qml
+@@ -0,0 +1,78 @@
++/*
++    SPDX-License-Identifier: LGPL-2.0-or-later
++*/
++
++import QtQuick
++
++import org.kde.kirigami as Kirigami
++import org.kde.ksvg as KSvg
++import org.kde.plasma.core as PlasmaCore
++import org.kde.plasma.plasmoid
++
++// Hover/press background for buttons in the panel. It uses the Plasma style's
++// task manager frames (widgets/tasks), so tray icons get the same hover look as
++// taskbar entries. A "pressed" frame is used if the style has one; otherwise
++// the hover frame is shown while pressed too.
++//
++// Sizing: centred where it is placed, and sized like a taskbar entry, i.e.
++// the content (icon) plus the padding the style's frame declares across the
++// panel (its content margin hints, which include the frame's transparent
++// gutter). Along the panel that size is always used; it may reach a little
++// past a narrow tray cell, which is fine because only the hovered item shows
++// its background. Across the panel it is limited by the space the panel
++// window actually has (panelThickness), not by the applet's cell, so thin
++// panels still get a background larger than the icon; the transparent gutter
++// may then hang outside the cell.
++KSvg.FrameSvgItem {
++    id: background
++
++    property bool hovered: false
++    property bool pressed: false
++
++    // Size of what the background surrounds, e.g. the icon.
++    property real contentSize: 0
++    // Thickness of the panel window across the panel.
++    property real panelThickness: Infinity
++
++    readonly property bool vertical: Plasmoid.formFactor === PlasmaCore.Types.Vertical
++    readonly property real paddingAcross: vertical ? margins.left + margins.right : margins.top + margins.bottom
++    // Size along the panel: 1px less padding on each side than across, so
++    // tray icons stay compact.
++    readonly property real alongSize: Math.round(contentSize + paddingAcross - 2)
++    // Size across the panel: keep the visible part (roughly the size minus
++    // half the padding) about 2px away from the panel window's edges, and
++    // never smaller than the content (also covers startup, when the window
++    // size is still 0).
++    readonly property real acrossSize: Math.round(Math.max(contentSize,
++        Math.min(contentSize + paddingAcross, panelThickness - 4 + paddingAcross / 2)))
++
++    width: vertical ? acrossSize : alongSize
++    height: vertical ? alongSize : acrossSize
++
++    readonly property string locationPrefix: {
++        switch (Plasmoid.location) {
++        case PlasmaCore.Types.TopEdge:
++            return "north-";
++        case PlasmaCore.Types.LeftEdge:
++            return "west-";
++        case PlasmaCore.Types.RightEdge:
++            return "east-";
++        default:
++            return "";
++        }
++    }
++
++    imagePath: "widgets/tasks"
++    prefix: pressed
++        ? [locationPrefix + "pressed", "pressed", locationPrefix + "hover", "hover"]
++        : [locationPrefix + "hover", "hover"]
++
++    opacity: (hovered || pressed) ? 1 : 0
++    visible: opacity > 0
++    Behavior on opacity {
++        NumberAnimation {
++            duration: Kirigami.Units.shortDuration
++            easing.type: Easing.OutCubic
++        }
++    }
++}
+-- 
+2.55.0
+

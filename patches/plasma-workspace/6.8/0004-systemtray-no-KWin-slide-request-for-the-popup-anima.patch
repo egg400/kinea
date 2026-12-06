@@ -1,0 +1,29 @@
+From 3f80370d5c9964877831934b7d172c216ed863f9 Mon Sep 17 00:00:00 2001
+From: egg400 <156111195+egg400@users.noreply.github.com>
+Date: Wed, 18 Nov 2026 18:33:42 +0100
+Subject: [PATCH 04/10] systemtray: no KWin slide request for the popup
+ (animated: false)
+
+The Kinea session animates applet popups with its own KWin script effect (kinea_popupslide) instead of the built-in Sliding Popups.
+---
+ applets/systemtray/qml/main.qml | 4 ++++
+ 1 file changed, 4 insertions(+)
+
+diff --git a/applets/systemtray/qml/main.qml b/applets/systemtray/qml/main.qml
+index 03a08be..eece4cd 100644
+--- a/applets/systemtray/qml/main.qml
++++ b/applets/systemtray/qml/main.qml
+@@ -292,6 +292,10 @@ ContainmentItem {
+         PlasmaCore.AppletPopup {
+             id: dialog
+             objectName: "popupWindow"
++            // No KWin slide request: the Kinea session animates applet
++            // popups with its own KWin effect (kinea_popupslide), which
++            // slides them in from off screen, from under the panel, without fading.
++            animated: false
+             visualParent: root
+             popupDirection: switch (Plasmoid.location) {
+                 case PlasmaCore.Types.TopEdge:
+-- 
+2.55.0
+

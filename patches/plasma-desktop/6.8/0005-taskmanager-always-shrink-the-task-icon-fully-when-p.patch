@@ -1,0 +1,143 @@
+From e177433b01f8688a47f89ea5dca01935dd413ea6 Mon Sep 17 00:00:00 2001
+From: egg400 <156111195+egg400@users.noreply.github.com>
+Date: Mon, 30 Nov 2026 20:06:07 +0100
+Subject: [PATCH 05/31] taskmanager: always shrink the task icon fully when
+ pressed
+
+The press shrink was a binding with a Behavior, so a quick click reversed
+it halfway. Drive the icon scale with explicit animations instead: a press
+always shrinks fully to 85%, and the icon springs back once both the
+shrink has finished and the button is released.
+
+Clicking a launcher replaces its delegate with a startup delegate, which
+is replaced by a window delegate once the app has loaded. To keep that
+looking like one icon, a destroyed delegate leaves its icon scale in
+tasksRoot.iconScaleHandoff (keyed by app), and a new delegate for the
+same app within a second continues from it (and springs back).
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ applets/taskmanager/qml/Task.qml | 63 +++++++++++++++++++++++++++-----
+ applets/taskmanager/qml/main.qml |  4 ++
+ 2 files changed, 58 insertions(+), 9 deletions(-)
+
+diff --git a/applets/taskmanager/qml/Task.qml b/applets/taskmanager/qml/Task.qml
+index 82be891..50630d7 100644
+--- a/applets/taskmanager/qml/Task.qml
++++ b/applets/taskmanager/qml/Task.qml
+@@ -421,6 +421,7 @@ PlasmaCore.ToolTipArea {
+         id: leftTapHandler
+         acceptedButtons: Qt.LeftButton
+         onTapped: (eventPoint, button) => leftClick()
++        onPressedChanged: pressed ? task.pressIcon() : task.releaseIcon()
+ 
+         function leftClick(): void {
+             if (task.active) {
+@@ -430,6 +431,46 @@ PlasmaCore.ToolTipArea {
+         }
+     }
+ 
++    // Icon scale feedback (applies to iconBox: the icon and its badge).
++    // - Press: always shrinks fully to 85%, even for a quick click; it springs
++    //   back once both the shrink has finished and the button is released.
++    // - Hand-over: clicking a launcher replaces its delegate with a startup
++    //   one, which is replaced by a window one once the app has loaded. Each
++    //   delegate leaves its icon scale in tasksRoot.iconScaleHandoff when it is
++    //   destroyed, and a new delegate for the same app within a second
++    //   continues from it, so the sequence looks like one icon.
++    NumberAnimation {
++        id: pressDownAnim
++        target: iconBox
++        property: "scale"
++        to: 0.85
++        duration: Kirigami.Units.shortDuration
++        easing.type: Easing.OutCubic
++        onFinished: if (!leftTapHandler.pressed) task.releaseIcon()
++    }
++    NumberAnimation {
++        id: releaseAnim
++        target: iconBox
++        property: "scale"
++        to: 1
++        duration: Kirigami.Units.shortDuration
++        easing.type: Easing.OutCubic
++    }
++
++    readonly property string iconScaleKey: appId || String(model.LauncherUrlWithoutIcon)
++
++    function pressIcon(): void {
++        releaseAnim.stop();
++        pressDownAnim.start();
++    }
++
++    function releaseIcon(): void {
++        if (pressDownAnim.running) {
++            return; // pressDownAnim's onFinished releases
++        }
++        releaseAnim.start();
++    }
++
+     TapHandler {
+         acceptedButtons: Qt.MiddleButton | Qt.BackButton | Qt.ForwardButton
+         onTapped: (eventPoint, button) => {
+@@ -728,15 +769,8 @@ PlasmaCore.ToolTipArea {
+                 && task.smartLauncherItem && task.smartLauncherItem.countVisible
+         source: "TaskBadgeOverlay.qml"
+ 
+-        // Press feedback: shrink the icon (and its badge) slightly around its
+-        // centre while the left button is held, and spring back on release.
+-        scale: leftTapHandler.pressed ? 0.85 : 1
+-        Behavior on scale {
+-            NumberAnimation {
+-                duration: Kirigami.Units.shortDuration
+-                easing.type: Easing.OutCubic
+-            }
+-        }
++        // The scale (press feedback) is driven by the animations next to
++        // leftTapHandler.
+ 
+         function adjustMargin(isVertical: bool, size: real, margin: real): real {
+             if (!size) {
+@@ -877,6 +911,14 @@ PlasmaCore.ToolTipArea {
+         if (!inPopup && !model.IsWindow) {
+             taskInitComponent.createObject(task);
+         }
++        const handoff = tasksRoot.iconScaleHandoff[iconScaleKey];
++        if (handoff && Date.now() - handoff.time < 1000) {
++            iconBox.scale = handoff.scale;
++        }
++        delete tasksRoot.iconScaleHandoff[iconScaleKey];
++        if (Math.abs(iconBox.scale - 1) > 0.01) {
++            Qt.callLater(releaseIcon); // continue an inherited press
++        }
+         frame.lastPrefix = prefixCopy(frame.prefix);
+         frame.lastBasePrefix = frame.basePrefix;
+         frame.lastHovered = frame.isHovered;
+@@ -884,6 +926,9 @@ PlasmaCore.ToolTipArea {
+         completed = true;
+     }
+     Component.onDestruction: {
++        if (!inPopup && Math.abs(iconBox.scale - 1) > 0.01) {
++            tasksRoot.iconScaleHandoff[iconScaleKey] = {scale: iconBox.scale, time: Date.now()};
++        }
+         if (moveAnim.running) {
+             (task.parent as TaskList).animationsRunning -= 1;
+         }
+diff --git a/applets/taskmanager/qml/main.qml b/applets/taskmanager/qml/main.qml
+index 969460c..b2abeb0 100644
+--- a/applets/taskmanager/qml/main.qml
++++ b/applets/taskmanager/qml/main.qml
+@@ -35,6 +35,10 @@ PlasmoidItem {
+     readonly property bool iconsOnly: Plasmoid.pluginName === "org.kde.plasma.icontasks"
+ 
+     property Task toolTipOpenedByClick
++    // Icon scales left behind by destroyed task delegates, keyed by app, so
++    // the launcher -> startup -> window delegates of one launch animate as one
++    // icon (see Task.qml).
++    property var iconScaleHandoff: ({})
+     property Task toolTipAreaItem
+ 
+     readonly property Component contextMenuComponent: Qt.createComponent("ContextMenu.qml")
+-- 
+2.55.0
+

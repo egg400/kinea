@@ -1,6 +1,6 @@
 # Kinea patch map
 
-For Plasma 6.7.5. One row per user-facing **feature** (what a settings toggle would switch); each feature names the patches and overlay files behind it. Patch paths are under `patches/`; effects under `overlay/opt/kinea/share/kwin-wayland/effects/`.
+One row per user-facing **feature** (what a settings toggle would switch); each feature names the patches and overlay files behind it. Patch paths are under `patches/<package>/<series>/`: every series of a package (e.g. `plasma-desktop/6.7` and `6.8`) has the same patches under the same numbers. KWin effects are under `kwin-effects/<KWin series>/` (`kinea_popupslide` under `kwin-effects/shared/`).
 
 Defaults are what most users are comfortable with; the livelier variants stay available as options.
 

@@ -1,0 +1,28 @@
+From ea8ef4a7d8e97199d8d47ae3c7de5314cca04e7a Mon Sep 17 00:00:00 2001
+From: egg400 <156111195+egg400@users.noreply.github.com>
+Date: Wed, 18 Nov 2026 18:33:42 +0100
+Subject: [PATCH 10/31] panel popups: no KWin slide request (animated: false)
+
+The Kinea session animates applet popups with its own KWin script effect (kinea_popupslide): in from fully off screen, clipped at the panel's inner edge, OutQuint/InQuint, no opacity change. Without a slide request KWin's built-in Sliding Popups leaves these popups alone.
+---
+ desktoppackage/contents/applet/CompactApplet.qml | 4 ++++
+ 1 file changed, 4 insertions(+)
+
+diff --git a/desktoppackage/contents/applet/CompactApplet.qml b/desktoppackage/contents/applet/CompactApplet.qml
+index 5a81a18..9d5fdcf 100644
+--- a/desktoppackage/contents/applet/CompactApplet.qml
++++ b/desktoppackage/contents/applet/CompactApplet.qml
+@@ -244,6 +244,10 @@ PlasmaCore.ToolTipArea {
+     PlasmaCore.AppletPopup {
+         id: dialog
+         objectName: "popupWindow"
++        // No KWin slide request: the Kinea session animates applet
++        // popups with its own KWin effect (kinea_popupslide), which slides
++        // them in from off screen, from under the panel, without fading.
++        animated: false
+ 
+         popupDirection: {
+             switch (Plasmoid.location) {
+-- 
+2.55.0
+

@@ -36,36 +36,49 @@ version:
 
 ## Building
 
-The build runs in a rootless podman container with the target distribution
-release (currently Kubuntu 26.10), so no build dependencies end up on your
-system. You need podman and git.
+Kinea is built separately for each distribution release, a *target* with its
+own folder in `targets/` (for example `kubuntu-26.10`). The build runs in a
+rootless podman container with that release, so no build dependencies end up
+on your system. You need podman and git.
 
-1. Set everything up once (downloads about 1 GB into the container):
-   `bash scripts/setup-build.sh`
+1. Set everything up once per target (downloads about 1 GB into the
+   container): `sh scripts/setup-build.sh kubuntu-26.10`
 2. Build the plugins, the app and the package:
-   `bash scripts/build-all.sh`
-   The package ends up in `build/deb/`.
+   `sh scripts/build-all.sh kubuntu-26.10`
+   The package ends up in `build/kubuntu-26.10/deb/` (for an RPM target such
+   as `fedora-45`, in `build/fedora-45/rpm/`).
 
-`scripts/setup-build.sh` creates the container (`kinea-build`; set
+`scripts/setup-build.sh` creates the container (`kinea-build-<target>`; set
 `KINEA_BUILD_CONTAINER` to use another name) and, for every source package in
-`packaging/sources`, unpacks that exact version into
-`build/src/<package>-<version>/`: a git repository whose first commit is the
-distribution's source and whose further commits are the series from
-`patches/<package>/`, configured like the distribution's package. Running it
-again skips what is done already. Everything lives in the container and in
-`build/`; removing both removes it all.
+`targets/<target>/sources`, unpacks that exact version, with the
+distribution's own patches, into `build/<target>/src/<package>-<version>/`: a
+git repository whose first commit is the distribution's source and whose
+further commits are the series from `patches/<package>/<series>/`, configured
+like the distribution's package. Running it again skips what is done already.
+Everything lives in the container and in `build/<target>/`; removing both
+removes it all.
+
+A target's folder holds `target.conf` (package format, container image, file
+locations, the KWin version and the stock packages the overlay copies from),
+`sources` (each source package's version and patch series) and `stamp` (the
+package versions the version guard checks).
 
 ## Working on patches
 
-1. Commit your change in the source tree under `build/src/`.
+1. Commit your change in the source tree under `build/<target>/src/`.
 2. Export the series again, for example:
-   `git -C build/src/plasma-desktop-6.7.5 format-patch -q -o ../../../patches/plasma-desktop <first-commit>`
-3. Build with `bash scripts/build-all.sh` (bump `packaging/revision` and add
-   a `packaging/changelog` entry first).
+   `git -C build/kubuntu-26.10/src/plasma-desktop-6.7.5 format-patch -q -o "$PWD/patches/plasma-desktop/6.7" <first-commit>`
+3. Build with `sh scripts/build-all.sh <target>` (bump `packaging/revision`
+   and add a `packaging/changelog` entry first).
 
-For a new Plasma version, update the versions in `packaging/sources` and the
-stamp (`overlay/opt/kinea/stamp`), run `scripts/setup-build.sh` to unpack the
-new sources next to the old ones; it applies the series there. If a patch no
+Every series of a package has the same patches under the same numbers, so a
+change usually goes into each series (for example `plasma-desktop/6.7` and
+`6.8`); port it to the others in their targets' source trees.
+
+For a new Plasma version, update the versions in the target's `sources` and
+`stamp` (and its series, for a new major version: copy the newest series to
+start from), and run `scripts/setup-build.sh <target>` to unpack the new
+sources next to the old ones; it applies the series there. If a patch no
 longer applies, it stops in the middle of `git am` in that tree: fix the
 patch there, `git am --continue`, export the series and run the setup again.
 

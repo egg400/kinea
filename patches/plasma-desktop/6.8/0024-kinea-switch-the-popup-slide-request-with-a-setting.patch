@@ -1,0 +1,33 @@
+From 7dee4042eada3680abd46b8dd62082170c0e409c Mon Sep 17 00:00:00 2001
+From: egg400 <156111195+egg400@users.noreply.github.com>
+Date: Mon, 30 Nov 2026 21:59:53 +0100
+Subject: [PATCH 24/31] kinea: switch the popup slide request with a setting
+
+Kinea setting "Popup slide" (Kinea.Settings.popupSlide, key PopupSlide,
+default on). When it is off, applet popups ask KWin for its stock slide
+again (animated: true). Kinea's own slide effect (kinea_popupslide) must
+then be turned off too, which the Kinea app does with the same setting.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ desktoppackage/contents/applet/CompactApplet.qml | 4 +++-
+ 1 file changed, 3 insertions(+), 1 deletion(-)
+
+diff --git a/desktoppackage/contents/applet/CompactApplet.qml b/desktoppackage/contents/applet/CompactApplet.qml
+index fb7db9c..d0583fb 100644
+--- a/desktoppackage/contents/applet/CompactApplet.qml
++++ b/desktoppackage/contents/applet/CompactApplet.qml
+@@ -254,7 +254,9 @@ PlasmaCore.ToolTipArea {
+         // No KWin slide request: the Kinea session animates applet
+         // popups with its own KWin effect (kinea_popupslide), which slides
+         // them in from off screen, from under the panel, without fading.
+-        animated: false
++        // Kinea setting "Popup slide" (Kinea.Settings.popupSlide): off = KWin's
++        // stock slide again; the Kinea app then also turns the effect off.
++        animated: !Kinea.Settings.popupSlide
+ 
+         popupDirection: {
+             switch (Plasmoid.location) {
+-- 
+2.55.0
+

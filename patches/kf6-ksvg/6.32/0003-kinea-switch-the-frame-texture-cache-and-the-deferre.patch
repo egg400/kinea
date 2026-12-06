@@ -1,0 +1,237 @@
+From b84bbd20299e1441c15af6fa7639734ee1cdcd8f Mon Sep 17 00:00:00 2001
+From: egg400 <156111195+egg400@users.noreply.github.com>
+Date: Mon, 30 Nov 2026 22:06:08 +0100
+Subject: [PATCH 3/3] kinea: switch the frame texture cache and the deferred
+ cache saves with settings
+
+Kinea settings "Fewer redraws" (key FewerRedraws) and "No stutter from
+saving the theme cache" (key DeferThemeCacheSaves), both in
+~/.config/kinearc, group [Features], default on. When FewerRedraws is off,
+FrameSvgItem loads its textures by image as in stock KSvg; when
+DeferThemeCacheSaves is off, disk cache saves are never held back.
+
+kineasettings.cpp reads the file on the main thread and keeps the values in
+atomics, since FrameNode reads them on the render thread; KConfigWatcher
+updates them live when the file is written with notify. Its config and
+watcher are never deleted (they would be destroyed after the application
+at exit).
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ src/declarativeimports/CMakeLists.txt        |  2 +
+ src/declarativeimports/deferredcachesave.cpp |  4 +-
+ src/declarativeimports/framesvgitem.cpp      | 27 +++++--
+ src/declarativeimports/kineasettings.cpp     | 79 ++++++++++++++++++++
+ src/declarativeimports/kineasettings_p.h     | 20 +++++
+ 5 files changed, 123 insertions(+), 9 deletions(-)
+ create mode 100644 src/declarativeimports/kineasettings.cpp
+ create mode 100644 src/declarativeimports/kineasettings_p.h
+
+diff --git a/src/declarativeimports/CMakeLists.txt b/src/declarativeimports/CMakeLists.txt
+index f4316fa..65023a1 100644
+--- a/src/declarativeimports/CMakeLists.txt
++++ b/src/declarativeimports/CMakeLists.txt
+@@ -6,6 +6,7 @@ target_sources(corebindingsplugin PRIVATE
+     managedtexturenode.cpp
+     imagetexturescache.cpp
+     deferredcachesave.cpp
++    kineasettings.cpp
+     types.h
+ )
+ 
+@@ -17,6 +18,7 @@ target_link_libraries(corebindingsplugin PRIVATE
+         KF6::ColorScheme
+         KF6::KirigamiPlatform
+         KF6::GuiAddons
++        KF6::ConfigCore
+ )
+ 
+ ecm_qt_declare_logging_category(corebindingsplugin
+diff --git a/src/declarativeimports/deferredcachesave.cpp b/src/declarativeimports/deferredcachesave.cpp
+index b97c2ce..0d164ec 100644
+--- a/src/declarativeimports/deferredcachesave.cpp
++++ b/src/declarativeimports/deferredcachesave.cpp
+@@ -25,6 +25,7 @@
+ #include <QTimer>
+ 
+ #include "debug_p.h"
++#include "kineasettings_p.h"
+ 
+ namespace
+ {
+@@ -59,7 +60,8 @@ protected:
+             m_sinceInput.restart();
+             break;
+         case QEvent::Timer:
+-            if (m_sinceInput.elapsed() < quietPeriodMs && isCacheSaveTimer(watched)) {
++            // Kinea setting "No stutter from saving the theme cache" off: never hold back.
++            if (KineaSettings::deferThemeCacheSaves() && m_sinceInput.elapsed() < quietPeriodMs && isCacheSaveTimer(watched)) {
+                 qCDebug(LOG_KSVGQML) << "holding the disk cache save back," << m_sinceInput.elapsed() << "ms since input";
+                 return true; // not now; it fires again in 600 ms
+             }
+diff --git a/src/declarativeimports/framesvgitem.cpp b/src/declarativeimports/framesvgitem.cpp
+index bfa4a04..7a9e192 100644
+--- a/src/declarativeimports/framesvgitem.cpp
++++ b/src/declarativeimports/framesvgitem.cpp
+@@ -8,6 +8,7 @@
+ #include "framesvgitem.h"
+ 
+ #include "imagetexturescache.h"
++#include "kineasettings_p.h"
+ #include "managedtexturenode.h"
+ 
+ #include <QQuickWindow>
+@@ -136,6 +137,11 @@ public:
+         // Keyed and kept, so an identical tile (same element, size and colors)
+         // is neither rendered from the SVG nor uploaded again.
+         FrameSvg *svg = m_frameSvg->frameSvg();
++        if (!KineaSettings::fewerRedraws()) {
++            // Kinea setting "Fewer redraws" off: as in stock KSvg.
++            setTexture(ImageTexturesCache::instance()->loadTexture(m_frameSvg->window(), svg->image(size, elementId), options));
++            return;
++        }
+         setTexture(ImageTexturesCache::instance()->loadTexture(
+             m_frameSvg->window(),
+             textureKey(svg, elementId, size, options),
+@@ -687,14 +693,19 @@ QSGNode *FrameSvgItem::updatePaintNode(QSGNode *oldNode, QQuickItem::UpdatePaint
+         textureNode->setFiltering(filtering);
+ 
+         if ((m_textureChanged || m_sizeChanged) || textureNode->texture()->textureSize() != m_frameSvg->size()) {
+-            const QString what = QStringLiteral("frame:") + m_frameSvg->actualPrefix() + u':' + QString::number(int(m_frameSvg->enabledBorders()));
+-            textureNode->setTexture(ImageTexturesCache::instance()->loadTexture(
+-                window(),
+-                textureKey(m_frameSvg, what, m_frameSvg->size().toSize(), {}),
+-                [this]() {
+-                    return m_frameSvg->framePixmap().toImage();
+-                },
+-                {}));
++            if (!KineaSettings::fewerRedraws()) {
++                // Kinea setting "Fewer redraws" off: as in stock KSvg.
++                textureNode->setTexture(ImageTexturesCache::instance()->loadTexture(window(), m_frameSvg->framePixmap().toImage()));
++            } else {
++                const QString what = QStringLiteral("frame:") + m_frameSvg->actualPrefix() + u':' + QString::number(int(m_frameSvg->enabledBorders()));
++                textureNode->setTexture(ImageTexturesCache::instance()->loadTexture(
++                    window(),
++                    textureKey(m_frameSvg, what, m_frameSvg->size().toSize(), {}),
++                    [this]() {
++                        return m_frameSvg->framePixmap().toImage();
++                    },
++                    {}));
++            }
+             textureNode->setRect(0, 0, width(), height());
+ 
+             m_textureChanged = false;
+diff --git a/src/declarativeimports/kineasettings.cpp b/src/declarativeimports/kineasettings.cpp
+new file mode 100644
+index 0000000..7cd963b
+--- /dev/null
++++ b/src/declarativeimports/kineasettings.cpp
+@@ -0,0 +1,79 @@
++/*
++    SPDX-FileCopyrightText: 2026 Kinea contributors
++
++    SPDX-License-Identifier: LGPL-2.0-or-later
++*/
++
++#include "kineasettings_p.h"
++
++#include <KConfigGroup>
++#include <KConfigWatcher>
++#include <KSharedConfig>
++
++#include <QCoreApplication>
++
++#include <atomic>
++
++namespace
++{
++struct Entry {
++    const char *key;
++    std::atomic<bool> value;
++};
++
++Entry entries[] = {
++    {"FewerRedraws", true},
++    {"DeferThemeCacheSaves", true},
++};
++
++// Never deleted: they would be destroyed after the application at exit.
++KSharedConfigPtr *s_config = nullptr;
++KConfigWatcher::Ptr *s_watcher = nullptr;
++
++void load()
++{
++    (*s_config)->reparseConfiguration();
++    const KConfigGroup group = (*s_config)->group(QStringLiteral("Features"));
++    for (Entry &entry : entries) {
++        entry.value = group.readEntry(entry.key, true);
++    }
++}
++
++void init()
++{
++    QCoreApplication *app = QCoreApplication::instance();
++    if (!app) {
++        return;
++    }
++    // The plugin can be loaded on the QML loader thread; KConfigWatcher needs
++    // the application's thread.
++    QMetaObject::invokeMethod(
++        app,
++        [] {
++            if (s_config) {
++                return;
++            }
++            s_config = new KSharedConfigPtr(KSharedConfig::openConfig(QStringLiteral("kinearc"), KConfig::NoGlobals));
++            load();
++            s_watcher = new KConfigWatcher::Ptr(KConfigWatcher::create(*s_config));
++            QObject::connect(s_watcher->data(), &KConfigWatcher::configChanged, s_watcher->data(), [](const KConfigGroup &group) {
++                if (group.name() == QLatin1String("Features")) {
++                    load();
++                }
++            });
++        },
++        Qt::QueuedConnection);
++}
++}
++
++Q_COREAPP_STARTUP_FUNCTION(init)
++
++bool KineaSettings::fewerRedraws()
++{
++    return entries[0].value;
++}
++
++bool KineaSettings::deferThemeCacheSaves()
++{
++    return entries[1].value;
++}
+diff --git a/src/declarativeimports/kineasettings_p.h b/src/declarativeimports/kineasettings_p.h
+new file mode 100644
+index 0000000..f61d593
+--- /dev/null
++++ b/src/declarativeimports/kineasettings_p.h
+@@ -0,0 +1,20 @@
++/*
++    SPDX-FileCopyrightText: 2026 Kinea contributors
++
++    SPDX-License-Identifier: LGPL-2.0-or-later
++*/
++
++#pragma once
++
++// Kinea's switches for the fixes in this plugin: ~/.config/kinearc, group
++// [Features] (default on). Read on the main thread and kept in atomics, so
++// they can be read on any thread (e.g. the render thread); updated live when
++// the file is written with notify (KConfig::Notify, kwriteconfig6 --notify).
++namespace KineaSettings
++{
++// "Fewer redraws": frame textures are cached by content (FrameSvgItem).
++bool fewerRedraws();
++// "No stutter from saving the theme cache": disk cache saves are held back
++// while the user interacts (deferredcachesave.cpp).
++bool deferThemeCacheSaves();
++}
+-- 
+2.55.0
+

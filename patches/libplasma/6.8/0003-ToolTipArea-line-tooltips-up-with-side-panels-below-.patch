@@ -1,0 +1,193 @@
+From f69d8e8ce2a7b89fa33e3fe4b50158408c3b92a5 Mon Sep 17 00:00:00 2001
+From: egg400 <156111195+egg400@users.noreply.github.com>
+Date: Sat, 5 Dec 2026 23:20:27 +0100
+Subject: [PATCH 3/3] ToolTipArea: line tooltips up with side panels below or
+ above full-width panels
+
+On Wayland a panel is a layer-shell surface that KWin places; Plasma keeps
+a guess of its position in QWindow::position() (against the whole screen),
+and tooltips are placed from it. KWin places full-width panels first and
+lays the others out in what is left, so a side panel under a full-width top
+panel starts below it: its tooltips came out too high by the top panel's
+thickness (too low with a full-width bottom panel and a bottom-aligned side
+panel). The tooltip is now anchored to a stand-in item moved by that offset.
+Kinea setting "Tooltips line up with side panels" (SidePanelTooltips,
+default on).
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ src/declarativeimports/core/kineasettings.cpp |  6 ++
+ src/declarativeimports/core/kineasettings_p.h |  4 +
+ src/declarativeimports/core/tooltiparea.cpp   | 90 ++++++++++++++++++-
+ src/declarativeimports/core/tooltiparea.h     |  3 +
+ 4 files changed, 102 insertions(+), 1 deletion(-)
+
+diff --git a/src/declarativeimports/core/kineasettings.cpp b/src/declarativeimports/core/kineasettings.cpp
+index 045be93..a24f4e3 100644
+--- a/src/declarativeimports/core/kineasettings.cpp
++++ b/src/declarativeimports/core/kineasettings.cpp
+@@ -23,6 +23,7 @@ struct Entry {
+ 
+ Entry entries[] = {
+     {"FloatingTooltips", true},
++    {"SidePanelTooltips", true},
+ };
+ 
+ // Never deleted: they would be destroyed after the application at exit.
+@@ -71,3 +72,8 @@ bool KineaSettings::floatingTooltips()
+ {
+     return entries[0].value;
+ }
++
++bool KineaSettings::sidePanelTooltips()
++{
++    return entries[1].value;
++}
+diff --git a/src/declarativeimports/core/kineasettings_p.h b/src/declarativeimports/core/kineasettings_p.h
+index 8459389..754e7cc 100644
+--- a/src/declarativeimports/core/kineasettings_p.h
++++ b/src/declarativeimports/core/kineasettings_p.h
+@@ -15,4 +15,8 @@ namespace KineaSettings
+ // "Floating tooltips": tooltips keep the floating gap to a floating panel
+ // (ToolTipArea::showToolTip()).
+ bool floatingTooltips();
++// "Tooltips line up with side panels": tooltips of a side panel below or
++// above a full-width panel are placed from where KWin really put the side
++// panel (ToolTipArea::showToolTip()).
++bool sidePanelTooltips();
+ }
+diff --git a/src/declarativeimports/core/tooltiparea.cpp b/src/declarativeimports/core/tooltiparea.cpp
+index d4f78df..843cbeb 100644
+--- a/src/declarativeimports/core/tooltiparea.cpp
++++ b/src/declarativeimports/core/tooltiparea.cpp
+@@ -13,16 +13,92 @@
+ #include "tooltipdialog.h"
+ 
+ #include <QDebug>
++#include <QGuiApplication>
+ #include <QQmlEngine>
++#include <QQuickWindow>
+ #include <QStandardPaths>
+ 
+ #include <KSharedConfig>
+ #include <KWindowEffects>
++#include <KWindowSystem>
+ #include <Plasma/Applet>
+ #include <Plasma/Containment>
+ 
+ using namespace Qt::Literals;
+ 
++// Kinea: how far KWin moved a side panel from where Plasma thinks it is.
++// On Wayland a panel is a layer-shell surface placed by KWin; Plasma keeps a
++// guess in QWindow::position() (PanelView::geometryByDistance(), against the
++// whole screen), and popups and tooltips are placed from it. KWin places
++// panels anchored to both sides of their edge (horizontal panels that fill
++// the screen's width) first, each taking its exclusive zone from the work
++// area, and then the others inside what is left (LayerShellV1Integration,
++// rearrangeLayer()). So a side panel starts below a full-width top panel and
++// ends above a full-width bottom panel, which the guess ignores: its tooltips
++// came out too high (or low) by the top (or bottom) panel's thickness.
++// Returns that offset for a side panel's window, else (0, 0). Only the
++// thickest normal panel on an edge reserves space, its thickness
++// (ShellCorona::shouldPanelReserveSpace(), PanelView::updateExclusiveZone()).
++// Panels that don't fill the width are placed in creation order, which isn't
++// known here: they are left out (as in stock).
++static QPoint kineaSidePanelShift(QWindow *window)
++{
++    if (!window || !KWindowSystem::isPlatformWayland()) {
++        return {};
++    }
++    const auto isPanel = [](QWindow *w) {
++        return w->property("lengthMode").isValid() && w->property("visibilityMode").isValid() && w->property("thickness").isValid()
++            && w->property("location").isValid();
++    };
++    if (!isPanel(window)) {
++        return {};
++    }
++    const int location = window->property("location").toInt();
++    if (location != Plasma::Types::LeftEdge && location != Plasma::Types::RightEdge) {
++        return {};
++    }
++
++    struct Reserved {
++        int thickness = -1;
++        bool fillsWidth = false;
++    };
++    Reserved top;
++    Reserved bottom;
++    const auto windows = QGuiApplication::topLevelWindows();
++    for (QWindow *w : windows) {
++        if (w == window || !w->isVisible() || w->screen() != window->screen() || !isPanel(w)) {
++            continue;
++        }
++        if (w->property("visibilityMode").toInt() != 0) { // PanelView::NormalPanel
++            continue;
++        }
++        const int edge = w->property("location").toInt();
++        Reserved *reserved = edge == Plasma::Types::TopEdge ? &top : edge == Plasma::Types::BottomEdge ? &bottom : nullptr;
++        const int thickness = w->property("thickness").toInt();
++        if (reserved && thickness > reserved->thickness) {
++            reserved->thickness = thickness;
++            reserved->fillsWidth = w->property("lengthMode").toInt() == 0; // PanelView::FillAvailable
++        }
++    }
++    const int topShift = top.fillsWidth ? top.thickness : 0;
++    const int bottomShift = bottom.fillsWidth ? bottom.thickness : 0;
++    if (topShift == 0 && bottomShift == 0) {
++        return {};
++    }
++
++    // Where the panel sits along its edge (PanelView::updateLayerWindow()):
++    // filling it or at its start, from the top of the work area; at its end,
++    // from the bottom; centred, in its middle.
++    const int alignment = window->property("alignment").toInt();
++    if (window->property("lengthMode").toInt() == 0 || (alignment & Qt::AlignLeft)) {
++        return {0, topShift};
++    }
++    if (alignment & Qt::AlignRight) {
++        return {0, -bottomShift};
++    }
++    return {0, (topShift - bottomShift) / 2};
++}
++
+ ToolTipDialog *ToolTipArea::s_dialog = nullptr;
+ int ToolTipArea::s_dialogUsers = 0;
+ 
+@@ -169,7 +245,19 @@ void ToolTipArea::showToolTip()
+ 
+     dlg->setHideTimeout(m_timeout);
+     dlg->setOwner(this);
+-    dlg->setVisualParent(this);
++    // Kinea setting "Tooltips line up with side panels" off: placed from
++    // Plasma's guess of the panel's position, as in stock.
++    QQuickItem *visualParent = this;
++    const QPoint shift = KineaSettings::sidePanelTooltips() ? kineaSidePanelShift(window()) : QPoint();
++    if (!shift.isNull()) {
++        if (!m_kineaAnchor) {
++            m_kineaAnchor = new QQuickItem(this);
++        }
++        m_kineaAnchor->setPosition(shift);
++        m_kineaAnchor->setSize(size());
++        visualParent = m_kineaAnchor;
++    }
++    dlg->setVisualParent(visualParent);
+     dlg->setMainItem(mainItem());
+     dlg->setInteractive(m_interactive);
+ 
+diff --git a/src/declarativeimports/core/tooltiparea.h b/src/declarativeimports/core/tooltiparea.h
+index 6951de8..ccdce01 100644
+--- a/src/declarativeimports/core/tooltiparea.h
++++ b/src/declarativeimports/core/tooltiparea.h
+@@ -255,6 +255,9 @@ private:
+     bool m_containsMouse;
+     Plasma::Types::Location m_location;
+     QPointer<QQuickItem> m_mainItem;
++    // Kinea: stand-in visual parent for the tooltip, moved by where KWin
++    // really put this item's side panel (see kineaSidePanelShift()).
++    QPointer<QQuickItem> m_kineaAnchor;
+     QTimer m_showTimer;
+     QString m_mainText;
+     QString m_subText;
+-- 
+2.55.0
+

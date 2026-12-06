@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kcfg xmlns="http://www.kde.org/standards/kcfg/1.0"
+      xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:schemaLocation="http://www.kde.org/standards/kcfg/1.0
+      http://www.kde.org/standards/kcfg/1.0/kcfg.xsd" >
+  <kcfgfile name=""/>
+
+  <group name="">
+    <!-- true: Kinea's minimize/restore (OutQuint travel, proportional shrink); false: KWin's stock Squash -->
+    <entry name="KineaMotion" type="Bool">
+      <default>true</default>
+    </entry>
+    <!-- Kinea motion only: a small bounce past the spot when restoring -->
+    <entry name="RestoreOvershoot" type="Bool">
+      <default>false</default>
+    </entry>
+  </group>
+
+</kcfg>

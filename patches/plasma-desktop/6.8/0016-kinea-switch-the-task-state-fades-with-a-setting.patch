@@ -1,0 +1,30 @@
+From fda43943221fff991446e62bdb60fae911461c5c Mon Sep 17 00:00:00 2001
+From: egg400 <156111195+egg400@users.noreply.github.com>
+Date: Mon, 30 Nov 2026 20:22:58 +0100
+Subject: [PATCH 16/31] kinea: switch the task state fades with a setting
+
+Kinea setting "Smooth task states" (Kinea.Settings.taskStateFades, key
+TaskStateFades, default on). When it is off, the task frame switches to
+its new element at once, as in stock Plasma, instead of fading.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ applets/taskmanager/qml/Task.qml | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/applets/taskmanager/qml/Task.qml b/applets/taskmanager/qml/Task.qml
+index 11d741a..2c45dea 100644
+--- a/applets/taskmanager/qml/Task.qml
++++ b/applets/taskmanager/qml/Task.qml
+@@ -852,7 +852,7 @@ PlasmaCore.ToolTipArea {
+                     lowerFrame.prefix = task.prefixCopy(prefix);
+                     lowerFrame.look = newLook;
+                 }
+-            } else if (changed && task.completed && Kirigami.Units.longDuration > 0) {
++            } else if (changed && task.completed && Kirigami.Units.longDuration > 0 && Kinea.Settings.taskStateFades) {
+                 const duration = basePrefix !== lastBasePrefix ? Kirigami.Units.longDuration : Kirigami.Units.shortDuration;
+                 if (frameFade.running && key === JSON.stringify(upperFrame.prefix)) {
+                     // Back to the element on top: fade it (back) in from here.
+-- 
+2.55.0
+

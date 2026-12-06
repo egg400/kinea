@@ -1,0 +1,136 @@
+From e8cfe48a0aa0586b5dd3e20904ff5187d0d3d64e Mon Sep 17 00:00:00 2001
+From: egg400 <156111195+egg400@users.noreply.github.com>
+Date: Wed, 18 Nov 2026 15:26:25 +0100
+Subject: [PATCH 09/31] panel popups: show the popup frame first, then fade the
+ content in
+
+On a popup's first show, the full representation is only put into the popup window after the popup's first frame is on screen, then fades in (Kirigami.Units.longDuration, OutCubic). Its first layout (e.g. list views creating their delegates: ~150 ms for the calendar) no longer delays the popup itself.
+---
+ .../contents/applet/CompactApplet.qml         | 99 ++++++++++++++++---
+ 1 file changed, 85 insertions(+), 14 deletions(-)
+
+diff --git a/desktoppackage/contents/applet/CompactApplet.qml b/desktoppackage/contents/applet/CompactApplet.qml
+index c67f123..5a81a18 100644
+--- a/desktoppackage/contents/applet/CompactApplet.qml
++++ b/desktoppackage/contents/applet/CompactApplet.qml
+@@ -42,25 +42,86 @@ PlasmaCore.ToolTipArea {
+         root.visible = true;
+     }
+ 
++    // Frame first, content after: the full representation is only put into
++    // the popup window once the popup's first frame is on screen, and then
++    // fades in. Until then it is outside any window, so its first layout
++    // (e.g. list views creating all their delegates, which takes ~150 ms for
++    // the calendar) does not hold back the popup itself. After that first
++    // show it stays in the window, as before.
++    property bool contentAttached: false
++    // 0: nothing pending, 1: waiting for the popup's first frame (which can be
++    // an empty one, drawn before the popup's background is ready),
++    // 2: waiting for its second frame (with the background),
++    // 3: content attached, waiting for its first frame to start the fade
++    property int contentStage: 0
++
++    function attachFullRepresentation() {
++        const item = fullRepresentation;
++        if (!item) {
++            return;
++        }
++        item.anchors.fill = null;
++        item.parent = appletParent;
++        item.anchors.fill = appletParent;
++
++        // This avoids the content being drawn underneath the
++        // separator between the panel and the applet.
++        if (!separator.visible) {
++            return;
++        }
++        if (Plasmoid.location === PlasmaCore.Types.TopEdge) {
++            item.anchors.topMargin = separator.height
++        } else if (Plasmoid.location === PlasmaCore.Types.BottomEdge) {
++            item.anchors.bottomMargin = separator.height
++        } else if (Plasmoid.location === PlasmaCore.Types.LeftEdge) {
++            item.anchors.leftMargin = separator.width
++        } else if (Plasmoid.location === PlasmaCore.Types.RightEdge) {
++            item.anchors.rightMargin = separator.width
++        }
++    }
++
+     onFullRepresentationChanged: {
+         if (fullRepresentation) {
+-            fullRepresentation.anchors.fill = null;
+-            fullRepresentation.parent = appletParent;
+-            fullRepresentation.anchors.fill = appletParent;
++            if (contentAttached) {
++                attachFullRepresentation();
++            } else {
++                fullRepresentation.anchors.fill = null;
++                fullRepresentation.parent = null;
++            }
++        }
++    }
++
++    NumberAnimation {
++        id: contentFadeIn
++        target: appletParent
++        property: "opacity"
++        from: 0
++        to: 1
++        duration: Kirigami.Units.longDuration
++        easing.type: Easing.OutCubic
++    }
+ 
+-            // This avoids the content being drawn underneath the
+-            // separator between the panel and the applet.
+-            if (!separator.visible) {
++    Connections {
++        target: dialog
++        enabled: root.contentStage !== 0
++
++        function onFrameSwapped() {
++            if (!dialog.visible) {
+                 return;
+             }
+-            if (Plasmoid.location === PlasmaCore.Types.TopEdge) {
+-                fullRepresentation.anchors.topMargin = separator.height
+-            } else if (Plasmoid.location === PlasmaCore.Types.BottomEdge) {
+-                fullRepresentation.anchors.bottomMargin = separator.height
+-            } else if (Plasmoid.location === PlasmaCore.Types.LeftEdge) {
+-                fullRepresentation.anchors.leftMargin = separator.width
+-            } else if (Plasmoid.location === PlasmaCore.Types.RightEdge) {
+-                fullRepresentation.anchors.rightMargin = separator.width
++            if (root.contentStage === 1) {
++                root.contentStage = 2;
++                dialog.update();
++            } else if (root.contentStage === 2) {
++                root.contentStage = 3;
++                root.contentAttached = true;
++                root.attachFullRepresentation();
++                if (appletParent.activeFocus && root.fullRepresentation) {
++                    root.fullRepresentation.forceActiveFocus();
++                }
++            } else if (root.contentStage === 3) {
++                root.contentStage = 0;
++                contentFadeIn.restart();
+             }
+         }
+     }
+@@ -243,6 +304,16 @@ PlasmaCore.ToolTipArea {
+                 expandedSync.restart();
+                 Plasmoid.status = oldStatus;
+             } else {
++                if (!root.contentAttached) {
++                    contentFadeIn.stop();
++                    appletParent.opacity = 0;
++                    root.contentStage = 1;
++                } else if (root.contentStage !== 0 || contentFadeIn.running || appletParent.opacity < 1) {
++                    // closed again before the fade finished
++                    root.contentStage = 0;
++                    contentFadeIn.stop();
++                    appletParent.opacity = 1;
++                }
+                 oldStatus = Plasmoid.status;
+                 Plasmoid.status = PlasmaCore.Types.RequiresAttentionStatus;
+                 // This call currently fails and complains at runtime:
+-- 
+2.55.0
+

@@ -1,0 +1,9 @@
+# Source packages Kinea patches, at the exact versions it is built against.
+# scripts/setup-build.sh unpacks each into build/<target>/src/<package>-<upstream
+# version>/ and applies the series in patches/<package>/<series>/.
+# Keep the versions in line with the stamp.
+# <source package>  <version>           <series>
+plasma-desktop      4:6.7.5-0ubuntu1    6.7
+plasma-workspace    4:6.7.5-0ubuntu1    6.7
+kf6-ksvg            6.29.0-0ubuntu1     6.29
+libplasma           6.7.5-0ubuntu1      6.7

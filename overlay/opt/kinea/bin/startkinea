@@ -9,6 +9,20 @@
 
 OVERLAY=/opt/kinea
 STAMP=$OVERLAY/stamp
+# The distribution's package format (filled in when the package is built).
+FORMAT=@FORMAT@
+
+installed_version() { # package
+    case $FORMAT in
+    deb) dpkg-query -W -f='${Version}' "$1" 2>/dev/null ;;
+    rpm)
+        # One line per installed architecture (multilib); they must agree.
+        out=$(rpm -q --qf '%{VERSION}-%{RELEASE}\n' "$1" 2>/dev/null) || return 1
+        printf '%s\n' "$out" | sort -u | paste -sd' ' -
+        ;;
+    *) return 1 ;;
+    esac
+}
 
 log() {
     logger -t kinea -- "$*" 2>/dev/null || true
@@ -38,7 +52,7 @@ mismatch=""
 if [ -r "$STAMP" ]; then
     while read -r pkg want _rest; do
         case "$pkg" in ''|'#'*) continue ;; esac
-        have=$(dpkg-query -W -f='${Version}' "$pkg" 2>/dev/null) || have="not-installed"
+        have=$(installed_version "$pkg") || have="not-installed"
         if [ "$have" != "$want" ]; then
             mismatch="$mismatch $pkg (built for $want, installed $have);"
         fi

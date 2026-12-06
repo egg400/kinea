@@ -1,0 +1,319 @@
+From e7e4f316115d77a8ca2aa57577db3bc10f7f919c Mon Sep 17 00:00:00 2001
+From: egg400 <156111195+egg400@users.noreply.github.com>
+Date: Wed, 18 Nov 2026 13:59:58 +0100
+Subject: [PATCH 1/3] FrameSvgItem: keep frame textures cached by content
+
+ImageTexturesCache only held weak references keyed by QImage::cacheKey(),
+and FrameSvgItem rendered each tile from the SVG before asking it. A new
+item therefore always re-rendered its tiles and uploaded new textures, and
+textures were deleted as soon as the last item using them was gone.
+
+When a popup is opened after a while (e.g. the system tray), its items are
+created again and hundreds of small tiles are rendered and uploaded in the
+first frames; on a laptop this took 30-40 ms of SVG rendering, texture
+creation (mostly QSGAreaAllocator searching the atlas) and driver work per
+frame, making the open animation skip frames. Opening it again right after
+was smooth only because the KSvg pixmap caches were still warm.
+
+Add a keyed overload of ImageTexturesCache::loadTexture(): textures are
+keyed by what they show (image set, image path, element or whole frame,
+size, device pixel ratio, status, color set and the colors in use), the
+image is only rendered on a miss, and textures are kept after their last
+user is gone, least recently used ones being dropped above 16 MB per
+window. A window's textures are released when its scene graph is
+invalidated, on the render thread. A generation counter, bumped when the
+image set changes, makes outdated entries unreachable.
+
+Use it for FrameSvgItem's tiles and whole-frame textures.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ src/declarativeimports/framesvgitem.cpp       |  39 +++++-
+ src/declarativeimports/imagetexturescache.cpp | 127 ++++++++++++++++++
+ src/declarativeimports/imagetexturescache.h   |  34 +++++
+ 3 files changed, 197 insertions(+), 3 deletions(-)
+
+diff --git a/src/declarativeimports/framesvgitem.cpp b/src/declarativeimports/framesvgitem.cpp
+index e12957c..bfa4a04 100644
+--- a/src/declarativeimports/framesvgitem.cpp
++++ b/src/declarativeimports/framesvgitem.cpp
+@@ -29,6 +29,22 @@
+ namespace KSvg
+ {
+ 
++// Key for ImageTexturesCache::loadTexture(window, key, ...): everything that
++// affects the rendered image of an element (or whole frame) of a FrameSvg.
++// Colors are those the Svg actually uses (theme or Kirigami overrides), so
++// items with different colors get different textures.
++static QString textureKey(const FrameSvg *svg, const QString &what, const QSize &size, QQuickWindow::CreateTextureOptions options)
++{
++    size_t colors = 0;
++    for (int i = Svg::Text; i <= Svg::Frame; ++i) {
++        colors = qHashMulti(colors, svg->color(static_cast<Svg::StyleSheetColor>(i)).rgba());
++    }
++    return svg->imageSet()->imageSetName() + u'|' + svg->imagePath() + u'|' + what + u'|' + QString::number(size.width()) + u'x'
++        + QString::number(size.height()) + u'@' + QString::number(svg->devicePixelRatio()) + u'|' + QString::number(int(svg->status())) + u'|'
++        + QString::number(int(svg->colorSet())) + u'|' + QString::number(colors, 16) + u'|' + QString::number(int(options)) + u'|'
++        + QString::number(ImageTexturesCache::generation());
++}
++
+ class FrameNode : public QSGNode
+ {
+ public:
+@@ -117,7 +133,16 @@ public:
+         if (m_fitMode != Tile) {
+             options = QQuickWindow::TextureCanUseAtlas;
+         }
+-        setTexture(ImageTexturesCache::instance()->loadTexture(m_frameSvg->window(), m_frameSvg->frameSvg()->image(size, elementId), options));
++        // Keyed and kept, so an identical tile (same element, size and colors)
++        // is neither rendered from the SVG nor uploaded again.
++        FrameSvg *svg = m_frameSvg->frameSvg();
++        setTexture(ImageTexturesCache::instance()->loadTexture(
++            m_frameSvg->window(),
++            textureKey(svg, elementId, size, options),
++            [svg, &size, &elementId]() {
++                return svg->image(size, elementId);
++            },
++            options));
+     }
+ 
+     void reposition(const QRect &frameGeometry, QSize &fullSize)
+@@ -662,8 +687,14 @@ QSGNode *FrameSvgItem::updatePaintNode(QSGNode *oldNode, QQuickItem::UpdatePaint
+         textureNode->setFiltering(filtering);
+ 
+         if ((m_textureChanged || m_sizeChanged) || textureNode->texture()->textureSize() != m_frameSvg->size()) {
+-            QImage image = m_frameSvg->framePixmap().toImage();
+-            textureNode->setTexture(ImageTexturesCache::instance()->loadTexture(window(), image));
++            const QString what = QStringLiteral("frame:") + m_frameSvg->actualPrefix() + u':' + QString::number(int(m_frameSvg->enabledBorders()));
++            textureNode->setTexture(ImageTexturesCache::instance()->loadTexture(
++                window(),
++                textureKey(m_frameSvg, what, m_frameSvg->size().toSize(), {}),
++                [this]() {
++                    return m_frameSvg->framePixmap().toImage();
++                },
++                {}));
+             textureNode->setRect(0, 0, width(), height());
+ 
+             m_textureChanged = false;
+@@ -689,6 +720,8 @@ void FrameSvgItem::componentComplete()
+     }
+ 
+     auto checkApplyTheme = [this]() {
++        // The theme (or its files) changed: cached textures may be outdated.
++        ImageTexturesCache::invalidateAll();
+         if (m_frameSvg->imageSet()->hasColors()) {
+             m_frameSvg->clearCache();
+             m_frameSvg->clearColorOverrides();
+diff --git a/src/declarativeimports/imagetexturescache.cpp b/src/declarativeimports/imagetexturescache.cpp
+index bd46e42..cef0b7c 100644
+--- a/src/declarativeimports/imagetexturescache.cpp
++++ b/src/declarativeimports/imagetexturescache.cpp
+@@ -9,8 +9,30 @@
+ #include <QMutexLocker>
+ #include <QSGTexture>
+ 
++#include <atomic>
++
+ typedef QHash<qint64, QHash<QWindow *, QWeakPointer<QSGTexture>>> TexturesCache;
+ 
++// Keyed textures kept after their last user is gone, per window.
++struct KeptTexture {
++    QSharedPointer<QSGTexture> texture;
++    qint64 bytes = 0;
++    quint64 lastUse = 0;
++};
++
++struct KeptTextures {
++    QHash<QString, KeptTexture> entries;
++    qint64 bytes = 0;
++    quint64 clock = 0;
++};
++
++// Memory limit for kept textures per window. Frame tiles are small (the theme
++// frames of a whole shell fit in a few MB), so this mostly bounds large
++// whole-frame images.
++static constexpr qint64 s_keptBytesPerWindow = 16 * 1024 * 1024;
++
++static std::atomic<quint32> s_generation{0};
++
+ class ImageTexturesCachePrivate
+ {
+ public:
+@@ -18,6 +40,27 @@ public:
+     // Items ask for their textures from the render thread of the window they are in, and a window has its
+     // own, so the cache is reached from several threads at once.
+     QMutex lock;
++
++    // kept is accessed from several render threads (one per window with the
++    // threaded render loop), so it is guarded by keptMutex. Textures of a
++    // window are only deleted on that window's render thread.
++    QMutex keptMutex;
++    QHash<QQuickWindow *, KeptTextures> kept;
++
++    void evict(KeptTextures &kept, QList<QSharedPointer<QSGTexture>> &dropped)
++    {
++        while (kept.bytes > s_keptBytesPerWindow && kept.entries.size() > 1) {
++            auto oldest = kept.entries.begin();
++            for (auto it = kept.entries.begin(); it != kept.entries.end(); ++it) {
++                if (it->lastUse < oldest->lastUse) {
++                    oldest = it;
++                }
++            }
++            kept.bytes -= oldest->bytes;
++            dropped.append(oldest->texture); // items still using it keep their own reference
++            kept.entries.erase(oldest);
++        }
++    }
+ };
+ 
+ ImageTexturesCache::ImageTexturesCache()
+@@ -27,6 +70,18 @@ ImageTexturesCache::ImageTexturesCache()
+ 
+ ImageTexturesCache::~ImageTexturesCache()
+ {
++    // The cache is a static, destroyed at process exit, when the scene
++    // graphs (and their texture atlases) of windows that were not destroyed
++    // first are gone already: deleting their kept textures here crashes in
++    // QSGAreaAllocator::deallocate. They cannot be deleted safely without
++    // their graphics context, so leak them; the process is exiting anyway.
++    QMutexLocker locker(&d->keptMutex);
++    for (const KeptTextures &kept : std::as_const(d->kept)) {
++        for (const KeptTexture &entry : std::as_const(kept.entries)) {
++            new QSharedPointer<QSGTexture>(entry.texture);
++        }
++    }
++    d->kept.clear();
+ }
+ 
+ ImageTexturesCache *ImageTexturesCache::instance()
+@@ -69,3 +124,75 @@ QSharedPointer<QSGTexture> ImageTexturesCache::loadTexture(QQuickWindow *window,
+ {
+     return loadTexture(window, image, QQuickWindow::CreateTextureOptions());
+ }
++
++QSharedPointer<QSGTexture> ImageTexturesCache::loadTexture(QQuickWindow *window,
++                                                           const QString &key,
++                                                           const std::function<QImage()> &render,
++                                                           QQuickWindow::CreateTextureOptions options)
++{
++    // Textures dropped here are released after the mutex, still on this render thread.
++    QList<QSharedPointer<QSGTexture>> dropped;
++    QSharedPointer<QSGTexture> texture;
++    {
++        QMutexLocker locker(&d->keptMutex);
++        if (!d->kept.contains(window)) {
++            // Release this window's textures while its graphics are still around:
++            // sceneGraphInvalidated is emitted on the render thread with the context current.
++            QObject::connect(
++                window,
++                &QQuickWindow::sceneGraphInvalidated,
++                window,
++                [this, window]() {
++                    KeptTextures released;
++                    {
++                        QMutexLocker locker(&d->keptMutex);
++                        released = d->kept.take(window);
++                    }
++                    // released goes out of scope here, deleting the textures on the render thread
++                },
++                Qt::DirectConnection);
++            QObject::connect(window, &QObject::destroyed, [this, window]() {
++                QMutexLocker locker(&d->keptMutex);
++                auto it = d->kept.find(window);
++                if (it == d->kept.end()) {
++                    return;
++                }
++                // Normally released already by sceneGraphInvalidated. Textures left over
++                // cannot be deleted safely without their graphics context, so leak them.
++                for (const KeptTexture &kept : std::as_const(it->entries)) {
++                    new QSharedPointer<QSGTexture>(kept.texture);
++                }
++                d->kept.erase(it);
++            });
++        }
++        KeptTextures &kept = d->kept[window];
++        auto it = kept.entries.find(key);
++        if (it != kept.entries.end()) {
++            it->lastUse = ++kept.clock;
++            return it->texture;
++        }
++        // Like the image based overloads, always create a texture, also for a
++        // null image (zero-sized elements): callers set it on their nodes
++        // without checking, and Qt returns a valid texture for it.
++        const QImage image = render();
++        texture = QSharedPointer<QSGTexture>(window->createTextureFromImage(image, options));
++        if (!texture) {
++            // No scene graph yet: nothing to cache, same result as before.
++            return texture;
++        }
++        kept.entries.insert(key, KeptTexture{texture, image.sizeInBytes(), ++kept.clock});
++        kept.bytes += image.sizeInBytes();
++        d->evict(kept, dropped);
++    }
++    return texture;
++}
++
++quint32 ImageTexturesCache::generation()
++{
++    return s_generation.load(std::memory_order_relaxed);
++}
++
++void ImageTexturesCache::invalidateAll()
++{
++    s_generation.fetch_add(1, std::memory_order_relaxed);
++}
+diff --git a/src/declarativeimports/imagetexturescache.h b/src/declarativeimports/imagetexturescache.h
+index 614b385..84aa0e0 100644
+--- a/src/declarativeimports/imagetexturescache.h
++++ b/src/declarativeimports/imagetexturescache.h
+@@ -10,6 +10,8 @@
+ #include <QQuickWindow>
+ #include <QSharedPointer>
+ 
++#include <functional>
++
+ class QImage;
+ class QSGTexture;
+ class ImageTexturesCachePrivate;
+@@ -47,6 +49,38 @@ public:
+ 
+     QSharedPointer<QSGTexture> loadTexture(QQuickWindow *window, const QImage &image);
+ 
++    /*!
++     * Returns the texture for a given window and content key, calling \a render
++     * to produce the image only if no texture for that key is cached.
++     *
++     * Unlike the image based overloads, these textures are kept after the last
++     * item using them is gone, so closing and reopening a popup reuses them
++     * instead of rendering the SVG and uploading it again. They are dropped,
++     * least recently used first, when a window's cache exceeds its memory limit,
++     * and all of a window's textures are released when its scene graph is
++     * invalidated. The key must describe everything that affects the image
++     * (see FrameSvgItem); keys include generation(), so that bumping it with
++     * invalidateAll() makes all existing entries unreachable.
++     *
++     * Must be called on the window's render thread (e.g. from updatePaintNode()),
++     * which is where evicted textures are deleted.
++     */
++    QSharedPointer<QSGTexture> loadTexture(QQuickWindow *window,
++                                           const QString &key,
++                                           const std::function<QImage()> &render,
++                                           QQuickWindow::CreateTextureOptions options);
++
++    /*!
++     * Current generation, to be included in keys for loadTexture(window, key, ...).
++     */
++    static quint32 generation();
++
++    /*!
++     * Makes all keyed textures unreachable (e.g. after a theme or color change).
++     * They are deleted later on their render threads, as they get evicted.
++     */
++    static void invalidateAll();
++
+ private:
+     QScopedPointer<ImageTexturesCachePrivate> d;
+ };
+-- 
+2.55.0
+

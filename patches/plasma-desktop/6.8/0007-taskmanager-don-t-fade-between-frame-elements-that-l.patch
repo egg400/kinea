@@ -1,0 +1,127 @@
+From 354eb1c16d6ca7415c6370087ddfa34ee5ab5a4f Mon Sep 17 00:00:00 2001
+From: egg400 <156111195+egg400@users.noreply.github.com>
+Date: Wed, 18 Nov 2026 13:04:25 +0100
+Subject: [PATCH 07/31] taskmanager: don't fade between frame elements that
+ look the same
+
+With a style that draws the state indicator in QML (hint-qml-indicator),
+the frame elements only differ by hover and by the attention background,
+so e.g. activating a hovered task changes "normal-hover" to "focus-hover"
+without any visible difference. Fading the new element in over the old
+one drew the translucent hover background twice for a moment, so it
+flashed lighter on click.
+
+Track what each drawing frame looks like (frameLook()) and swap elements
+that look the same in place, without a fade. Styles without the hint keep
+fading between all elements, since their elements may each look different.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ applets/taskmanager/qml/Task.qml | 36 +++++++++++++++++++++++++++++++-
+ 1 file changed, 35 insertions(+), 1 deletion(-)
+
+diff --git a/applets/taskmanager/qml/Task.qml b/applets/taskmanager/qml/Task.qml
+index 2c8f075..50b1c8a 100644
+--- a/applets/taskmanager/qml/Task.qml
++++ b/applets/taskmanager/qml/Task.qml
+@@ -571,6 +571,8 @@ PlasmaCore.ToolTipArea {
+     // does not affect sizes.
+     KSvg.FrameSvgItem {
+         id: lowerFrame
++        // frameLook() of the element shown
++        property string look
+         anchors.fill: frame
+         imagePath: frame.imagePath
+         // Set in Component.onCompleted and onPrefixChanged.
+@@ -578,6 +580,8 @@ PlasmaCore.ToolTipArea {
+ 
+     KSvg.FrameSvgItem {
+         id: upperFrame
++        // frameLook() of the element shown
++        property string look
+         anchors.fill: frame
+         imagePath: frame.imagePath
+         opacity: 0
+@@ -591,6 +595,7 @@ PlasmaCore.ToolTipArea {
+         easing.type: Easing.OutCubic
+         onFinished: {
+             lowerFrame.prefix = task.prefixCopy(frame.prefix);
++            lowerFrame.look = task.frameLook(frame.basePrefix, frame.isHovered);
+             upperFrame.opacity = 0;
+         }
+     }
+@@ -602,6 +607,20 @@ PlasmaCore.ToolTipArea {
+         return Array.from(prefix);
+     }
+ 
++    // What a frame element looks like, for styles that draw the state
++    // indicator in QML (hint-qml-indicator, see stateIndicator): their frames
++    // then only differ by hover and by the attention background, so e.g.
++    // "normal-hover" and "focus-hover" look the same. For other styles every
++    // element may look different. Elements that look the same are swapped
++    // without a fade: fading one in over an identical one would draw a
++    // translucent background twice and flash it lighter.
++    function frameLook(base: string, hovered: bool): string {
++        if (!stateIndicator.themeWantsIndicator) {
++            return base + (hovered ? "-hover" : "");
++        }
++        return (base === "attention" ? "attention" : "plain") + (hovered ? "-hover" : "");
++    }
++
+     function frameRank(base: string, hovered: bool): int {
+         const ranks = {"": 0, "normal": 1, "minimized": 1, "focus": 2, "attention": 3};
+         return (ranks[base] ?? 1) * 2 + (hovered ? 1 : 0);
+@@ -635,7 +654,16 @@ PlasmaCore.ToolTipArea {
+         onPrefixChanged: {
+             const key = JSON.stringify(prefix);
+             const changed = lastPrefix !== null && key !== JSON.stringify(lastPrefix);
+-            if (changed && task.completed && Kirigami.Units.longDuration > 0) {
++            const newLook = task.frameLook(basePrefix, isHovered);
++            if (changed && newLook === task.frameLook(lastBasePrefix, lastHovered)) {
++                // Looks the same: swap the element in place, no fade.
++                if (frameFade.running && upperFrame.look === newLook) {
++                    upperFrame.prefix = task.prefixCopy(prefix);
++                } else {
++                    lowerFrame.prefix = task.prefixCopy(prefix);
++                    lowerFrame.look = newLook;
++                }
++            } else if (changed && task.completed && Kirigami.Units.longDuration > 0) {
+                 const duration = basePrefix !== lastBasePrefix ? Kirigami.Units.longDuration : Kirigami.Units.shortDuration;
+                 if (frameFade.running && key === JSON.stringify(upperFrame.prefix)) {
+                     // Back to the element on top: fade it (back) in from here.
+@@ -649,12 +677,16 @@ PlasmaCore.ToolTipArea {
+                     frameFade.stop();
+                     if (task.frameRank(basePrefix, isHovered) >= task.frameRank(lastBasePrefix, lastHovered)) {
+                         lowerFrame.prefix = task.prefixCopy(lastPrefix);
++                        lowerFrame.look = task.frameLook(lastBasePrefix, lastHovered);
+                         upperFrame.prefix = task.prefixCopy(prefix);
++                        upperFrame.look = newLook;
+                         upperFrame.opacity = 0;
+                         frameFade.to = 1;
+                     } else {
+                         lowerFrame.prefix = task.prefixCopy(prefix);
++                        lowerFrame.look = newLook;
+                         upperFrame.prefix = task.prefixCopy(lastPrefix);
++                        upperFrame.look = task.frameLook(lastBasePrefix, lastHovered);
+                         upperFrame.opacity = 1;
+                         frameFade.to = 0;
+                     }
+@@ -663,6 +695,7 @@ PlasmaCore.ToolTipArea {
+                 frameFade.start();
+             } else if (!frameFade.running) {
+                 lowerFrame.prefix = task.prefixCopy(prefix);
++                lowerFrame.look = newLook;
+             }
+             lastPrefix = task.prefixCopy(prefix);
+             lastBasePrefix = basePrefix;
+@@ -964,6 +997,7 @@ PlasmaCore.ToolTipArea {
+         frame.lastBasePrefix = frame.basePrefix;
+         frame.lastHovered = frame.isHovered;
+         lowerFrame.prefix = prefixCopy(frame.prefix);
++        lowerFrame.look = frameLook(frame.basePrefix, frame.isHovered);
+         completed = true;
+     }
+     Component.onDestruction: {
+-- 
+2.55.0
+

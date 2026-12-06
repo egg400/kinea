@@ -1,0 +1,169 @@
+From 1ac0b77d124114101915b141f8e8f64180cb287d Mon Sep 17 00:00:00 2001
+From: egg400 <156111195+egg400@users.noreply.github.com>
+Date: Mon, 30 Nov 2026 22:06:08 +0100
+Subject: [PATCH 2/3] kinea: switch the floating tooltips with a setting
+
+Kinea setting "Floating tooltips" (key FloatingTooltips in ~/.config/kinearc,
+group [Features], default on). When it is off, tooltips stay attached to
+the panel (margin 0), as in stock libplasma. Read through kineasettings.cpp,
+the same helper as in the KSvg QML plugin.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ src/declarativeimports/core/CMakeLists.txt    |  2 +
+ src/declarativeimports/core/kineasettings.cpp | 73 +++++++++++++++++++
+ src/declarativeimports/core/kineasettings_p.h | 18 +++++
+ src/declarativeimports/core/tooltiparea.cpp   |  4 +-
+ 4 files changed, 96 insertions(+), 1 deletion(-)
+ create mode 100644 src/declarativeimports/core/kineasettings.cpp
+ create mode 100644 src/declarativeimports/core/kineasettings_p.h
+
+diff --git a/src/declarativeimports/core/CMakeLists.txt b/src/declarativeimports/core/CMakeLists.txt
+index 038bff8..0ae06c8 100644
+--- a/src/declarativeimports/core/CMakeLists.txt
++++ b/src/declarativeimports/core/CMakeLists.txt
+@@ -3,6 +3,7 @@ ecm_add_qml_module(corebindingsplugin URI "org.kde.plasma.core" VERSION 2.0 DEPE
+ target_sources(corebindingsplugin PRIVATE
+     action.cpp
+     corebindingsplugin.cpp
++    kineasettings.cpp
+     tooltiparea.cpp
+     tooltipdialog.cpp
+ 
+@@ -29,6 +30,7 @@ target_link_libraries(corebindingsplugin PRIVATE
+         Plasma::Plasma
+         Plasma::PlasmaQuick
+         Wayland::Client
++        KF6::ConfigCore
+ )
+ 
+ ecm_finalize_qml_module(corebindingsplugin DESTINATION ${KDE_INSTALL_QMLDIR})
+diff --git a/src/declarativeimports/core/kineasettings.cpp b/src/declarativeimports/core/kineasettings.cpp
+new file mode 100644
+index 0000000..045be93
+--- /dev/null
++++ b/src/declarativeimports/core/kineasettings.cpp
+@@ -0,0 +1,73 @@
++/*
++    SPDX-FileCopyrightText: 2026 Kinea contributors
++
++    SPDX-License-Identifier: LGPL-2.0-or-later
++*/
++
++#include "kineasettings_p.h"
++
++#include <KConfigGroup>
++#include <KConfigWatcher>
++#include <KSharedConfig>
++
++#include <QCoreApplication>
++
++#include <atomic>
++
++namespace
++{
++struct Entry {
++    const char *key;
++    std::atomic<bool> value;
++};
++
++Entry entries[] = {
++    {"FloatingTooltips", true},
++};
++
++// Never deleted: they would be destroyed after the application at exit.
++KSharedConfigPtr *s_config = nullptr;
++KConfigWatcher::Ptr *s_watcher = nullptr;
++
++void load()
++{
++    (*s_config)->reparseConfiguration();
++    const KConfigGroup group = (*s_config)->group(QStringLiteral("Features"));
++    for (Entry &entry : entries) {
++        entry.value = group.readEntry(entry.key, true);
++    }
++}
++
++void init()
++{
++    QCoreApplication *app = QCoreApplication::instance();
++    if (!app) {
++        return;
++    }
++    // The plugin can be loaded on the QML loader thread; KConfigWatcher needs
++    // the application's thread.
++    QMetaObject::invokeMethod(
++        app,
++        [] {
++            if (s_config) {
++                return;
++            }
++            s_config = new KSharedConfigPtr(KSharedConfig::openConfig(QStringLiteral("kinearc"), KConfig::NoGlobals));
++            load();
++            s_watcher = new KConfigWatcher::Ptr(KConfigWatcher::create(*s_config));
++            QObject::connect(s_watcher->data(), &KConfigWatcher::configChanged, s_watcher->data(), [](const KConfigGroup &group) {
++                if (group.name() == QLatin1String("Features")) {
++                    load();
++                }
++            });
++        },
++        Qt::QueuedConnection);
++}
++}
++
++Q_COREAPP_STARTUP_FUNCTION(init)
++
++bool KineaSettings::floatingTooltips()
++{
++    return entries[0].value;
++}
+diff --git a/src/declarativeimports/core/kineasettings_p.h b/src/declarativeimports/core/kineasettings_p.h
+new file mode 100644
+index 0000000..8459389
+--- /dev/null
++++ b/src/declarativeimports/core/kineasettings_p.h
+@@ -0,0 +1,18 @@
++/*
++    SPDX-FileCopyrightText: 2026 Kinea contributors
++
++    SPDX-License-Identifier: LGPL-2.0-or-later
++*/
++
++#pragma once
++
++// Kinea's switches for the fixes in this plugin: ~/.config/kinearc, group
++// [Features] (default on). Read on the main thread and kept in atomics, so
++// they can be read on any thread (e.g. the render thread); updated live when
++// the file is written with notify (KConfig::Notify, kwriteconfig6 --notify).
++namespace KineaSettings
++{
++// "Floating tooltips": tooltips keep the floating gap to a floating panel
++// (ToolTipArea::showToolTip()).
++bool floatingTooltips();
++}
+diff --git a/src/declarativeimports/core/tooltiparea.cpp b/src/declarativeimports/core/tooltiparea.cpp
+index 34af69c..d4f78df 100644
+--- a/src/declarativeimports/core/tooltiparea.cpp
++++ b/src/declarativeimports/core/tooltiparea.cpp
+@@ -9,6 +9,7 @@
+ 
+ #include "tooltiparea.h"
+ #include "appletquickitem.h"
++#include "kineasettings_p.h"
+ #include "tooltipdialog.h"
+ 
+ #include <QDebug>
+@@ -143,8 +144,9 @@ void ToolTipArea::showToolTip()
+     // Keep the same gap to a floating panel as the applets' popups do
+     // (CompactApplet.qml: margin = Kirigami.Units.largeSpacing when the
+     // containment prefers floating applets); tooltips were always attached.
++    // Kinea setting "Floating tooltips" off: attached, as in stock.
+     int margin = 0;
+-    if (applet && applet->containment()
++    if (KineaSettings::floatingTooltips() && applet && applet->containment()
+         && (applet->containment()->containmentDisplayHints() & Plasma::Types::ContainmentPrefersFloatingApplets)) {
+         margin = 8; // Kirigami.Units.largeSpacing by default
+         if (QQmlEngine *engine = qmlEngine(this)) {
+-- 
+2.55.0
+

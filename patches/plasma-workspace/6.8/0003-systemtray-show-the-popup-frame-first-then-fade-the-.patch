@@ -1,0 +1,262 @@
+From 89cec7847a57f69dbff419e7d7f3f3ae0c3961a8 Mon Sep 17 00:00:00 2001
+From: egg400 <156111195+egg400@users.noreply.github.com>
+Date: Wed, 18 Nov 2026 15:39:44 +0100
+Subject: [PATCH 03/10] systemtray: show the popup frame first, then fade the
+ content in
+
+Preloaded applet content is kept out of the popup window until it is first shown, and the grid of hidden items only gets its model when it is first shown, so the tray's first open no longer lays out every preloaded applet or creates a delegate for every hidden item. When the popup opens with an applet whose content was never shown, or with the hidden items grid not yet populated, that content is put in after the popup's second frame and fades in; in an open popup, content shown for the first time fades in instead of sliding.
+---
+ .../systemtray/qml/ExpandedRepresentation.qml | 33 +++++++++
+ applets/systemtray/qml/HiddenItemsView.qml    | 11 ++-
+ applets/systemtray/qml/PlasmoidItem.qml       | 11 ++-
+ .../qml/PlasmoidPopupsContainer.qml           | 69 ++++++++++++++++++-
+ applets/systemtray/qml/main.qml               | 27 ++++++++
+ 5 files changed, 144 insertions(+), 7 deletions(-)
+
+diff --git a/applets/systemtray/qml/ExpandedRepresentation.qml b/applets/systemtray/qml/ExpandedRepresentation.qml
+index 7e29cb1..4ef8988 100644
+--- a/applets/systemtray/qml/ExpandedRepresentation.qml
++++ b/applets/systemtray/qml/ExpandedRepresentation.qml
+@@ -24,6 +24,36 @@ Item {
+     property alias hiddenLayout: hiddenItemsView.layout
+     property alias plasmoidContainer: container
+ 
++    // Frame first, content after (driven by the popup in main.qml): the grid of
++    // hidden items is only populated after the popup's first frames.
++    readonly property bool hiddenItemsPending: !systemTrayState.activeApplet && !hiddenItemsView.populated
++
++    function populateHiddenItems(): bool {
++        if (!hiddenItemsPending) {
++            return false;
++        }
++        hiddenItemsFadeIn.stop();
++        hiddenItemsView.opacity = 0;
++        hiddenItemsView.populated = true;
++        return true;
++    }
++
++    function fadeInHiddenItems() {
++        if (hiddenItemsView.opacity < 1) {
++            hiddenItemsFadeIn.restart();
++        }
++    }
++
++    NumberAnimation {
++        id: hiddenItemsFadeIn
++        target: hiddenItemsView
++        property: "opacity"
++        from: 0
++        to: 1
++        duration: Kirigami.Units.longDuration
++        easing.type: Easing.OutCubic
++    }
++
+     // Header
+     PlasmaExtras.PlasmoidHeading {
+         id: plasmoidHeading
+@@ -280,6 +310,9 @@ Item {
+             KeyNavigation.up: pinButton
+ 
+             onVisibleChanged: {
++                if (visible && !populated && dialog.visible && dialog.contentStage === 0) {
++                    populated = true;
++                }
+                 if (visible) {
+                     layout.forceActiveFocus();
+                     systemTrayState.oldVisualIndex = systemTrayState.newVisualIndex = -1;
+diff --git a/applets/systemtray/qml/HiddenItemsView.qml b/applets/systemtray/qml/HiddenItemsView.qml
+index a7e6f96..399bd33 100644
+--- a/applets/systemtray/qml/HiddenItemsView.qml
++++ b/applets/systemtray/qml/HiddenItemsView.qml
+@@ -18,6 +18,13 @@ PlasmaComponents3.ScrollView {
+ 
+     property alias layout: hiddenTasks
+ 
++    // The grid only gets its model once it is first shown (set by the popup in
++    // main.qml after its first frames, or right away when the view is shown
++    // in an open popup). Otherwise the popup's first layout creates a
++    // delegate for every hidden item (and moves each applet into it), even
++    // when the popup opens for one applet: ~400 ms.
++    property bool populated: false
++
+     hoverEnabled: true
+     background: null
+ 
+@@ -50,9 +57,9 @@ PlasmaComponents3.ScrollView {
+ 
+         pixelAligned: true
+ 
+-        readonly property int itemCount: model.count
++        readonly property int itemCount: root.hiddenModel.count
+ 
+-        model: root.hiddenModel
++        model: hiddenTasksView.populated ? root.hiddenModel : null
+         delegate: ItemLoader {
+             width: hiddenTasks.cellWidth
+             height: hiddenTasks.cellHeight
+diff --git a/applets/systemtray/qml/PlasmoidItem.qml b/applets/systemtray/qml/PlasmoidItem.qml
+index bbefd00..e2377e5 100644
+--- a/applets/systemtray/qml/PlasmoidItem.qml
++++ b/applets/systemtray/qml/PlasmoidItem.qml
+@@ -112,11 +112,16 @@ AbstractItem {
+     }
+ 
+     //This is to make preloading effective, minimizes the scene changes
++    // The item is created, but kept out of the popup window until it is first
++    // shown: the popup lays out everything in its window when it is first
++    // shown, so every preloaded applet's content (list views creating all
++    // their delegates, icons, ...) was laid out then, although only one applet
++    // is shown. PlasmoidPopupsContainer moves it into preloadedStorage right
++    // before showing it, so it stays in the popup window afterwards.
+     function preloadFullRepresentationItem(fullRepresentationItem) {
+         if (fullRepresentationItem && fullRepresentationItem.parent === null) {
+-            fullRepresentationItem.width = expandedRepresentation.width
+-            fullRepresentationItem.height = expandedRepresentation.height
+-            fullRepresentationItem.parent = preloadedStorage;
++            fullRepresentationItem.width = 0
++            fullRepresentationItem.height = 0
+         }
+     }
+ 
+diff --git a/applets/systemtray/qml/PlasmoidPopupsContainer.qml b/applets/systemtray/qml/PlasmoidPopupsContainer.qml
+index 154a0bd..32ddca4 100644
+--- a/applets/systemtray/qml/PlasmoidPopupsContainer.qml
++++ b/applets/systemtray/qml/PlasmoidPopupsContainer.qml
+@@ -31,11 +31,76 @@ QQC2.StackView {
+     property bool mergeFooters: appletHasFooter && activeApplet.fullRepresentationItem.footer.visible
+     property int footerHeight: mergeFooters ? activeApplet.fullRepresentationItem.footer.height : 0
+ 
++    // Frame first, content after: when the popup opens with an applet whose
++    // content was never shown, the popup is shown first and the content is
++    // only put in after the popup's first frames (see the popup in main.qml),
++    // then fades in. Its first layout no longer holds back the popup.
++    property var shownItems: []
++    property Item pendingApplet: null
++
++    NumberAnimation {
++        id: contentFadeIn
++        property: "opacity"
++        from: 0
++        to: 1
++        duration: Kirigami.Units.longDuration
++        easing.type: Easing.OutCubic
++    }
++
+     onActiveAppletChanged: {
++        contentFadeIn.stop();
++        const item = activeApplet?.fullRepresentationItem ?? null;
++        if (item && !activeApplet.preferredRepresentation && !dialog.visible && !shownItems.includes(item)) {
++            mainStack.appletHasHeading = false
++            mainStack.appletHasFooter = false
++            mainStack.clear(QQC2.StackView.Immediate);
++            pendingApplet = activeApplet;
++            return;
++        }
++        pendingApplet = null;
++        // In an open popup, content shown for the first time fades in
++        // instead of sliding, since its first layout delays its first frame.
++        const firstShow = item !== null && !shownItems.includes(item) && dialog.visible;
++        showActiveApplet(firstShow);
++        if (firstShow) {
++            dialog.contentStage = 3;
++            dialog.update();
++        }
++    }
++
++    // Called by the popup once its first frames are on screen.
++    function showPendingApplet() {
++        if (!pendingApplet || pendingApplet !== activeApplet) {
++            pendingApplet = null;
++            return false;
++        }
++        pendingApplet = null;
++        showActiveApplet(true);
++        return true;
++    }
++
++    // Called by the popup once the frame with the new content is on screen.
++    function startContentFade() {
++        if (currentItem && currentItem.opacity < 1) {
++            contentFadeIn.target = currentItem;
++            contentFadeIn.restart();
++        }
++    }
++
++    function showActiveApplet(fadeIn: bool) {
+         mainStack.appletHasHeading = false
+         mainStack.appletHasFooter = false
+ 
+         if (activeApplet != null && activeApplet.fullRepresentationItem && !activeApplet.preferredRepresentation) {
++            if (!shownItems.includes(activeApplet.fullRepresentationItem)) {
++                shownItems.push(activeApplet.fullRepresentationItem);
++            }
++            // Not preloaded into the popup window (see PlasmoidItem.qml): put
++            // it there first, so the stack puts it back there when it is
++            // removed instead of taking it out of the window again.
++            if (activeApplet.fullRepresentationItem.parent === null) {
++                activeApplet.fullRepresentationItem.parent = preloadedStorage;
++            }
+             //reset any potential anchor
+             activeApplet.fullRepresentationItem.anchors.left = undefined;
+             activeApplet.fullRepresentationItem.anchors.top = undefined;
+@@ -61,13 +126,13 @@ QQC2.StackView {
+                 unFlipped = !unFlipped;
+             }
+ 
+-            const isTransitionEnabled = systemTrayState.expanded;
++            const isTransitionEnabled = systemTrayState.expanded && !fadeIn;
+             (mainStack.empty ? mainStack.push : mainStack.replace)(activeApplet.fullRepresentationItem, {
+                 "width": Qt.binding(() => mainStack.width),
+                 "height": Qt.binding(() => mainStack.height),
+                 "x": 0,
+                 "focus": Qt.binding(() => !mainStack.busy), // QTBUG-44043: retrigger binding after StackView is ready to restore focus
+-                "opacity": 1,
++                "opacity": fadeIn ? 0 : 1,
+                 "KeyNavigation.up": mainStack.KeyNavigation.up,
+                 "KeyNavigation.backtab": mainStack.KeyNavigation.backtab,
+             }, isTransitionEnabled ? (unFlipped ? QQC2.StackView.PushTransition : QQC2.StackView.PopTransition) : QQC2.StackView.Immediate);
+diff --git a/applets/systemtray/qml/main.qml b/applets/systemtray/qml/main.qml
+index 8e56f1f..03a08be 100644
+--- a/applets/systemtray/qml/main.qml
++++ b/applets/systemtray/qml/main.qml
+@@ -328,10 +328,37 @@ ContainmentItem {
+ 
+             backgroundHints: (Plasmoid.containmentDisplayHints & PlasmaCore.Types.ContainmentPrefersOpaqueBackground) ? PlasmaCore.AppletPopup.SolidBackground : PlasmaCore.AppletPopup.StandardBackground
+ 
++            // Frame first, content after (see PlasmoidPopupsContainer):
++            // 0: nothing pending, 1: waiting for the popup's first frame (which
++            // can be empty, before the background is ready), 2: waiting for its
++            // second frame, 3: content put in, waiting for its frame to fade in
++            property int contentStage: 0
++
++            onFrameSwapped: {
++                if (!visible || contentStage === 0) {
++                    return;
++                }
++                if (contentStage === 1) {
++                    contentStage = 2;
++                    update();
++                } else if (contentStage === 2) {
++                    const appletShown = expandedRepresentation.plasmoidContainer.showPendingApplet();
++                    const hiddenItemsShown = expandedRepresentation.populateHiddenItems();
++                    contentStage = (appletShown || hiddenItemsShown) ? 3 : 0;
++                } else {
++                    contentStage = 0;
++                    expandedRepresentation.plasmoidContainer.startContentFade();
++                    expandedRepresentation.fadeInHiddenItems();
++                }
++            }
++
+             onVisibleChanged: {
+                 if (!visible) {
++                    contentStage = 0;
+                     expandedSync.restart();
+                 } else {
++                    contentStage = (expandedRepresentation.plasmoidContainer.pendingApplet
++                                    || expandedRepresentation.hiddenItemsPending) ? 1 : 0;
+                     dialog.requestActivate();
+                     if (expandedRepresentation.plasmoidContainer.visible) {
+                         expandedRepresentation.plasmoidContainer.forceActiveFocus();
+-- 
+2.55.0
+

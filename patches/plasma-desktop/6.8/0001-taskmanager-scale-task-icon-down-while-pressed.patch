@@ -1,0 +1,40 @@
+From 0e40b955c49883ea892f101e63479af7bab55dfd Mon Sep 17 00:00:00 2001
+From: egg400 <156111195+egg400@users.noreply.github.com>
+Date: Sat, 14 Nov 2026 18:57:06 +0100
+Subject: [PATCH 01/31] taskmanager: scale task icon down while pressed
+
+Clicking a task only changed the frame highlight. Shrink the icon (and its
+count badge) to 85% around its centre while the left button is held, and
+animate back on release, using Kirigami.Units.shortDuration with OutCubic
+easing. The duration follows the global animation speed setting, so the
+effect disappears when animations are turned off.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ applets/taskmanager/qml/Task.qml | 10 ++++++++++
+ 1 file changed, 10 insertions(+)
+
+diff --git a/applets/taskmanager/qml/Task.qml b/applets/taskmanager/qml/Task.qml
+index 6506fca..0e6b3b7 100644
+--- a/applets/taskmanager/qml/Task.qml
++++ b/applets/taskmanager/qml/Task.qml
+@@ -554,6 +554,16 @@ PlasmaCore.ToolTipArea {
+                 && task.smartLauncherItem && task.smartLauncherItem.countVisible
+         source: "TaskBadgeOverlay.qml"
+ 
++        // Press feedback: shrink the icon (and its badge) slightly around its
++        // centre while the left button is held, and spring back on release.
++        scale: leftTapHandler.pressed ? 0.85 : 1
++        Behavior on scale {
++            NumberAnimation {
++                duration: Kirigami.Units.shortDuration
++                easing.type: Easing.OutCubic
++            }
++        }
++
+         function adjustMargin(isVertical: bool, size: real, margin: real): real {
+             if (!size) {
+                 return margin;
+-- 
+2.55.0
+

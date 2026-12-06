@@ -1,0 +1,117 @@
+From a03ca463fc479314cd53347027dc5687f94cf522 Mon Sep 17 00:00:00 2001
+From: egg400 <156111195+egg400@users.noreply.github.com>
+Date: Sat, 14 Nov 2026 20:24:21 +0100
+Subject: [PATCH 04/31] taskmanager: animated state indicator for styles that
+ ask for it
+
+A state indicator drawn inside the widgets/tasks frame images can only be
+swapped or faded as a whole, so it cannot grow, shrink or change colour
+smoothly.
+
+When the Plasma style has a "hint-qml-indicator" element in widgets/tasks
+(and then leaves the indicator out of its frames), draw it in QML instead:
+a rounded bar at the panel edge, 3px thick and 4px from the task's edge,
+6px long in the text colour at 55% for running or minimized windows, 16px
+in the highlight colour for the active window and 16px in the neutral
+(warning) colour for attention, and absent for launchers. Length and
+colour animate with OutCubic over Kirigami.Units.longDuration, and the bar
+grows in once a task is set up. Not shown in the group dialog. Styles
+without the hint are unaffected. The sizes and colours match the Kinea
+Plasma Style.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ applets/taskmanager/qml/Task.qml | 77 ++++++++++++++++++++++++++++++++
+ 1 file changed, 77 insertions(+)
+
+diff --git a/applets/taskmanager/qml/Task.qml b/applets/taskmanager/qml/Task.qml
+index 0eca0a7..82be891 100644
+--- a/applets/taskmanager/qml/Task.qml
++++ b/applets/taskmanager/qml/Task.qml
+@@ -622,6 +622,83 @@ PlasmaCore.ToolTipArea {
+         }
+     }
+ 
++    // State indicator drawn here instead of in the frame SVG, so it can be
++    // animated: it grows in when a task appears, stretches and changes colour
++    // between running and active/attention, and shrinks away when a window
++    // closes and only the launcher remains. Only used when the Plasma style
++    // asks for it with a "hint-qml-indicator" element in widgets/tasks (and
++    // then has no lines in its frames); other styles keep their own
++    // indicators. Sizes and colours match the Kinea Plasma Style's task
++    // frames.
++    KSvg.Svg {
++        id: tasksSvg
++        imagePath: "widgets/tasks"
++        onRepaintNeeded: stateIndicator.themeWantsIndicator = hasElement("hint-qml-indicator")
++    }
++
++    Rectangle {
++        id: stateIndicator
++
++        property bool themeWantsIndicator: tasksSvg.hasElement("hint-qml-indicator")
++
++        readonly property int thickness: 3
++        // From the task's edge on the panel side: frame gutter (3) + inset (1).
++        readonly property int edgeOffset: 4
++        readonly property int location: Plasmoid.location
++        readonly property bool alongHorizontal: location !== PlasmaCore.Types.LeftEdge && location !== PlasmaCore.Types.RightEdge
++
++        readonly property string base: frame.basePrefix
++        readonly property real targetLength: {
++            if (!task.completed) {
++                return 0; // grow in once the task is set up
++            }
++            switch (base) {
++            case "focus":
++            case "attention":
++                return 16;
++            case "normal":
++            case "minimized":
++                return 6;
++            default:
++                return 0; // launcher without a window
++            }
++        }
++        property real length: targetLength
++        Behavior on length {
++            NumberAnimation {
++                duration: Kirigami.Units.longDuration
++                easing.type: Easing.OutCubic
++            }
++        }
++
++        visible: themeWantsIndicator && !task.inPopup && length > 0.5
++        radius: thickness / 2
++        color: base === "focus" ? Kirigami.Theme.highlightColor
++            : base === "attention" ? Kirigami.Theme.neutralTextColor
++            : Qt.alpha(Kirigami.Theme.textColor, 0.55)
++        Behavior on color {
++            ColorAnimation {
++                duration: Kirigami.Units.longDuration
++                easing.type: Easing.OutCubic
++            }
++        }
++
++        width: alongHorizontal ? length : thickness
++        height: alongHorizontal ? thickness : length
++        x: {
++            if (alongHorizontal) {
++                return frame.x + (frame.width - width) / 2;
++            }
++            return location === PlasmaCore.Types.LeftEdge ? frame.x + edgeOffset : frame.x + frame.width - edgeOffset - thickness;
++        }
++        y: {
++            if (!alongHorizontal) {
++                return frame.y + (frame.height - height) / 2;
++            }
++            return location === PlasmaCore.Types.TopEdge ? frame.y + edgeOffset : frame.y + frame.height - edgeOffset - thickness;
++        }
++    }
++
+     Loader {
+         id: taskProgressOverlayLoader
+ 
+-- 
+2.55.0
+

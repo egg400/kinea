@@ -1,18 +1,20 @@
 #!/bin/sh
 # Build Kinea's settings QML module (src/kinea-qml, URI org.eggnos.kinea) in
-# the build container and put it in the overlay tree at
-# build/out/lib/qt6/qml/org/eggnos/kinea/.
+# the target's build container and put it in the overlay tree at
+# build/<target>/out/lib/qt6/qml/org/eggnos/kinea/:
+#   sh scripts/build-kinea-qml.sh <target>
 set -eu
 
 PROJECT=$(dirname "$(dirname "$(readlink -f "$0")")")
 . "$PROJECT/scripts/common.sh"
-OUT=$PROJECT/build/out/lib/qt6/qml/org/eggnos/kinea
+load_target "${1:-}"
+OUT=$BUILD/out/lib/qt6/qml/org/eggnos/kinea
 
 start_container
 
-# The container only sees build/ (mounted at /build).
-rm -rf "$PROJECT/build/src/kinea-qml"
-cp -r "$PROJECT/src/kinea-qml" "$PROJECT/build/src/kinea-qml"
+# The container only sees build/<target> (mounted at /build).
+rm -rf "$BUILD/src/kinea-qml"
+cp -r "$PROJECT/src/kinea-qml" "$BUILD/src/kinea-qml"
 
 podman exec "$CONTAINER" sh -c '
     set -e
@@ -23,7 +25,7 @@ podman exec "$CONTAINER" sh -c '
 '
 
 mkdir -p "$OUT"
-SRC=$PROJECT/build/kinea-qml-build/qml/org/eggnos/kinea
+SRC=$BUILD/kinea-qml-build/qml/org/eggnos/kinea
 cp "$SRC/libkineaplugin.so" "$SRC/kineaplugin.qmltypes" "$SRC/qmldir" "$OUT/"
 objcopy --strip-debug --strip-unneeded "$OUT/libkineaplugin.so"
 echo "built $OUT"

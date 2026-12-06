@@ -30,7 +30,7 @@ cover the common choices (everything, bug fixes only, or nothing).
 
 ## Supported systems
 
-Kubuntu 26.10 (Plasma 6.7.5), Wayland only. Fedora is planned. See
+Kubuntu 26.10 (Plasma 6.7.5) and Fedora 45 (Plasma 6.8.4), Wayland only. See
 [SUPPORTED-RELEASES.md](SUPPORTED-RELEASES.md) for every release Kinea is
 built for, how long each is supported, and what happens after a
 distribution upgrade.
@@ -57,12 +57,14 @@ Problems that turn out to be Plasma bugs are welcome here too.
 
 | Path | What it is |
 |---|---|
-| `patches/` | Patch series per KDE source package (`git format-patch`), applied to the distribution's source |
-| `overlay/` | Files installed as they are: the session, `startkinea`, KWin script effects, the Kinea Plasma Styles |
+| `patches/` | Patch series per KDE source package and version (`patches/<package>/<series>/`, `git format-patch`), applied to the distribution's source |
+| `kwin-effects/` | KWin script effects: copies of KWin's effects per KWin version, and Kinea's own (`shared/`) |
+| `targets/` | One folder per distribution release: its settings, the source versions and series it uses, and its stamp |
+| `overlay/` | Files installed as they are: the session, `startkinea`, the Kinea Plasma Styles |
 | `src/kinea-app/` | The Kinea app (settings, presets, first-run guide); Qt Quick with Kirigami |
 | `src/kinea-qml/` | The `org.eggnos.kinea` QML module the patched QML reads its settings from |
-| `packaging/` | Debian package metadata and changelog |
-| `scripts/` | Build scripts (run in a Kubuntu build container) |
+| `packaging/` | Package metadata, version and changelog |
+| `scripts/` | Build scripts (run in a build container per target) |
 | `docs/patch-map.md` | Every setting and the patches behind it |
 
 The developer documentation (how the session starts, the runtime settings, a

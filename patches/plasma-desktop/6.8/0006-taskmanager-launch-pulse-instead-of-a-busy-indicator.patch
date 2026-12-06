@@ -1,0 +1,154 @@
+From 2b389faabb9f6d2dd454599a27d22738bbd089e7 Mon Sep 17 00:00:00 2001
+From: egg400 <156111195+egg400@users.noreply.github.com>
+Date: Mon, 30 Nov 2026 20:06:07 +0100
+Subject: [PATCH 06/31] taskmanager: launch pulse instead of a busy indicator
+
+Replace the busy indicator shown over starting tasks with the icon itself
+pulsing between 110% and 90% (InOutSine) while the task is starting up,
+easing back to 100% (OutCubic) when it no longer is. A press stops the
+pulse; once the icon has sprung back it continues if the task is still
+starting. The icon scale handed over between the launcher, startup and
+window delegates of one launch continues the pulse.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ applets/taskmanager/qml/Task.qml | 65 ++++++++++++++++++++++++++------
+ applets/taskmanager/qml/main.qml |  5 ---
+ 2 files changed, 53 insertions(+), 17 deletions(-)
+
+diff --git a/applets/taskmanager/qml/Task.qml b/applets/taskmanager/qml/Task.qml
+index 50630d7..2c8f075 100644
+--- a/applets/taskmanager/qml/Task.qml
++++ b/applets/taskmanager/qml/Task.qml
+@@ -434,6 +434,9 @@ PlasmaCore.ToolTipArea {
+     // Icon scale feedback (applies to iconBox: the icon and its badge).
+     // - Press: always shrinks fully to 85%, even for a quick click; it springs
+     //   back once both the shrink has finished and the button is released.
++    // - Launch: while the task is starting up (IsStartup), the icon pulses
++    //   between 110% and 90% instead of showing a busy indicator, and eases
++    //   back to 100% when it is no longer starting.
+     // - Hand-over: clicking a launcher replaces its delegate with a startup
+     //   one, which is replaced by a window one once the app has loaded. Each
+     //   delegate leaves its icon scale in tasksRoot.iconScaleHandoff when it is
+@@ -455,12 +458,44 @@ PlasmaCore.ToolTipArea {
+         to: 1
+         duration: Kirigami.Units.shortDuration
+         easing.type: Easing.OutCubic
++        onFinished: task.updateLaunchPulse()
++    }
++    SequentialAnimation {
++        id: launchPulse
++        loops: Animation.Infinite
++        NumberAnimation {
++            target: iconBox
++            property: "scale"
++            to: 1.1
++            duration: Kirigami.Units.longDuration * 2
++            easing.type: Easing.InOutSine
++        }
++        NumberAnimation {
++            target: iconBox
++            property: "scale"
++            to: 0.9
++            duration: Kirigami.Units.longDuration * 2
++            easing.type: Easing.InOutSine
++        }
++    }
++    NumberAnimation {
++        id: settleAnim
++        target: iconBox
++        property: "scale"
++        to: 1
++        duration: Kirigami.Units.longDuration
++        easing.type: Easing.OutCubic
+     }
+ 
++    readonly property bool isStartup: model.IsStartup
++    onIsStartupChanged: updateLaunchPulse()
++
+     readonly property string iconScaleKey: appId || String(model.LauncherUrlWithoutIcon)
+ 
+     function pressIcon(): void {
+         releaseAnim.stop();
++        settleAnim.stop();
++        launchPulse.stop();
+         pressDownAnim.start();
+     }
+ 
+@@ -471,6 +506,21 @@ PlasmaCore.ToolTipArea {
+         releaseAnim.start();
+     }
+ 
++    function updateLaunchPulse(): void {
++        if (pressDownAnim.running || releaseAnim.running || leftTapHandler.pressed) {
++            return; // releaseAnim's onFinished calls this again
++        }
++        if (isStartup && Kirigami.Units.longDuration > 0) {
++            if (!launchPulse.running) {
++                settleAnim.stop();
++                launchPulse.start();
++            }
++        } else if (launchPulse.running || iconBox.scale !== 1) {
++            launchPulse.stop();
++            settleAnim.start();
++        }
++    }
++
+     TapHandler {
+         acceptedButtons: Qt.MiddleButton | Qt.BackButton | Qt.ForwardButton
+         onTapped: (eventPoint, button) => {
+@@ -769,8 +819,8 @@ PlasmaCore.ToolTipArea {
+                 && task.smartLauncherItem && task.smartLauncherItem.countVisible
+         source: "TaskBadgeOverlay.qml"
+ 
+-        // The scale (press feedback) is driven by the animations next to
+-        // leftTapHandler.
++        // The scale (press feedback and launch pulse) is driven by the
++        // animations next to leftTapHandler.
+ 
+         function adjustMargin(isVertical: bool, size: real, margin: real): real {
+             if (!size) {
+@@ -819,13 +869,6 @@ PlasmaCore.ToolTipArea {
+             }
+         ]
+ 
+-        Loader {
+-            anchors.centerIn: parent
+-            width: Math.min(parent.width, parent.height)
+-            height: width
+-            active: task.model.IsStartup
+-            sourceComponent: busyIndicator
+-        }
+     }
+ 
+     PlasmaComponents3.Label {
+@@ -916,9 +959,7 @@ PlasmaCore.ToolTipArea {
+             iconBox.scale = handoff.scale;
+         }
+         delete tasksRoot.iconScaleHandoff[iconScaleKey];
+-        if (Math.abs(iconBox.scale - 1) > 0.01) {
+-            Qt.callLater(releaseIcon); // continue an inherited press
+-        }
++        Qt.callLater(updateLaunchPulse);
+         frame.lastPrefix = prefixCopy(frame.prefix);
+         frame.lastBasePrefix = frame.basePrefix;
+         frame.lastHovered = frame.isHovered;
+diff --git a/applets/taskmanager/qml/main.qml b/applets/taskmanager/qml/main.qml
+index b2abeb0..ebfdeb7 100644
+--- a/applets/taskmanager/qml/main.qml
++++ b/applets/taskmanager/qml/main.qml
+@@ -372,11 +372,6 @@ PlasmoidItem {
+             }
+         }
+ 
+-        Component {
+-            id: busyIndicator
+-            PlasmaComponents3.BusyIndicator {}
+-        }
+-
+         // Save drag data
+         Item {
+             id: dragHelper
+-- 
+2.55.0
+

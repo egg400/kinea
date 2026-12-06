@@ -15,7 +15,7 @@ releases Kinea is built for and when support is planned to end.
 | Distribution | Release | Plasma | Status | Support planned until |
 |---|---|---|---|---|
 | Kubuntu | 26.10 | 6.7.5 | Supported | July 2027 |
-| Fedora | – | – | Planned | – |
+| Fedora | 45 | 6.8.4 | Supported | December 2027 |
 
 Statuses:
 
@@ -47,11 +47,21 @@ Statuses:
 - LTS releases mostly receive Plasma bugfix releases, so most updates are
   rebuilds.
 
+### Fedora releases
+
+- Supported until around the end of Fedora's own support for the release
+  (about 13 months, until four weeks after the release two versions later).
+- Fedora updates Plasma, KDE Frameworks and Qt during a release, including
+  new Plasma feature versions, so the Kinea session pauses more often than
+  on Kubuntu. Kinea is rebuilt for these updates; until a rebuild arrives,
+  the Kinea session runs as stock Plasma.
+- New features go to every supported Fedora release.
+
 ## After a distribution upgrade
 
-Ubuntu's release upgrader turns off third-party repositories, including
-Eggnos Apps. After upgrading and restarting, turn the Eggnos Apps repository
-back on to get Kinea's build for the new release (see
+On Kubuntu, Ubuntu's release upgrader turns off third-party repositories,
+including Eggnos Apps. After upgrading and restarting, turn the Eggnos Apps
+repository back on to get Kinea's build for the new release (see
 [Updates and removing apps](https://docs.eggnos.org/book/installing-eggnos-apps/page/updates-and-removing-apps)).
 Until then, the Kinea session runs as stock Plasma, since the new release
 ships different Plasma and Qt versions.
