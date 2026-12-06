@@ -5,10 +5,10 @@
 set -eu
 
 PROJECT=$(dirname "$(dirname "$(readlink -f "$0")")")
-CONTAINER=${KINEA_BUILD_CONTAINER:-kinea-build}
+. "$PROJECT/scripts/common.sh"
 OUT=$PROJECT/build/out/lib/qt6/qml/org/eggnos/kinea
 
-podman start "$CONTAINER" >/dev/null
+start_container
 
 # The container only sees build/ (mounted at /build).
 rm -rf "$PROJECT/build/src/kinea-qml"
@@ -19,7 +19,7 @@ podman exec "$CONTAINER" sh -c '
     export CCACHE_DIR=/build/ccache
     cmake -S /build/src/kinea-qml -B /build/kinea-qml-build \
         -DCMAKE_BUILD_TYPE=RelWithDebInfo -DCMAKE_CXX_COMPILER_LAUNCHER=ccache >/dev/null
-    cmake --build /build/kinea-qml-build -j6
+    cmake --build /build/kinea-qml-build -j${KINEA_BUILD_JOBS:-6}
 '
 
 mkdir -p "$OUT"

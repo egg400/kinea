@@ -4,9 +4,9 @@
 set -eu
 
 PROJECT=$(dirname "$(dirname "$(readlink -f "$0")")")
-CONTAINER=${KINEA_BUILD_CONTAINER:-kinea-build}
+. "$PROJECT/scripts/common.sh"
 
-podman start "$CONTAINER" >/dev/null
+start_container
 
 # Shown in the app and in its bug report info.
 PACKAGE_VERSION="$(cat "$PROJECT/packaging/version")-$(cat "$PROJECT/packaging/revision")"
@@ -21,7 +21,7 @@ podman exec -e PACKAGE_VERSION="$PACKAGE_VERSION" "$CONTAINER" sh -c '
     cmake -S /build/src/kinea-app -B /build/kinea-app-build \
         -DCMAKE_BUILD_TYPE=RelWithDebInfo -DCMAKE_CXX_COMPILER_LAUNCHER=ccache \
         -DKINEA_PACKAGE_VERSION="$PACKAGE_VERSION" >/dev/null
-    cmake --build /build/kinea-app-build -j6
+    cmake --build /build/kinea-app-build -j${KINEA_BUILD_JOBS:-6}
 '
 
 mkdir -p "$PROJECT/build/out/bin"

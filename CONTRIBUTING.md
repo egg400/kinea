@@ -34,22 +34,40 @@ version:
 - **Comments describe the code as it is**, for the next developer: what it
   does and why, not its history.
 
+## Building
+
+The build runs in a rootless podman container with the target distribution
+release (currently Kubuntu 26.10), so no build dependencies end up on your
+system. You need podman and git.
+
+1. Set everything up once (downloads about 1 GB into the container):
+   `bash scripts/setup-build.sh`
+2. Build the plugins, the app and the package:
+   `bash scripts/build-all.sh`
+   The package ends up in `build/deb/`.
+
+`scripts/setup-build.sh` creates the container (`kinea-build`; set
+`KINEA_BUILD_CONTAINER` to use another name) and, for every source package in
+`packaging/sources`, unpacks that exact version into
+`build/src/<package>-<version>/`: a git repository whose first commit is the
+distribution's source and whose further commits are the series from
+`patches/<package>/`, configured like the distribution's package. Running it
+again skips what is done already. Everything lives in the container and in
+`build/`; removing both removes it all.
+
 ## Working on patches
 
-The build runs in a Kubuntu container matching the target release (currently
-26.10, named `kinea-build` by default; set `KINEA_BUILD_CONTAINER` to use
-another). For each patched source package, `build/src/<package>` is a git
-repository whose first commit is the distribution's source and whose further
-commits are the patch series from `patches/<package>`.
-
-1. Commit your change in the source repository under `build/src/`.
+1. Commit your change in the source tree under `build/src/`.
 2. Export the series again, for example:
    `git -C build/src/plasma-desktop-6.7.5 format-patch -q -o ../../../patches/plasma-desktop <first-commit>`
-3. Build everything and the package with `bash scripts/build-all.sh`
-   (bump `packaging/revision` and add a `packaging/changelog` entry first).
+3. Build with `bash scripts/build-all.sh` (bump `packaging/revision` and add
+   a `packaging/changelog` entry first).
 
-Setting up the container and the source trees from scratch is not scripted
-yet; a setup script is planned.
+For a new Plasma version, update the versions in `packaging/sources` and the
+stamp (`overlay/opt/kinea/stamp`), run `scripts/setup-build.sh` to unpack the
+new sources next to the old ones; it applies the series there. If a patch no
+longer applies, it stops in the middle of `git am` in that tree: fix the
+patch there, `git am --continue`, export the series and run the setup again.
 
 ## Testing
 

@@ -25,9 +25,8 @@ except Exception as e:
     sys.exit("Invalid JSON in %s: %s" % (sys.argv[1], e))
 '
 
-CONTAINER=${KINEA_BUILD_CONTAINER:-kinea-build}
-# The container stops when this PC restarts; start it (no-op if running).
-podman start "$CONTAINER" >/dev/null || { echo "Cannot start build container $CONTAINER." >&2; exit 1; }
+. "$PROJECT/scripts/common.sh"
+start_container
 
 app_version=$(cat "$PROJECT/packaging/version")
 rev=$(cat "$PROJECT/packaging/revision")
@@ -37,15 +36,20 @@ VERSION="${app_version}-${rev}~${distro}"
 
 # The stamp must match what the plugins were actually built against.
 grep -vE '^\s*(#|$)' "$ROOT/opt/kinea/stamp" | while read -r pkg want; do
-    # Installed in the container (a library), or built from source there (plasma-desktop)?
-    have=$(podman exec "$CONTAINER" dpkg-query -W -f='${db:Status-Status} ${Version}' "$pkg" 2>/dev/null \
-        | sed -n 's/^installed //p')
-    if [ -z "$have" ]; then
-        have=$(podman exec "$CONTAINER" sh -c "for d in /build/src/$pkg-*/; do [ -f \"\$d/debian/control\" ] && grep -qx 'Source: $pkg' \"\$d/debian/control\" && dpkg-parsechangelog -l \"\$d/debian/changelog\" -S Version && break; done; true" 2>/dev/null)
+    # A source package Kinea patches: the version of its tree in build/src.
+    if list_entries "$SOURCES" | awk '{ print $1 }' | grep -qxF "$pkg"; then
+        src=$(source_dir "$pkg")
+        have=$(podman exec "$CONTAINER" dpkg-parsechangelog -l "/build/src/$src/debian/changelog" -S Version 2>/dev/null || true)
+    else
+        # Otherwise a stock package: installed in the container, or unpacked
+        # from the archive (scripts/fetch-stock.sh).
+        have=$(podman exec "$CONTAINER" dpkg-query -W -f='${db:Status-Status} ${Version}' "$pkg" 2>/dev/null \
+            | sed -n 's/^installed //p')
+        [ -n "$have" ] || have=$(cat "$PROJECT/build/stock/$pkg/.version" 2>/dev/null || true)
     fi
     [ -n "$have" ] || continue   # not in the build container (e.g. kwin-data): nothing to compare
     if [ "$have" != "$want" ]; then
-        echo "Stamp says $pkg $want, but the build container has $have. Update overlay/opt/kinea/stamp." >&2
+        echo "Stamp says $pkg $want, but the build has $have. Update overlay/opt/kinea/stamp." >&2
         exit 1
     fi
 done
