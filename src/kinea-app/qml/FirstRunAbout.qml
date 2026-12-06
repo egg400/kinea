@@ -69,7 +69,7 @@ FormCard.FormCardPage {
         FormCard.FormTextDelegate {
             icon.name: "tools-report-bug"
             text: i18n("Report it")
-            description: i18n("You can report any problem to Kinea, also one that turns out to be a Plasma bug. Kinea's settings have a button that copies the details a bug report needs.")
+            description: i18n("You can report any problem to Kinea, also one that turns out to be a Plasma bug. Kinea's settings have a button that opens the issue tracker and copies the details a bug report needs.")
         }
     }
 

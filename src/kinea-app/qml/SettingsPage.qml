@@ -19,6 +19,22 @@ FormCard.FormCardPage {
 
     title: i18n("Kinea")
 
+    readonly property string issueTrackerUrl: "https://github.com/egg400/kinea/issues/new/choose"
+
+    // Copies the bug report details (Backend adds versions and the session)
+    // with every setting's state.
+    function copyBugReportInfo() {
+        const settings = Catalog.features.map(f => {
+            let line = f.id + ": " + (Catalog.isOn(Backend, f) ? "on" : "off");
+            for (const o of (f.options || [])) {
+                line += ", " + o.key + "=" + Catalog.optionValue(Backend, f, o);
+            }
+            return line;
+        });
+        Backend.copyBugReportInfo("Settings (preset: " + (currentPreset || "custom") + "):\n" + settings.join("\n"));
+        applicationWindow().showPassiveNotification(i18n("Bug report details copied to the clipboard"));
+    }
+
     readonly property string currentPreset: {
         Backend.revision;
         return Catalog.currentPreset(Backend);
@@ -132,24 +148,24 @@ FormCard.FormCardPage {
         FormCard.FormDelegateSeparator {}
         FormCard.FormTextDelegate {
             text: i18n("Report it to Kinea")
-            description: i18n("Any problem is welcome, also a Plasma bug. Include what you did, what happened, and the details below.")
+            description: i18n("Any problem is welcome, also a Plasma bug. Include what you did, what happened, and the details Kinea copies for you.")
+        }
+        FormCard.FormDelegateSeparator {}
+        FormCard.FormButtonDelegate {
+            icon.name: "tools-report-bug"
+            text: i18n("Report a Bug…")
+            description: i18n("Copies the details and opens Kinea's issue tracker on GitHub")
+            onClicked: {
+                page.copyBugReportInfo();
+                Qt.openUrlExternally(page.issueTrackerUrl);
+            }
         }
         FormCard.FormDelegateSeparator {}
         FormCard.FormButtonDelegate {
             icon.name: "edit-copy"
             text: i18n("Copy details for a bug report")
             description: i18n("Versions, distribution, session and Kinea's settings")
-            onClicked: {
-                const settings = Catalog.features.map(f => {
-                    let line = f.id + ": " + (Catalog.isOn(Backend, f) ? "on" : "off");
-                    for (const o of (f.options || [])) {
-                        line += ", " + o.key + "=" + Catalog.optionValue(Backend, f, o);
-                    }
-                    return line;
-                });
-                Backend.copyBugReportInfo("Settings (preset: " + (page.currentPreset || "custom") + "):\n" + settings.join("\n"));
-                applicationWindow().showPassiveNotification(i18n("Copied to the clipboard"));
-            }
+            onClicked: page.copyBugReportInfo()
         }
     }
 
