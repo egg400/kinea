@@ -30,12 +30,10 @@ cover the common choices (everything, bug fixes only, or nothing).
 
 ## Supported systems
 
-| Distribution | Plasma | Status |
-|---|---|---|
-| Kubuntu 26.10 | 6.7.5 | Supported |
-| Fedora | – | Planned |
-
-Wayland only.
+Kubuntu 26.10 (Plasma 6.7.5), Wayland only. Fedora is planned. See
+[SUPPORTED-RELEASES.md](SUPPORTED-RELEASES.md) for every release Kinea is
+built for, how long each is supported, and what happens after a
+distribution upgrade.
 
 ## Installing
 
