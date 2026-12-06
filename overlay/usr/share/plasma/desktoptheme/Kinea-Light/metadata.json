@@ -11,7 +11,7 @@
         "Id": "Kinea-Light",
         "License": "LGPL",
         "Name": "Kinea Light",
-        "Version": "0.1.0",
+        "Version": "1.0.0",
         "Website": ""
     },
     "X-Plasma-API": "5.0"

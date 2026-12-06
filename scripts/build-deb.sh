@@ -1,7 +1,7 @@
 #!/bin/sh
 # Build the kinea .deb from overlay/ + build/out/.
 # Version (Eggnos Apps, "Apps built per distro release"):
-#   <packaging/version>-<packaging/revision>~<ID><VERSION_ID>, e.g. 0.1.0-1~ubuntu26.10,
+#   <packaging/version>-<packaging/revision>~<ID><VERSION_ID>, e.g. 1.0.0-1~ubuntu26.10,
 # the distro release being the build container's (/etc/os-release). Every
 # build that is published is a new app version; packaging/revision only
 # counts local test builds of the same version.
@@ -78,7 +78,7 @@ cp -r "$ROOT/." "$PKG/"
 # Documentation required by Debian policy.
 mkdir -p "$PKG/usr/share/doc/kinea"
 cp "$PROJECT/packaging/copyright" "$PKG/usr/share/doc/kinea/copyright"
-gzip -9n -c "$PROJECT/packaging/changelog" > "$PKG/usr/share/doc/kinea/changelog.gz"
+gzip -9n -c "$PROJECT/packaging/changelog" > "$PKG/usr/share/doc/kinea/changelog.Debian.gz"
 
 # Normalise permissions: executables 755, everything else 644, dirs 755.
 find "$PKG" -type d -exec chmod 755 {} +
@@ -94,6 +94,18 @@ sed -e "s/@VERSION@/$VERSION/" -e "s/@SIZE@/$size/" -e "s/@SHLIBS@/$SHLIBS/" "$P
 (cd "$PKG" && find etc -type f | sed 's|^|/|' | sort) > "$PKG/DEBIAN/conffiles"
 (cd "$PKG" && find . -path ./DEBIAN -prune -o -type f -print | sed 's|^\./||' | sort | xargs md5sum) > "$PKG/DEBIAN/md5sums"
 chmod 644 "$PKG/DEBIAN/control" "$PKG/DEBIAN/conffiles" "$PKG/DEBIAN/md5sums"
+
+# Eggnos Apps' setup scripts ("Built per distro release" variant, from the
+# staff portal's Apps -> Packaging, kept unchanged): on install they add the
+# Eggnos Apps repository, its key and the track for this distro release
+# (followed by an apt update hook), and remove them with the last Eggnos app.
+for script in postinst postrm; do
+    [ -f "$PROJECT/packaging/eggnos/$script" ] || {
+        echo "packaging/eggnos/$script is missing (Eggnos Apps setup script)." >&2
+        exit 1
+    }
+    install -m 755 "$PROJECT/packaging/eggnos/$script" "$PKG/DEBIAN/$script"
+done
 
 dpkg-deb --root-owner-group -Zxz --build "$PKG" "$PKG.deb" >/dev/null
 rm -rf "${PKG:?}"

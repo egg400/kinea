@@ -6,7 +6,7 @@
 # at bin/kinea (QML compiled in, so it also runs in the normal Plasma session).
 
 cmake_minimum_required(VERSION 3.22)
-project(kinea-app VERSION 0.1.0 LANGUAGES CXX)
+project(kinea-app VERSION 1.0.0 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -43,7 +43,7 @@ qt_add_qml_module(kinea
         qml/StyleChoice.qml
 )
 
-# The package version with its revision (e.g. 0.1.0-3), shown in the app and in
+# The package version with its revision (e.g. 1.0.0-1), shown in the app and in
 # bug report info; scripts/build-kinea-app.sh passes it.
 set(KINEA_PACKAGE_VERSION "${PROJECT_VERSION}" CACHE STRING "Kinea package version")
 target_compile_definitions(kinea PRIVATE KINEA_PACKAGE_VERSION="${KINEA_PACKAGE_VERSION}" TRANSLATION_DOMAIN="kinea")
