@@ -1,7 +1,7 @@
 Package: kinea
 Version: @VERSION@
 Architecture: amd64
-Maintainer: Kinea <kinea@localhost>
+Maintainer: Kinea <egg@eggnos.org>
 Installed-Size: @SIZE@
 Depends: plasma-workspace, plasma-desktop, kwin-wayland, qml6-module-org-kde-kirigami, qml6-module-org-kde-kirigamiaddons-formcard, @SHLIBS@
 Recommends: libnotify-bin

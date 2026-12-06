@@ -3,7 +3,7 @@ kinea (0.1.0-27~ubuntu26.10) stonking; urgency=low
   * Kinea app: "Report a Bug…" in the Problems section copies the bug
     report details and opens Kinea's issue tracker.
 
- -- Kinea <kinea@localhost>  Sun, 06 Dec 2026 00:59:50 +0100
+ -- Kinea <egg@eggnos.org>  Sun, 06 Dec 2026 00:59:50 +0100
 
 kinea (0.1.0-26~ubuntu26.10) stonking; urgency=low
 
@@ -17,7 +17,7 @@ kinea (0.1.0-26~ubuntu26.10) stonking; urgency=low
     animation speed button opens the Animations page; the version shows
     the package revision; licence text says "version 2 or later".
 
- -- Kinea <kinea@localhost>  Sun, 06 Dec 2026 00:29:11 +0100
+ -- Kinea <egg@eggnos.org>  Sun, 06 Dec 2026 00:29:11 +0100
 
 kinea (0.1.0-25~ubuntu26.10) stonking; urgency=low
 
@@ -26,7 +26,7 @@ kinea (0.1.0-25~ubuntu26.10) stonking; urgency=low
     (Kinea)"), no more references to the pre-release plasma-anim package.
     No changes in behaviour.
 
- -- Kinea <kinea@localhost>  Sat, 05 Dec 2026 23:52:11 +0100
+ -- Kinea <egg@eggnos.org>  Sat, 05 Dec 2026 23:52:11 +0100
 
 kinea (0.1.0-24~ubuntu26.10) stonking; urgency=low
 
@@ -35,7 +35,7 @@ kinea (0.1.0-24~ubuntu26.10) stonking; urgency=low
     bottom panel sat too high (or low) by that panel's thickness, also in
     stock Plasma.
 
- -- Kinea <kinea@localhost>  Sat, 05 Dec 2026 23:20:51 +0100
+ -- Kinea <egg@eggnos.org>  Sat, 05 Dec 2026 23:20:51 +0100
 
 kinea (0.1.0-23~ubuntu26.10) stonking; urgency=low
 
@@ -44,7 +44,7 @@ kinea (0.1.0-23~ubuntu26.10) stonking; urgency=low
     clicked, instead of sometimes from the other one. Opened from the
     keyboard, it uses the panel of the last click at that place.
 
- -- Kinea <kinea@localhost>  Sat, 05 Dec 2026 23:01:46 +0100
+ -- Kinea <egg@eggnos.org>  Sat, 05 Dec 2026 23:01:46 +0100
 
 kinea (0.1.0-22~ubuntu26.10) stonking; urgency=low
 
@@ -53,7 +53,7 @@ kinea (0.1.0-22~ubuntu26.10) stonking; urgency=low
     the tree, as in the badge overlay; outside the tree their reference to
     the panel window outlived it.
 
- -- Kinea <kinea@localhost>  Sat, 05 Dec 2026 20:56:16 +0100
+ -- Kinea <egg@eggnos.org>  Sat, 05 Dec 2026 20:56:16 +0100
 
 kinea (0.1.0-21~ubuntu26.10) stonking; urgency=low
 
@@ -62,7 +62,7 @@ kinea (0.1.0-21~ubuntu26.10) stonking; urgency=low
     and single-button widgets such as Show Desktop / Minimize All, Trash
     and Icon (hover and press).
 
- -- Kinea <kinea@localhost>  Sat, 05 Dec 2026 20:16:59 +0100
+ -- Kinea <egg@eggnos.org>  Sat, 05 Dec 2026 20:16:59 +0100
 
 kinea (0.1.0-20~ubuntu26.10) stonking; urgency=low
 
@@ -71,7 +71,7 @@ kinea (0.1.0-20~ubuntu26.10) stonking; urgency=low
     kept a reference to the panel window; they now exist only while a
     fade runs.
 
- -- Kinea <kinea@localhost>  Sat, 05 Dec 2026 20:01:03 +0100
+ -- Kinea <egg@eggnos.org>  Sat, 05 Dec 2026 20:01:03 +0100
 
 kinea (0.1.0-19~ubuntu26.10) stonking; urgency=low
 
@@ -79,7 +79,7 @@ kinea (0.1.0-19~ubuntu26.10) stonking; urgency=low
     popup is open, its button is marked by Kinea's background only, without
     the Plasma style's line (panel buttons and system tray).
 
- -- Kinea <kinea@localhost>  Sat, 05 Dec 2026 19:29:03 +0100
+ -- Kinea <egg@eggnos.org>  Sat, 05 Dec 2026 19:29:03 +0100
 
 kinea (0.1.0-18~ubuntu26.10) stonking; urgency=low
 
@@ -90,7 +90,7 @@ kinea (0.1.0-18~ubuntu26.10) stonking; urgency=low
     panel buttons is shown again.
   * The hover style prototypes of 0.1.0-16/-17 are removed.
 
- -- Kinea <kinea@localhost>  Sat, 05 Dec 2026 19:20:45 +0100
+ -- Kinea <egg@eggnos.org>  Sat, 05 Dec 2026 19:20:45 +0100
 
 kinea (0.1.0-17~ubuntu26.10) stonking; urgency=low
 
@@ -98,14 +98,14 @@ kinea (0.1.0-17~ubuntu26.10) stonking; urgency=low
     underline pill, accent tint; kinearc HoverGlow, HoverGrow,
     HoverUnderline, HoverTint, all off by default for now).
 
- -- Kinea <kinea@localhost>  Sat, 05 Dec 2026 19:07:52 +0100
+ -- Kinea <egg@eggnos.org>  Sat, 05 Dec 2026 19:07:52 +0100
 
 kinea (0.1.0-16~ubuntu26.10) stonking; urgency=low
 
   * Prototype: tray icons can tint towards the accent colour on hover
     (kinearc TrayHoverTint, off by default for now).
 
- -- Kinea <kinea@localhost>  Sat, 05 Dec 2026 18:57:58 +0100
+ -- Kinea <egg@eggnos.org>  Sat, 05 Dec 2026 18:57:58 +0100
 
 kinea (0.1.0-15~ubuntu26.10) stonking; urgency=low
 
@@ -113,7 +113,7 @@ kinea (0.1.0-15~ubuntu26.10) stonking; urgency=low
     (Breeze, Kubuntu). The two states are now mixed by a small shader
     instead of drawing the new one over the old one.
 
- -- Kinea <kinea@localhost>  Sat, 05 Dec 2026 18:41:09 +0100
+ -- Kinea <egg@eggnos.org>  Sat, 05 Dec 2026 18:41:09 +0100
 
 kinea (0.1.0-14~ubuntu26.10) stonking; urgency=low
 
@@ -121,7 +121,7 @@ kinea (0.1.0-14~ubuntu26.10) stonking; urgency=low
     icon's screen, so it no longer shows on the next monitor when the icon
     is near the edge between them.
 
- -- Kinea <kinea@localhost>  Sat, 05 Dec 2026 18:32:45 +0100
+ -- Kinea <egg@eggnos.org>  Sat, 05 Dec 2026 18:32:45 +0100
 
 kinea (0.1.0-13~ubuntu26.10) stonking; urgency=low
 
@@ -129,7 +129,7 @@ kinea (0.1.0-13~ubuntu26.10) stonking; urgency=low
     clear of every panel on their screen, not only the one they open from
     (system tray popup included).
 
- -- Kinea <kinea@localhost>  Sat, 05 Dec 2026 18:21:48 +0100
+ -- Kinea <egg@eggnos.org>  Sat, 05 Dec 2026 18:21:48 +0100
 
 kinea (0.1.0-12~ubuntu26.10) stonking; urgency=low
 
@@ -139,7 +139,7 @@ kinea (0.1.0-12~ubuntu26.10) stonking; urgency=low
   * Kinea app: settings can now default to off; opt-in settings are left
     alone by the presets and the first-run guide.
 
- -- Kinea <kinea@localhost>  Sat, 05 Dec 2026 18:14:08 +0100
+ -- Kinea <egg@eggnos.org>  Sat, 05 Dec 2026 18:14:08 +0100
 
 kinea (0.1.0-11~ubuntu26.10) stonking; urgency=low
 
@@ -150,7 +150,7 @@ kinea (0.1.0-11~ubuntu26.10) stonking; urgency=low
     a hidden stand-in item of a finished task's size at the task's slot is
     passed as the delegate, so the window shrinks to icon size.
 
- -- Kinea <kinea@localhost>  Fri, 04 Dec 2026 17:43:31 +0100
+ -- Kinea <egg@eggnos.org>  Fri, 04 Dec 2026 17:43:31 +0100
 
 kinea (0.1.0-10~ubuntu26.10) stonking; urgency=low
 
@@ -160,7 +160,7 @@ kinea (0.1.0-10~ubuntu26.10) stonking; urgency=low
     out, so its new task has no geometry yet; the task list's area is
     reported until the panel shows.
 
- -- Kinea <kinea@localhost>  Fri, 04 Dec 2026 17:39:20 +0100
+ -- Kinea <egg@eggnos.org>  Fri, 04 Dec 2026 17:39:20 +0100
 
 kinea (0.1.0-9~ubuntu26.10) stonking; urgency=low
 
@@ -170,7 +170,7 @@ kinea (0.1.0-9~ubuntu26.10) stonking; urgency=low
     is minimized or restored, or changes screen, and when the panel window
     is shown. The bulk report no longer skips the last task in the list.
 
- -- Kinea <kinea@localhost>  Fri, 04 Dec 2026 17:22:02 +0100
+ -- Kinea <egg@eggnos.org>  Fri, 04 Dec 2026 17:22:02 +0100
 
 kinea (0.1.0-8~ubuntu26.10) stonking; urgency=low
 
@@ -180,7 +180,7 @@ kinea (0.1.0-8~ubuntu26.10) stonking; urgency=low
     task manager on each screen never again, so windows sometimes vanished
     at once instead of minimizing into their icon.
 
- -- Kinea <kinea@localhost>  Fri, 04 Dec 2026 17:12:54 +0100
+ -- Kinea <egg@eggnos.org>  Fri, 04 Dec 2026 17:12:54 +0100
 
 kinea (0.1.0-7~ubuntu26.10) stonking; urgency=low
 
@@ -191,7 +191,7 @@ kinea (0.1.0-7~ubuntu26.10) stonking; urgency=low
     the screen. Only a dock right next to the popup (48 px) counts as its
     panel.
 
- -- Kinea <kinea@localhost>  Fri, 04 Dec 2026 16:30:36 +0100
+ -- Kinea <egg@eggnos.org>  Fri, 04 Dec 2026 16:30:36 +0100
 
 kinea (0.1.0-6~ubuntu26.10) stonking; urgency=low
 
@@ -200,7 +200,7 @@ kinea (0.1.0-6~ubuntu26.10) stonking; urgency=low
     background already stays visible while the popup is open, and the bar
     didn't shrink with the pressed button, so a second bar showed.
 
- -- Kinea <kinea@localhost>  Tue, 01 Dec 2026 18:23:36 +0100
+ -- Kinea <egg@eggnos.org>  Tue, 01 Dec 2026 18:23:36 +0100
 
 kinea (0.1.0-5~ubuntu26.10) stonking; urgency=low
 
@@ -209,7 +209,7 @@ kinea (0.1.0-5~ubuntu26.10) stonking; urgency=low
     icon and drew it over the whole icon box; it now captures the box's
     area around the icon.
 
- -- Kinea <kinea@localhost>  Tue, 01 Dec 2026 18:14:23 +0100
+ -- Kinea <egg@eggnos.org>  Tue, 01 Dec 2026 18:14:23 +0100
 
 kinea (0.1.0-4~ubuntu26.10) stonking; urgency=low
 
@@ -220,7 +220,7 @@ kinea (0.1.0-4~ubuntu26.10) stonking; urgency=low
     the current style), and the settings have a Plasma Style section. The
     style in use before is remembered and can be restored.
 
- -- Kinea <kinea@localhost>  Tue, 01 Dec 2026 16:55:11 +0100
+ -- Kinea <egg@eggnos.org>  Tue, 01 Dec 2026 16:55:11 +0100
 
 kinea (0.1.0-3~ubuntu26.10) stonking; urgency=low
 
@@ -231,7 +231,7 @@ kinea (0.1.0-3~ubuntu26.10) stonking; urgency=low
     they are now set by change handlers instead.
   * New development option kinea --run-qml <file>.
 
- -- Kinea <kinea@localhost>  Tue, 01 Dec 2026 16:27:32 +0100
+ -- Kinea <egg@eggnos.org>  Tue, 01 Dec 2026 16:27:32 +0100
 
 kinea (0.1.0-1~ubuntu26.10) stonking; urgency=low
 
@@ -245,4 +245,4 @@ kinea (0.1.0-1~ubuntu26.10) stonking; urgency=low
   * Every change can be switched off in the Kinea app, with presets and a
     first-run guide.
 
- -- Kinea <kinea@localhost>  Mon, 30 Nov 2026 22:25:21 +0100
+ -- Kinea <egg@eggnos.org>  Mon, 30 Nov 2026 22:25:21 +0100
