@@ -22,8 +22,8 @@
  * "restrictedPopupGeometry" as the area to stay in instead of the screen,
  * as the panel settings window uses it; avoidPanels sets it to the screen's
  * available area (the screen without its panels; auto-hide panels are not
- * counted) and keeps it up to date. With enabled false the property is
- * removed: stock placement.
+ * counted), except on the side of the popup's own panel, and keeps it up to
+ * date. With enabled false the property is removed: stock placement.
  */
 class KineaPopups : public QObject
 {

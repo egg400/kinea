@@ -66,6 +66,7 @@ private:
         }
         if (Plasma::Containment *containment = screenContainment(m_applet)) {
             m_connections << connect(containment, &Plasma::Containment::screenChanged, this, &PanelAvoider::update);
+            m_connections << connect(containment, &Plasma::Containment::locationChanged, this, &PanelAvoider::update);
             if (Plasma::Corona *corona = containment->corona()) {
                 m_connections << connect(corona, &Plasma::Corona::availableScreenRectChanged, this, &PanelAvoider::update);
             }
@@ -82,7 +83,30 @@ private:
         Plasma::Containment *containment = screenContainment(m_applet);
         Plasma::Corona *corona = containment ? containment->corona() : nullptr;
         if (m_enabled && corona && containment->screen() >= 0) {
-            const QRect rect = corona->availableScreenRect(containment->screen());
+            QRect rect = corona->availableScreenRect(containment->screen());
+            const QRect screen = corona->screenGeometry(containment->screen());
+            // The available area leaves out each panel's whole floating
+            // thickness, its floating gaps included, even while the panel
+            // is not floating (a window touches it). Kept on the popup's own
+            // panel side too, it pushes that panel's popups away from it by
+            // the gaps. Plasma already keeps the popup clear of its own
+            // panel; only the other panels need the area.
+            switch (containment->location()) {
+            case Plasma::Types::TopEdge:
+                rect.setTop(screen.top());
+                break;
+            case Plasma::Types::BottomEdge:
+                rect.setBottom(screen.bottom());
+                break;
+            case Plasma::Types::LeftEdge:
+                rect.setLeft(screen.left());
+                break;
+            case Plasma::Types::RightEdge:
+                rect.setRight(screen.right());
+                break;
+            default:
+                break;
+            }
             if (rect.isValid()) {
                 area = rect;
             }
