@@ -80,6 +80,29 @@ mkdir -p "$PKG/usr/share/doc/kinea"
 cp "$PROJECT/packaging/copyright" "$PKG/usr/share/doc/kinea/copyright"
 gzip -9n -c "$PROJECT/packaging/changelog" > "$PKG/usr/share/doc/kinea/changelog.Debian.gz"
 
+# Software center file: the release's file from the staff portal (Apps ->
+# release -> Software center file), kept unchanged. Each release has its own,
+# listing that release's changelog, so it must name this version.
+METAINFO=$PROJECT/packaging/eggnos/org.eggnos.Kinea.metainfo.xml
+[ -f "$METAINFO" ] || { echo "packaging/eggnos/org.eggnos.Kinea.metainfo.xml is missing (Software center file)." >&2; exit 1; }
+newest=$(sed -n 's/.*<release version="\([^"]*\)".*/\1/p' "$METAINFO" | head -1)
+if [ "$newest" != "$app_version" ]; then
+    echo "The Software center file is for release ${newest:-?}, not $app_version; get this release's file from the staff portal." >&2
+    exit 1
+fi
+launcher=$(sed -n 's/.*<launchable type="desktop-id">\([^<]*\)<.*/\1/p' "$METAINFO")
+[ -f "$PKG/usr/share/applications/$launcher" ] || {
+    echo "The Software center file's launcher ($launcher) is not in the package." >&2
+    exit 1
+}
+mkdir -p "$PKG/usr/share/metainfo"
+cp "$METAINFO" "$PKG/usr/share/metainfo/"
+podman exec "$CONTAINER" appstreamcli validate --no-net --explain \
+    "/build/deb/kinea_${VERSION}_amd64/usr/share/metainfo/org.eggnos.Kinea.metainfo.xml" >&2 || {
+    echo "The Software center file does not validate." >&2
+    exit 1
+}
+
 # Normalise permissions: executables 755, everything else 644, dirs 755.
 find "$PKG" -type d -exec chmod 755 {} +
 find "$PKG" -type f -exec sh -c 'for f; do if [ -x "$f" ]; then chmod 755 "$f"; else chmod 644 "$f"; fi; done' sh {} +
@@ -95,10 +118,10 @@ sed -e "s/@VERSION@/$VERSION/" -e "s/@SIZE@/$size/" -e "s/@SHLIBS@/$SHLIBS/" "$P
 (cd "$PKG" && find . -path ./DEBIAN -prune -o -type f -print | sed 's|^\./||' | sort | xargs md5sum) > "$PKG/DEBIAN/md5sums"
 chmod 644 "$PKG/DEBIAN/control" "$PKG/DEBIAN/conffiles" "$PKG/DEBIAN/md5sums"
 
-# Eggnos Apps' setup scripts ("Built per distro release" variant, from the
-# staff portal's Apps -> Packaging, kept unchanged): on install they add the
-# Eggnos Apps repository, its key and the track for this distro release
-# (followed by an apt update hook), and remove them with the last Eggnos app.
+# Eggnos Apps' setup scripts (from the staff portal's Apps -> Packaging, kept
+# unchanged): on install they add the Eggnos Apps repository, its key and the
+# suite for this distro release (kept in step by an apt update hook), and
+# remove them with the last Eggnos app.
 for script in postinst postrm; do
     [ -f "$PROJECT/packaging/eggnos/$script" ] || {
         echo "packaging/eggnos/$script is missing (Eggnos Apps setup script)." >&2
