@@ -44,7 +44,12 @@ var popupSlideEffect = {
     // Distance=Panel: the panel the popup belongs to, and on which side of
     // the popup it is; null if there is none. Candidates are the visible
     // docks that overlap the popup along one axis with a gap across of at
-    // most config.maxPanelGap. KWin doesn't know the popup's panel (no
+    // most config.maxPanelGap. The gap may also be negative, by less than
+    // half the dock's thickness: a floating panel that stops floating (a
+    // window touches it) keeps its window, floating margins included, and
+    // its popups then sit against the panel inside that margin. The line
+    // the popup comes out from is then the popup's own edge, where the
+    // visible panel starts. KWin doesn't know the popup's panel (no
     // transient parent), and in a corner where two panels meet (a top panel
     // and a left one, Kickoff at the top of the left one) both are next to
     // the popup, often with the same gap. So, in this order:
@@ -60,18 +65,25 @@ var popupSlideEffect = {
             const d = w.geometry;
             const overlapsX = d.x < geo.x + geo.width && d.x + d.width > geo.x;
             const overlapsY = d.y < geo.y + geo.height && d.y + d.height > geo.y;
+            // How far the popup may reach into the dock: less than half
+            // its thickness (its short side).
+            const minGap = -Math.max(1, Math.floor(Math.min(d.width, d.height) / 2) - 1);
             const sides = [];
             if (overlapsX) {
-                sides.push({ edge: "bottom", gap: d.y - (geo.y + geo.height), line: d.y });
-                sides.push({ edge: "top", gap: geo.y - (d.y + d.height), line: d.y + d.height });
+                const gapB = d.y - (geo.y + geo.height);
+                const gapT = geo.y - (d.y + d.height);
+                sides.push({ edge: "bottom", gap: gapB, line: gapB < 0 ? geo.y + geo.height : d.y });
+                sides.push({ edge: "top", gap: gapT, line: gapT < 0 ? geo.y : d.y + d.height });
             }
             if (overlapsY) {
-                sides.push({ edge: "right", gap: d.x - (geo.x + geo.width), line: d.x });
-                sides.push({ edge: "left", gap: geo.x - (d.x + d.width), line: d.x + d.width });
+                const gapR = d.x - (geo.x + geo.width);
+                const gapL = geo.x - (d.x + d.width);
+                sides.push({ edge: "right", gap: gapR, line: gapR < 0 ? geo.x + geo.width : d.x });
+                sides.push({ edge: "left", gap: gapL, line: gapL < 0 ? geo.x : d.x + d.width });
             }
             let best = null;
             for (const s of sides) {
-                if (s.gap >= -1 && s.gap <= config.maxPanelGap && (!best || s.gap < best.gap)) {
+                if (s.gap >= minGap && s.gap <= config.maxPanelGap && (!best || s.gap < best.gap)) {
                     best = s;
                 }
             }

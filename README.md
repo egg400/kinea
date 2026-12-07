@@ -19,6 +19,11 @@ cover the common choices (everything, bug fixes only, or nothing).
   distribution's Plasma packages. Its patched plugins live in `/opt/kinea`
   and are only loaded in the **Plasma (Kinea)** session. The normal Plasma
   session stays stock: to go back, choose "Plasma" on the login screen.
+  Both sessions use the same panels, widgets and settings, so a change made
+  in one shows up in the other. That includes the Plasma Style: a Kinea
+  style picked in the first-run guide becomes the normal session's style
+  too. Kinea's own switches and animation options only affect the Kinea
+  session.
 - **Built for one Plasma version at a time.** The patched parts use Plasma's
   and Qt's private interfaces, so each Kinea build matches exact package
   versions. When your distribution updates Plasma before Kinea is updated,
