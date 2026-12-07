@@ -1,7 +1,7 @@
 From 9259b9ec363b78cd4682644036897805f40a160b Mon Sep 17 00:00:00 2001
 From: egg400 <156111195+egg400@users.noreply.github.com>
 Date: Sat, 5 Dec 2026 18:25:36 +0100
-Subject: [PATCH 09/10] kinea: keep the system tray popup clear of every panel
+Subject: [PATCH 09/11] kinea: keep the system tray popup clear of every panel
 
 As in plasma-desktop's CompactApplet: Kinea.Popups.avoidPanels sets the
 popup's restrictedPopupGeometry to the screen's available area. Kinea

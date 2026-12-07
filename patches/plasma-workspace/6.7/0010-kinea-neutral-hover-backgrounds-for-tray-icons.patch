@@ -1,7 +1,7 @@
 From 55467be747b64bc7b288774a8be6eec97976224e Mon Sep 17 00:00:00 2001
 From: egg400 <156111195+egg400@users.noreply.github.com>
 Date: Sat, 5 Dec 2026 19:20:45 +0100
-Subject: [PATCH 10/10] kinea: neutral hover backgrounds for tray icons
+Subject: [PATCH 10/11] kinea: neutral hover backgrounds for tray icons
 
 As for panel buttons (plasma-desktop): a plain rounded rectangle in the
 panel's text colour at a low opacity instead of the style's task frames,

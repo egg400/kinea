@@ -1,0 +1,59 @@
+From 0a63ed2c7e391741d846e2af77326cbc5360b1f7 Mon Sep 17 00:00:00 2001
+From: egg400 <156111195+egg400@users.noreply.github.com>
+Date: Mon, 7 Dec 2026 14:57:41 +0100
+Subject: [PATCH 11/11] systemtray: turn the expander arrow with Animators
+
+The arrow's rotation and cross-fade used RotationAnimation and
+NumberAnimation, which advance on the GUI thread. The arrow turns right
+when the GUI thread shows the tray popup: while it does, it syncs the
+panel only every other frame or less, and on the first open after a
+restart not at all for about 100 ms, so the 100 ms turn showed as two
+or three steps. RotationAnimator and OpacityAnimator run on the panel
+window's render thread and turn it at the full frame rate.
+---
+ applets/systemtray/qml/ExpanderArrow.qml | 11 +++++++----
+ 1 file changed, 7 insertions(+), 4 deletions(-)
+
+diff --git a/applets/systemtray/qml/ExpanderArrow.qml b/applets/systemtray/qml/ExpanderArrow.qml
+index 4da9494..9b018c6 100644
+--- a/applets/systemtray/qml/ExpanderArrow.qml
++++ b/applets/systemtray/qml/ExpanderArrow.qml
+@@ -88,14 +88,17 @@ PlasmaCore.ToolTipArea {
+             anchors.fill: parent
+ 
+             rotation: systemTrayState.expanded ? 180 : 0
++            // Animators run on the render thread: the GUI thread is busy
++            // showing the popup right when the arrow turns, and syncs the
++            // panel at half its frame rate or less until the popup is up.
+             Behavior on rotation {
+-                RotationAnimation {
++                RotationAnimator {
+                     duration: tooltip.arrowAnimationDuration
+                 }
+             }
+             opacity: systemTrayState.expanded ? 0 : 1
+             Behavior on opacity {
+-                NumberAnimation {
++                OpacityAnimator {
+                     duration: tooltip.arrowAnimationDuration
+                 }
+             }
+@@ -118,13 +121,13 @@ PlasmaCore.ToolTipArea {
+ 
+             rotation: systemTrayState.expanded ? 0 : -180
+             Behavior on rotation {
+-                RotationAnimation {
++                RotationAnimator {
+                     duration: tooltip.arrowAnimationDuration
+                 }
+             }
+             opacity: systemTrayState.expanded ? 1 : 0
+             Behavior on opacity {
+-                NumberAnimation {
++                OpacityAnimator {
+                     duration: tooltip.arrowAnimationDuration
+                 }
+             }
+-- 
+2.55.0
+

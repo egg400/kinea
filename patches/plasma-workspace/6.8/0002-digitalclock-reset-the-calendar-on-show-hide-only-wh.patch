@@ -1,7 +1,7 @@
 From 3533e64118b33a7128b178746bedbdafb317fb1b Mon Sep 17 00:00:00 2001
 From: egg400 <156111195+egg400@users.noreply.github.com>
 Date: Wed, 18 Nov 2026 15:13:45 +0100
-Subject: [PATCH 02/10] digitalclock: reset the calendar on show/hide only when
+Subject: [PATCH 02/11] digitalclock: reset the calendar on show/hide only when
  it moved
 
 resetToToday() resets the days model, so the Repeater recreates every day cell on each open and close (~50 ms), even when the calendar already shows today.

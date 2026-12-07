@@ -1,7 +1,7 @@
 From f733220e4a6077d866f18339b6ce9334f14b9f6d Mon Sep 17 00:00:00 2001
 From: egg400 <156111195+egg400@users.noreply.github.com>
 Date: Mon, 30 Nov 2026 21:59:53 +0100
-Subject: [PATCH 08/10] kinea: switch the tray popup's slide request with a
+Subject: [PATCH 08/11] kinea: switch the tray popup's slide request with a
  setting
 
 Kinea setting "Popup slide" (Kinea.Settings.popupSlide, key PopupSlide,

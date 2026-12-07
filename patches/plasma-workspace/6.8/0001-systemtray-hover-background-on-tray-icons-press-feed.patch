@@ -1,7 +1,7 @@
 From dcce4b1c7574a2545ba2e61646665e4e0836d358 Mon Sep 17 00:00:00 2001
 From: egg400 <156111195+egg400@users.noreply.github.com>
 Date: Sat, 14 Nov 2026 19:54:37 +0100
-Subject: [PATCH 01/10] systemtray: hover background on tray icons, press
+Subject: [PATCH 01/11] systemtray: hover background on tray icons, press
  feedback on the arrow
 
 Tray icons only showed hover by drawing the icon "active" (slightly

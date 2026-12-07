@@ -1,7 +1,7 @@
 From 0051c2f6b140574f81627a652b3b3067fe7ea411 Mon Sep 17 00:00:00 2001
 From: egg400 <156111195+egg400@users.noreply.github.com>
 Date: Wed, 18 Nov 2026 18:33:42 +0100
-Subject: [PATCH 04/10] systemtray: no KWin slide request for the popup
+Subject: [PATCH 04/11] systemtray: no KWin slide request for the popup
  (animated: false)
 
 The Kinea session animates applet popups with its own KWin script effect (kinea_popupslide) instead of the built-in Sliding Popups.

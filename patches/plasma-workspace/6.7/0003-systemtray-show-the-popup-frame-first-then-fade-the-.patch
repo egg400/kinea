@@ -1,7 +1,7 @@
 From ce227fe58bee059cad028ae7260de20d9c6d376e Mon Sep 17 00:00:00 2001
 From: egg400 <156111195+egg400@users.noreply.github.com>
 Date: Wed, 18 Nov 2026 15:39:44 +0100
-Subject: [PATCH 03/10] systemtray: show the popup frame first, then fade the
+Subject: [PATCH 03/11] systemtray: show the popup frame first, then fade the
  content in
 
 Preloaded applet content is kept out of the popup window until it is first shown, and the grid of hidden items only gets its model when it is first shown, so the tray's first open no longer lays out every preloaded applet or creates a delegate for every hidden item. When the popup opens with an applet whose content was never shown, or with the hidden items grid not yet populated, that content is put in after the popup's second frame and fades in; in an open popup, content shown for the first time fades in instead of sliding.

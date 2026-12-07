@@ -1,7 +1,7 @@
 From 329e9b2c0adaea849b556f473ec2d31226d1a9fc Mon Sep 17 00:00:00 2001
 From: egg400 <156111195+egg400@users.noreply.github.com>
 Date: Mon, 30 Nov 2026 20:24:34 +0100
-Subject: [PATCH 05/10] kinea: switch the system tray feedback with a setting
+Subject: [PATCH 05/11] kinea: switch the system tray feedback with a setting
 
 Kinea setting "System tray feedback" (Kinea.Settings.trayFeedback, key
 TrayFeedback, default on). When it is off, tray icons and the expander

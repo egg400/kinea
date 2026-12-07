@@ -1,7 +1,7 @@
 From e6427f6bc8b180f43ca6a7fee8db5298b4dffeb1 Mon Sep 17 00:00:00 2001
 From: egg400 <156111195+egg400@users.noreply.github.com>
 Date: Mon, 30 Nov 2026 20:24:34 +0100
-Subject: [PATCH 06/10] kinea: switch the tray's instant popups with a setting
+Subject: [PATCH 06/11] kinea: switch the tray's instant popups with a setting
 
 Kinea setting "Instant popups" (Kinea.Settings.instantPopups, key
 InstantPopups, default on), as for the other panel popups. When it is off,

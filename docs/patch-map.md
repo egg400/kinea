@@ -17,6 +17,7 @@ Defaults are what most users are comfortable with; the livelier variants stay av
 | F10 | Tooltips of a side panel next to a full-width top/bottom panel line up with their icon (Plasma placed them from a guessed panel position, off by the other panel's thickness) | `libplasma/0003` | On | Yes |
 | F7 | Fit-content panels resize their window rarely (smooth length changes; makes the KWin fit-content race rarer) | `plasma-desktop/0013` | On | Maybe (side effect: invisible click strip past panel ends) |
 | F9 | Applet popups (and the system tray's) stay clear of every panel on their screen, not only their own | `plasma-desktop/0027`, `plasma-workspace/0009`, `Kinea.Popups` (kinea-qml `popups.cpp`) | On | Yes (stock already does it for the panel settings window) |
+| F11 | The tray's expander arrow turns and cross-fades with Animators (render thread), at the full frame rate while the GUI thread shows the popup (was 2–3 steps on the first open after a restart) | `plasma-workspace/0011` | On | Yes |
 
 ## Feedback
 
