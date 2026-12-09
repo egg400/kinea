@@ -1,7 +1,11 @@
 /*
     Kinea: slide panel popups (applet popups: clock, tray, Kickoff, ...)
     in from under their panel and back out when they close, with a quintic
-    curve and no opacity change. The part of the popup that is still beyond
+    curve that starts fast and ends slowly both ways (OutQuint) and no
+    opacity change. On the way out the popup moves on the first frame after
+    the click, and its slow end happens mostly hidden under the panel. (An
+    ease-in curve for the way out, InQuint, left the popup standing still for
+    ~100 ms after the click.) The part of the popup that is still beyond
     the panel's inner edge is clipped, so the popup comes out from under the
     panel.
 
@@ -262,7 +266,7 @@ var popupSlideEffect = {
                 type: Effect.Translation,
                 from: opening ? p.offset : zero,
                 to: opening ? zero : p.offset,
-                curve: opening ? QEasingCurve.OutQuint : QEasingCurve.InQuint,
+                curve: QEasingCurve.OutQuint,
             }, {
                 type: Effect.Clip,
                 from: p.clip,
