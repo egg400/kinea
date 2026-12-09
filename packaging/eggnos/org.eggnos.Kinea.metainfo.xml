@@ -47,7 +47,10 @@
     </screenshot>
   </screenshots>
   <releases>
-    <release version="1.1.0" date="2026-12-06" type="stable">
+    <release version="1.2.0" date="2026-12-09" type="stable">
+      <description><ul><li><em>New Experimental settings</em>, off unless you turn them on: edit mode's widget explorer and panel settings can move into the desktop and slide in smoothly with the edit mode zoom, and <em>Smooth icon sizes</em> lets task manager icons grow and shrink with the panel's height instead of jumping between a few fixed sizes, with an icon size from 80% to 110%.</li><li><em>&quot;Even icon sizes&quot; is removed</em>; Smooth icon sizes replaces it. Task manager icons have Plasma's own sizes again until you turn that on.</li><li>Panel popups now slide back the moment you click, instead of standing still for a moment.</li><li>Popups of a floating panel that stops floating slide out from their own panel again, instead of from the screen edge.</li><li>The system tray's arrow turns smoothly while the tray popup opens, and closing the tray popup does less work.</li></ul></description>
+    </release>
+    <release version="1.1.0" date="2026-12-07" type="stable">
       <description><ul><li><em>Fedora 45 support</em> (Plasma 6.8.4).</li><li>&quot;Popups avoid all panels&quot; no longer pushes popups away from their own floating panel, also while a window makes the panel stop floating.</li></ul></description>
     </release>
     <release version="1.0.0" date="2026-12-06" type="stable">

@@ -1,3 +1,18 @@
+kinea (1.2.0-1~ubuntu26.10) stonking; urgency=medium
+
+  * New Experimental settings (off by default): edit mode's widget explorer
+    and panel settings in the desktop window, sliding in with the edit mode
+    zoom; "Smooth icon sizes": task manager icons follow the panel's height
+    continuously, with an icon size from 80% to 110%.
+  * "Even icon sizes" is removed (replaced by Smooth icon sizes).
+  * Popup slide: popups slide back from the first frame after the click.
+  * Popup slide: popups of a floating panel that stops floating come out of
+    their own panel again.
+  * System tray: the arrow turns with Animators; closing the tray popup no
+    longer lays out the hidden items.
+
+ -- Kinea <egg@eggnos.org>  Wed, 09 Dec 2026 16:18:39 +0100
+
 kinea (1.1.0-1~ubuntu26.10) stonking; urgency=medium
 
   * Fedora 45 support (Plasma 6.8.4).
