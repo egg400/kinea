@@ -1,0 +1,49 @@
+From ce4a16ab752cb0f8495ad31789895d0a4a484365 Mon Sep 17 00:00:00 2001
+From: egg400 <156111195+egg400@users.noreply.github.com>
+Date: Mon, 30 Nov 2026 20:23:54 +0100
+Subject: [PATCH 21/34] kinea: switch the faster popup closing with a setting
+
+Kinea setting "Faster popup closing" (Kinea.Settings.fasterPopupClosing,
+key FasterPopupClosing, default on). When it is off, the stock workaround for
+QTBUG-146992 is back (the popup content is disabled while hidden) and the
+transient parent is kept while hidden.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ desktoppackage/contents/applet/CompactApplet.qml | 8 ++++++--
+ 1 file changed, 6 insertions(+), 2 deletions(-)
+
+diff --git a/desktoppackage/contents/applet/CompactApplet.qml b/desktoppackage/contents/applet/CompactApplet.qml
+index 824d794..5dfe2fa 100644
+--- a/desktoppackage/contents/applet/CompactApplet.qml
++++ b/desktoppackage/contents/applet/CompactApplet.qml
+@@ -303,13 +303,16 @@ PlasmaCore.ToolTipArea {
+         // same panel has focus. It is set again on every show (and on resizes),
+         // before the window is mapped. Cleared later, never synchronously: the
+         // positioning code sets the transient parent and uses it right after.
++        // Kinea setting "Faster popup closing" (Kinea.Settings.fasterPopupClosing):
++        // off = stock's workaround instead (the content is disabled while hidden,
++        // see enabled below), and the transient parent is kept.
+         function dropTransientParentWhileHidden() {
+-            if (!dialog.visible && dialog.transientParent) {
++            if (Kinea.Settings.fasterPopupClosing && !dialog.visible && dialog.transientParent) {
+                 dialog.transientParent = null;
+             }
+         }
+         onTransientParentChanged: () => {
+-            if (!dialog.visible && dialog.transientParent) {
++            if (Kinea.Settings.fasterPopupClosing && !dialog.visible && dialog.transientParent) {
+                 Qt.callLater(dialog.dropTransientParentWhileHidden);
+             }
+         }
+@@ -355,6 +358,7 @@ PlasmaCore.ToolTipArea {
+             // ~150 ms of main thread time with larger popups.
+             // https://qt-project.atlassian.net/browse/QTBUG-146992
+             // https://codereview.qt-project.org/c/qt/qtbase/+/738776
++            enabled: Kinea.Settings.fasterPopupClosing || dialog.visible
+ 
+             Keys.onEscapePressed: {
+                 root.plasmoidItem.expanded = false;
+-- 
+2.55.0
+

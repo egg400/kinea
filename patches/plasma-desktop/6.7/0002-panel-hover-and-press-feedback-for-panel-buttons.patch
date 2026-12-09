@@ -1,7 +1,7 @@
-From 69b49d516935cd7de8660c320325417152f63df1 Mon Sep 17 00:00:00 2001
+From 37557a2155dbf6c4521e498eab2037424297501e Mon Sep 17 00:00:00 2001
 From: egg400 <156111195+egg400@users.noreply.github.com>
 Date: Sat, 14 Nov 2026 20:01:41 +0100
-Subject: [PATCH 02/31] panel: hover and press feedback for panel buttons
+Subject: [PATCH 02/34] panel: hover and press feedback for panel buttons
 
 Most panel applets other than the task manager and system tray (Kickoff,
 the clock, show desktop, ...) have no hover or press feedback, or only

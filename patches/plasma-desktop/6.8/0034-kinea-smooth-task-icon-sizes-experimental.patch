@@ -1,0 +1,364 @@
+From 999d58072c2345cb03c8b4febecd2e39c7e06ed8 Mon Sep 17 00:00:00 2001
+From: egg400 <156111195+egg400@users.noreply.github.com>
+Date: Wed, 9 Dec 2026 15:50:17 +0100
+Subject: [PATCH 34/34] kinea: smooth task icon sizes (experimental)
+
+Plasma snaps task icons to the standard icon sizes: the largest one that
+fits the task's box (the panel's thickness minus the task's margins). So
+icons jump with the panel's height (Breeze: 22 px icons in a 46 px panel,
+32 px from 48 px, 48 px from 64 px), and below a 16 px box stock shrinks
+the margins, so a 28-30 px panel gets 22 px icons and a 32-36 px one 16 px.
+
+With the experimental Kinea setting "Smooth icon sizes"
+(Kinea.Settings.smoothIconSizes, factor smoothIconSizeFactor, 1.0 by
+default) the icon is the panel's thickness minus the task's margins across
+it (at most a third of the thickness), times the factor, in whole device
+pixels. It grows evenly with the panel and matches stock where stock fills
+the box (48, 64, 80 px with Breeze). Every icon gets the same size, so it
+looks as its designer made it.
+
+The icon is drawn at a size its files have and scaled down, never up
+(IconRenderSize: scalable icons at the wanted size; raster icons at their
+smallest file size that is at least as big, or their largest one, shown
+smaller rather than blurred). The badge overlay captures the scaled icon's
+box and sizes its badge by the icon's visible size. Icons in the group
+popup keep the stock size.
+
+This replaces the "Even icon sizes" setting, which measured each icon's
+artwork and corrected its size and position.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ applets/taskmanager/CMakeLists.txt           |   2 +
+ applets/taskmanager/iconrendersize.cpp       | 134 +++++++++++++++++++
+ applets/taskmanager/iconrendersize.h         |  58 ++++++++
+ applets/taskmanager/qml/Task.qml             |  40 +++++-
+ applets/taskmanager/qml/TaskBadgeOverlay.qml |  16 ++-
+ 5 files changed, 245 insertions(+), 5 deletions(-)
+ create mode 100644 applets/taskmanager/iconrendersize.cpp
+ create mode 100644 applets/taskmanager/iconrendersize.h
+
+diff --git a/applets/taskmanager/CMakeLists.txt b/applets/taskmanager/CMakeLists.txt
+index 513b051..716ef15 100644
+--- a/applets/taskmanager/CMakeLists.txt
++++ b/applets/taskmanager/CMakeLists.txt
+@@ -27,6 +27,7 @@ plasma_add_applet(org.kde.plasma.taskmanager
+         qml/code/TaskTools.js
+     CPP_SOURCES
+         backend.cpp
++        iconrendersize.cpp
+         itemorder.h
+         smartlauncherbackend.cpp
+         smartlauncheritem.cpp
+@@ -72,6 +73,7 @@ target_link_libraries(org.kde.plasma.taskmanager PRIVATE
+                       Plasma::ActivitiesStats
+                       KF6::ConfigGui
+                       KF6::GlobalAccel
++                      KF6::IconThemes # KIconLoader (IconRenderSize)
+                       KF6::I18n
+                       KF6::KIOCore
+                       KF6::KIOGui
+diff --git a/applets/taskmanager/iconrendersize.cpp b/applets/taskmanager/iconrendersize.cpp
+new file mode 100644
+index 0000000..9b8a082
+--- /dev/null
++++ b/applets/taskmanager/iconrendersize.cpp
+@@ -0,0 +1,134 @@
++/*
++    SPDX-FileCopyrightText: 2026 Kinea contributors
++    SPDX-License-Identifier: GPL-2.0-or-later
++*/
++
++#include "iconrendersize.h"
++
++#include <KIconLoader>
++
++#include <QHash>
++#include <QIcon>
++#include <QImageReader>
++#include <QUrl>
++
++#include <algorithm>
++
++namespace
++{
++QIcon iconFromSource(const QVariant &source)
++{
++    if (source.metaType() == QMetaType::fromType<QIcon>()) {
++        return source.value<QIcon>();
++    }
++    if (source.metaType() == QMetaType::fromType<QUrl>()) {
++        const QUrl url = source.toUrl();
++        return url.isLocalFile() ? QIcon(url.toLocalFile()) : QIcon::fromTheme(url.toString());
++    }
++    const QString name = source.toString();
++    if (name.isEmpty()) {
++        return {};
++    }
++    return name.startsWith(QLatin1Char('/')) ? QIcon(name) : QIcon::fromTheme(name);
++}
++
++// The pixel sizes an icon's raster files have, sorted; empty when it is
++// scalable (SVG) or nothing is known.
++QList<int> rasterSizes(const QIcon &icon)
++{
++    QList<int> sizes;
++    const QString name = icon.name();
++    if (!name.isEmpty()) {
++        // A theme icon: the files the icon loader picks for the usual sizes
++        // (cached per theme and icon).
++        static QHash<QString, QList<int>> cache;
++        const QString key = QIcon::themeName() + QLatin1Char('|') + name;
++        const auto it = cache.constFind(key);
++        if (it != cache.constEnd()) {
++            return *it;
++        }
++        for (int s : {16, 22, 24, 32, 48, 64, 96, 128, 256, 512}) {
++            const QString path = KIconLoader::global()->iconPath(name, -s, true);
++            if (path.isEmpty()) {
++                continue;
++            }
++            if (path.endsWith(QLatin1String(".svg")) || path.endsWith(QLatin1String(".svgz"))) {
++                sizes.clear();
++                break;
++            }
++            const int w = QImageReader(path).size().width();
++            if (w > 0 && !sizes.contains(w)) {
++                sizes.append(w);
++            }
++        }
++        std::sort(sizes.begin(), sizes.end());
++        cache.insert(key, sizes);
++        return sizes;
++    }
++    // Other icons (from a window or a file): their pixmaps.
++    for (const QSize &s : icon.availableSizes()) {
++        if (s.width() > 0 && !sizes.contains(s.width())) {
++            sizes.append(s.width());
++        }
++    }
++    std::sort(sizes.begin(), sizes.end());
++    return sizes;
++}
++}
++
++IconRenderSize::IconRenderSize(QObject *parent)
++    : QObject(parent)
++{
++}
++
++QVariant IconRenderSize::source() const
++{
++    return m_source;
++}
++
++void IconRenderSize::setSource(const QVariant &source)
++{
++    if (m_source == source) {
++        return;
++    }
++    m_source = source;
++    Q_EMIT sourceChanged();
++    update();
++}
++
++int IconRenderSize::size() const
++{
++    return m_size;
++}
++
++void IconRenderSize::setSize(int size)
++{
++    if (m_size == size) {
++        return;
++    }
++    m_size = size;
++    Q_EMIT sizeChanged();
++    update();
++}
++
++int IconRenderSize::renderSize() const
++{
++    return m_renderSize;
++}
++
++void IconRenderSize::update()
++{
++    int render = m_size;
++    const QIcon icon = iconFromSource(m_source);
++    if (!icon.isNull() && m_size > 0) {
++        const QList<int> sizes = rasterSizes(icon);
++        if (!sizes.isEmpty()) {
++            const auto bigger = std::lower_bound(sizes.cbegin(), sizes.cend(), m_size);
++            render = bigger != sizes.cend() ? *bigger : sizes.last();
++        }
++    }
++    if (render != m_renderSize) {
++        m_renderSize = render;
++        Q_EMIT renderSizeChanged();
++    }
++}
+diff --git a/applets/taskmanager/iconrendersize.h b/applets/taskmanager/iconrendersize.h
+new file mode 100644
+index 0000000..6223c1e
+--- /dev/null
++++ b/applets/taskmanager/iconrendersize.h
+@@ -0,0 +1,58 @@
++/*
++    SPDX-FileCopyrightText: 2026 Kinea contributors
++    SPDX-License-Identifier: GPL-2.0-or-later
++*/
++
++#pragma once
++
++#include <QObject>
++#include <QVariant>
++#include <qqmlregistration.h>
++
++/*
++ * The pixel size to draw an icon at, so it can be shown at any size without
++ * being scaled up: task icons follow the panel's size continuously instead
++ * of snapping to the standard icon sizes.
++ *
++ * Scalable (SVG) icons are drawn at the wanted size. Raster icons are drawn
++ * at the smallest size their files have that is at least the wanted size
++ * (the item is then scaled down to the wanted size), or at their largest
++ * size if none is that big (the icon is then shown smaller, not blurred by
++ * scaling up). For theme icons the sizes are those of the files KIconLoader
++ * picks (KIconEngine reports a fixed list for every icon); for other icons
++ * (from a window or a file) those of their pixmaps.
++ */
++class IconRenderSize : public QObject
++{
++    Q_OBJECT
++    QML_ELEMENT
++
++    // The icon: a QIcon, a theme icon name or a file path/URL.
++    Q_PROPERTY(QVariant source READ source WRITE setSource NOTIFY sourceChanged)
++    // The size it is shown at, in device pixels.
++    Q_PROPERTY(int size READ size WRITE setSize NOTIFY sizeChanged)
++    // The size to draw it at, in device pixels: size, or a bigger size of its
++    // files, or (no file that big) its largest one.
++    Q_PROPERTY(int renderSize READ renderSize NOTIFY renderSizeChanged)
++
++public:
++    explicit IconRenderSize(QObject *parent = nullptr);
++
++    QVariant source() const;
++    void setSource(const QVariant &source);
++    int size() const;
++    void setSize(int size);
++    int renderSize() const;
++
++Q_SIGNALS:
++    void sourceChanged();
++    void sizeChanged();
++    void renderSizeChanged();
++
++private:
++    void update();
++
++    QVariant m_source;
++    int m_size = 0;
++    int m_renderSize = 0;
++};
+diff --git a/applets/taskmanager/qml/Task.qml b/applets/taskmanager/qml/Task.qml
+index 1abadab..8d04e9b 100644
+--- a/applets/taskmanager/qml/Task.qml
++++ b/applets/taskmanager/qml/Task.qml
+@@ -1124,12 +1124,50 @@ PlasmaCore.ToolTipArea {
+         Kirigami.Icon {
+             id: icon
+ 
+-            anchors.fill: parent
++            // Kinea setting "Smooth icon sizes" (Kinea.Settings.smoothIconSizes):
++            // the icon follows the panel's thickness, minus the task's margins
++            // across it, times a factor, in whole device pixels, instead of
++            // snapping to the standard icon sizes (stock: 22 px icons in a
++            // 46 px panel, 32 px from 48 px, 48 px from 64 px; and 16 px at
++            // 32-36 px but 22 px at 28-30 px, as stock shrinks the margins only
++            // below a 16 px box). The margins count for at most a third of
++            // the thickness, so the size grows evenly with it and matches
++            // stock where stock fills the box (Breeze: 48, 64, 80 px).
++            // Every icon gets the same size, so it looks as its designer made
++            // it. It is drawn at a size its files have (IconRenderSize) and
++            // scaled down to its size, never up: an icon without a file that
++            // big is shown at its largest size.
++            readonly property bool smoothSize: Kinea.Settings.smoothIconSizes && !task.inPopup
++            readonly property real dpr: Screen.devicePixelRatio
++            readonly property real thickness: tasksRoot.vertical ? task.width : task.height
++            readonly property real thicknessMargins: tasksRoot.vertical ? taskFrame.margins.left + taskFrame.margins.right
++                                                                        : taskFrame.margins.top + taskFrame.margins.bottom
++            // In device pixels.
++            readonly property int wantedSize: Math.max(1, Math.round((thickness - Math.min(thicknessMargins, thickness / 3))
++                                                                     * Kinea.Settings.smoothIconSizeFactor * dpr))
++            readonly property int shownSize: Math.min(wantedSize, renderSize.renderSize || wantedSize)
++            // Its size on screen, in logical pixels (the item is drawn at its
++            // render size and scaled).
++            readonly property real visualSize: smoothSize ? shownSize / dpr : Math.min(width, height)
++
++            width: smoothSize ? (renderSize.renderSize || wantedSize) / dpr : parent.width
++            height: smoothSize ? width : parent.height
++            scale: smoothSize ? shownSize / (renderSize.renderSize || wantedSize) : 1
++            // Centred; the visible edges on device pixels.
++            x: smoothSize ? Math.round((parent.width - visualSize) / 2 * dpr) / dpr - width * (1 - scale) / 2 : 0
++            y: smoothSize ? Math.round((parent.height - visualSize) / 2 * dpr) / dpr - height * (1 - scale) / 2 : 0
++            roundToIconSize: !smoothSize
+ 
+             active: task.highlighted
+             enabled: true
+ 
+             source: task.model.decoration
++
++            TaskManagerApplet.IconRenderSize {
++                id: renderSize
++                source: icon.smoothSize ? task.model.decoration : ""
++                size: icon.wantedSize
++            }
+         }
+ 
+         states: [
+diff --git a/applets/taskmanager/qml/TaskBadgeOverlay.qml b/applets/taskmanager/qml/TaskBadgeOverlay.qml
+index 4dfada9..bb238df 100644
+--- a/applets/taskmanager/qml/TaskBadgeOverlay.qml
++++ b/applets/taskmanager/qml/TaskBadgeOverlay.qml
+@@ -12,9 +12,7 @@ import org.kde.plasma.plasmoid
+ Item {
+     id: root
+ 
+-    readonly property bool verySmallIcon:
+-        icon.width < Kirigami.Units.iconSizes.smallMedium ||
+-        icon.height < Kirigami.Units.iconSizes.smallMedium
++    readonly property bool verySmallIcon: icon.visualSize < Kirigami.Units.iconSizes.smallMedium
+     readonly property bool shiftBadgeDown: (Plasmoid.pluginName === "org.kde.plasma.icontasks") && task.audioStreamIcon !== null
+     readonly property int badgeMaskY: shiftBadgeDown ? root.height - badgeRect.height : 0
+     readonly property int offset: Math.round(Math.max(Kirigami.Units.smallSpacing / 2, badgeMask.width / 32))
+@@ -26,7 +24,7 @@ Item {
+     readonly property real smallestFractionOfSmallFontSize: 0.75
+     // If the actual height is less, scale the font down. If it's greater, scale it up.
+     readonly property int iconSizeForDefaultFontSize: Kirigami.Units.iconSizes.large
+-    readonly property real badgeScaleFactor: Math.max(smallestFractionOfSmallFontSize, icon.height / iconSizeForDefaultFontSize)
++    readonly property real badgeScaleFactor: Math.max(smallestFractionOfSmallFontSize, icon.visualSize / iconSizeForDefaultFontSize)
+ 
+     Item {
+         id: badgeMask
+@@ -57,6 +55,16 @@ Item {
+     ShaderEffectSource {
+         id: iconShaderSource
+         sourceItem: icon
++        // An icon with Kinea's smooth icon sizes is drawn at another size
++        // than this box, scaled and centred in it: capture the box's area
++        // around it in the icon's own (unscaled) coordinates, or the shader
++        // (which fills the box) stretches it. Otherwise the icon fills the
++        // box: whole item.
++        sourceRect: icon.smoothSize
++            ? Qt.rect(-(icon.x + icon.width * (1 - icon.scale) / 2) / icon.scale,
++                      -(icon.y + icon.height * (1 - icon.scale) / 2) / icon.scale,
++                      root.width / icon.scale, root.height / icon.scale)
++            : Qt.rect(0, 0, 0, 0)
+         hideSource: GraphicsInfo.api !== GraphicsInfo.Software
+     }
+ 
+-- 
+2.55.0
+

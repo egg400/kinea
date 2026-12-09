@@ -1,4 +1,4 @@
-From ce227fe58bee059cad028ae7260de20d9c6d376e Mon Sep 17 00:00:00 2001
+From 44ea4852c84d64ee7e3eaf835138ffead39239d6 Mon Sep 17 00:00:00 2001
 From: egg400 <156111195+egg400@users.noreply.github.com>
 Date: Wed, 18 Nov 2026 15:39:44 +0100
 Subject: [PATCH 03/11] systemtray: show the popup frame first, then fade the
@@ -6,15 +6,15 @@ Subject: [PATCH 03/11] systemtray: show the popup frame first, then fade the
 
 Preloaded applet content is kept out of the popup window until it is first shown, and the grid of hidden items only gets its model when it is first shown, so the tray's first open no longer lays out every preloaded applet or creates a delegate for every hidden item. When the popup opens with an applet whose content was never shown, or with the hidden items grid not yet populated, that content is put in after the popup's second frame and fades in; in an open popup, content shown for the first time fades in instead of sliding.
 ---
- .../systemtray/qml/ExpandedRepresentation.qml | 33 +++++++++
+ .../systemtray/qml/ExpandedRepresentation.qml | 37 ++++++++++
  applets/systemtray/qml/HiddenItemsView.qml    | 11 ++-
  applets/systemtray/qml/PlasmoidItem.qml       | 11 ++-
  .../qml/PlasmoidPopupsContainer.qml           | 69 ++++++++++++++++++-
  applets/systemtray/qml/main.qml               | 27 ++++++++
- 5 files changed, 144 insertions(+), 7 deletions(-)
+ 5 files changed, 148 insertions(+), 7 deletions(-)
 
 diff --git a/applets/systemtray/qml/ExpandedRepresentation.qml b/applets/systemtray/qml/ExpandedRepresentation.qml
-index 12ba837..81dc23a 100644
+index 12ba837..0fa9393 100644
 --- a/applets/systemtray/qml/ExpandedRepresentation.qml
 +++ b/applets/systemtray/qml/ExpandedRepresentation.qml
 @@ -24,6 +24,36 @@ Item {
@@ -54,11 +54,15 @@ index 12ba837..81dc23a 100644
      // Header
      PlasmaExtras.PlasmoidHeading {
          id: plasmoidHeading
-@@ -279,6 +309,9 @@ Item {
+@@ -279,6 +309,13 @@ Item {
              KeyNavigation.up: pinButton
  
              onVisibleChanged: {
-+                if (visible && !populated && dialog.visible && dialog.contentStage === 0) {
++                // Only while the tray is expanded: when the popup closes, the
++                // active applet is cleared (showing this view) before the
++                // popup's visible follows, and populating it then left the
++                // layout of every hidden item for the next open (~30 ms).
++                if (visible && !populated && dialog.visible && systemTrayState.expanded && dialog.contentStage === 0) {
 +                    populated = true;
 +                }
                  if (visible) {

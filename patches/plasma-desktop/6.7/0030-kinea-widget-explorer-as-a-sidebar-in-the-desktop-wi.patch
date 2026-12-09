@@ -1,0 +1,409 @@
+From 0a8804fcd4f2456638ae0c509325a36775e1b40a Mon Sep 17 00:00:00 2001
+From: egg400 <156111195+egg400@users.noreply.github.com>
+Date: Mon, 7 Dec 2026 17:07:51 +0100
+Subject: [PATCH 30/34] kinea: widget explorer as a sidebar in the desktop
+ window
+
+Kinea setting "Edit mode: widgets sidebar" (experimental,
+Kinea.Settings.editModeSidebar, key EditModeSidebar, default off).
+
+"Add or Manage Widgets" in edit mode opens the widget explorer as a sidebar
+inside the desktop's own window, instead of a PlasmaCore.Dialog window of
+its own. A new window had to be created and exposed right as the zoomed
+desktop made room for it, which blocked the GUI thread for 30 to 50 ms a
+few times; the desktop drew 0 to 2 frames of its 200 ms zoom, and the first
+opening after a Plasma start took half a second. In the same window, the
+sidebar's slide and the desktop's zoom run on one animation clock and draw
+every frame.
+
+- The sidebar (Desktop.qml's explorerSidebar) has the dialog's frame and
+  shadow, without the border on the screen edge side, and offers what
+  WidgetExplorer.qml used from the dialog (margins, active,
+  requestActivate(), hideOnWindowDeactivate). It opens on the right for a
+  panel on the right edge, and in right-to-left layouts.
+- The desktop makes room for it as soon as it opens, so both move
+  together. The page loads once the slide and the zoom have finished and
+  their last frame is drawn (loading it takes the GUI thread for 60 ms or
+  more, a third of a second or more the first time), and fades in.
+- It closes on Escape (as before: the first clears the search), on a press
+  anywhere else (the press still goes through), and when the window loses
+  focus; edit mode stays on. It also closes when edit mode ends some other
+  way (the stock dialog stays open then). Dragging a widget out of it dims
+  the whole sidebar once.
+- In the sidebar, the page's scroll bar is known as soon as the model is
+  set, so the grid doesn't narrow for it while it fades in.
+- DesktopEditMode.qml says when its zoom runs (zooming).
+
+With the setting off, the widget explorer is the stock dialog; turning it
+off closes an open sidebar.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ .../contents/explorer/WidgetExplorer.qml      |  21 +-
+ desktoppackage/contents/views/Desktop.qml     | 236 +++++++++++++++++-
+ .../contents/views/DesktopEditMode.qml        |   3 +
+ 3 files changed, 248 insertions(+), 12 deletions(-)
+
+diff --git a/desktoppackage/contents/explorer/WidgetExplorer.qml b/desktoppackage/contents/explorer/WidgetExplorer.qml
+index 43d98f6..6bc7cfa 100644
+--- a/desktoppackage/contents/explorer/WidgetExplorer.qml
++++ b/desktoppackage/contents/explorer/WidgetExplorer.qml
+@@ -25,13 +25,17 @@ PC3.Page {
+     width: Math.max(heading.paintedWidth, Kirigami.Units.iconSizes.enormous * 3 + Kirigami.Units.smallSpacing * 4 + Kirigami.Units.gridUnit * 5)
+     height: 800//Screen.height
+ 
+-    opacity: draggingWidget ? 0.3 : 1
++    // Kinea: in the sidebar, the sidebar dims as a whole (with its frame).
++    opacity: draggingWidget && !inSidebar ? 0.3 : 1
+ 
+     readonly property int contentMargins: Kirigami.Units.largeSpacing
+ 
+     property QtObject containment
+ 
+-    property PlasmaCore.Dialog sidePanel
++    // Kinea: the dialog, or the sidebar in the desktop window (Desktop.qml's
++    // explorerSidebar, Kinea setting "Edit mode: widgets sidebar").
++    property QtObject sidePanel
++    property bool inSidebar: false
+ 
+     //external drop events can cause a raise event causing us to lose focus and
+     //therefore get deleted whilst we are still in a drag exec()
+@@ -60,7 +64,7 @@ PC3.Page {
+     signal closed()
+ 
+     PlasmaCore.EdgeEventForwarder {
+-        window: main.Window.window
++        window: main.inSidebar ? null : main.Window.window
+         activeEdges: Qt.TopEdge
+         margins.top: Kirigami.Units.gridUnit
+     }
+@@ -75,7 +79,8 @@ PC3.Page {
+     }
+ 
+     onVisibleChanged: {
+-        if (!visible) {
++        // Kinea: the sidebar stays in edit mode when it closes.
++        if (!visible && !inSidebar) {
+             KWindowSystem.showingDesktop = false
+         }
+     }
+@@ -289,9 +294,17 @@ PC3.Page {
+         // A delayed binding gives some extra time, it'll come to a stop as there's only one scroll bar
+         property bool scrollBarVisible
+         Binding on scrollBarVisible {
++            when: !main.inSidebar
+             value: list.contentHeight > scrollView.height
+             delayed: true
+         }
++        // Kinea: in the sidebar, known as soon as the model is set (three
++        // columns of a fixed height), so the grid doesn't narrow for the
++        // scroll bar while it fades in.
++        Binding on scrollBarVisible {
++            when: main.inSidebar
++            value: Math.ceil(list.count / 3) * list.cellHeight + list.topMargin + list.bottomMargin > scrollView.height
++        }
+ 
+         PC3.ScrollBar.horizontal.policy: PC3.ScrollBar.AlwaysOff
+         PC3.ScrollBar.vertical.visible: scrollBarVisible
+diff --git a/desktoppackage/contents/views/Desktop.qml b/desktoppackage/contents/views/Desktop.qml
+index a69c2ca..3adf071 100644
+--- a/desktoppackage/contents/views/Desktop.qml
++++ b/desktoppackage/contents/views/Desktop.qml
+@@ -13,6 +13,8 @@ import org.kde.plasma.activityswitcher as ActivitySwitcher
+ import "../activitymanager"
+ import "../explorer"
+ import org.kde.kirigami as Kirigami
++import org.kde.ksvg as KSvg
++import org.eggnos.kinea as Kinea
+ 
+ Item {
+     id: root
+@@ -38,10 +40,22 @@ Item {
+         }
+     }
+ 
++    // Kinea setting "Edit mode: widgets sidebar"
++    // (Kinea.Settings.editModeSidebar): the widget explorer is a sidebar
++    // inside this window (explorerSidebar), not a window of its own: no new
++    // window to create and expose (which blocked the GUI thread for 30 to
++    // 50 ms a few times, right as the desktop made room for it), and its
++    // slide and the desktop's zoom run on one animation clock.
+     function toggleWidgetExplorer(containment) {
+-
+-        if (sidePanelStack.state === "widgetExplorer") {
++        if (explorerSidebar.open) {
++            explorerSidebar.close();
++        } else if (sidePanelStack.state === "widgetExplorer") {
+             sidePanelStack.state = "closed";
++        } else if (Kinea.Settings.editModeSidebar) {
++            if (sidePanelStack.state !== "closed") {
++                sidePanelStack.state = "closed";
++            }
++            explorerSidebar.openFor(containment);
+         } else {
+             sidePanelStack.state = "widgetExplorer";
+             sidePanelStack.setSource(Qt.resolvedUrl("../explorer/WidgetExplorer.qml"), {
+@@ -82,11 +96,14 @@ Item {
+             screenRect = Qt.rect(Math.max(screenRect.x, panelConfigRect.x + panelConfigRect.width), screenRect.y, screenRect.width - diff, screenRect.height);
+         }
+ 
+-        if (sidePanel.visible) {
+-            if (sidePanel.sideBarOnRightEdge) {
+-                screenRect = Qt.rect(screenRect.x, screenRect.y, screenRect.width - sidePanel.width, screenRect.height);
++        // Kinea: the explorer sidebar takes its room as soon as it opens,
++        // so the desktop and the sidebar move together.
++        const side = explorerSidebar.open ? explorerSidebar : (sidePanel.visible ? sidePanel : null);
++        if (side) {
++            if (side.sideBarOnRightEdge) {
++                screenRect = Qt.rect(screenRect.x, screenRect.y, screenRect.width - side.width, screenRect.height);
+             } else {
+-                screenRect = Qt.rect(screenRect.x + sidePanel.width, screenRect.y, screenRect.width - sidePanel.width, screenRect.height);
++                screenRect = Qt.rect(screenRect.x + side.width, screenRect.y, screenRect.width - side.width, screenRect.height);
+             }
+         }
+         return screenRect;
+@@ -108,7 +125,7 @@ Item {
+         y: editModeLoader.item ? editModeLoader.item.centerY - height / 2 : 0
+         width: root.width
+         height: root.height
+-        readonly property real extraScale: desktop.configuredPanel || sidePanel.visible ? 0.95 : 0.9
++        readonly property real extraScale: desktop.configuredPanel || sidePanel.visible || explorerSidebar.open ? 0.95 : 0.9
+         property real scaleFactor: Math.min(editModeRect.width / root.width, editModeRect.height / root.height) * extraScale
+         scale: containment?.plasmoid.corona.editMode ? scaleFactor : 1
+     }
+@@ -180,7 +197,7 @@ Item {
+             }
+             applets = [];
+ 
+-            if (sidePanelStack.state !== "widgetExplorer" && widgetExplorer) {
++            if (sidePanelStack.state !== "widgetExplorer" && !explorerSidebar.open && widgetExplorer) {
+                 widgetExplorer.destroy();
+                 widgetExplorer = null;
+             }
+@@ -190,6 +207,209 @@ Item {
+         onTriggered: uninstall()
+     }
+ 
++    // Kinea: closes the explorer sidebar on a press anywhere else, as the
++    // dialog closed when the desktop took focus; the press still goes on
++    // to what is under it.
++    MouseArea {
++        anchors.fill: parent
++        z: explorerSidebar.z - 1
++        enabled: explorerSidebar.open && explorerSidebar.hideOnWindowDeactivate
++        onPressed: mouse => {
++            mouse.accepted = false;
++            explorerSidebar.close();
++        }
++    }
++
++    // Kinea: the widget explorer's sidebar, in this window (see
++    // toggleWidgetExplorer). It offers what WidgetExplorer.qml used from
++    // the dialog it replaces: margins, active, requestActivate(),
++    // hideOnWindowDeactivate.
++    Item {
++        id: explorerSidebar
++
++        property bool open: false
++        // The containment it was opened for (a panel's, or this one's).
++        property QtObject explorerContainment: null
++        property bool hideOnWindowDeactivate: true
++
++        readonly property rect area: desktop.strictAvailableScreenRect
++        readonly property bool sideBarOnRightEdge: (explorerContainment
++                                                    && explorerContainment !== root.containment?.plasmoid
++                                                    && explorerContainment.location == PlasmaCore.Types.RightEdge)
++                                                   || Application.layoutDirection === Qt.RightToLeft
++        readonly property var margins: background.margins
++        readonly property bool active: Window.active
++        function requestActivate(): void {
++            Window.window.requestActivate();
++        }
++
++        // WidgetExplorer.qml's width (its heading is narrower).
++        readonly property int pageWidth: Kirigami.Units.iconSizes.enormous * 3 + Kirigami.Units.smallSpacing * 4 + Kirigami.Units.gridUnit * 5
++        width: pageWidth + background.margins.left + background.margins.right
++        y: area.y
++        height: area.height
++        z: 100
++        readonly property real openX: sideBarOnRightEdge ? area.x + area.width - width : area.x
++        readonly property real closedX: sideBarOnRightEdge ? area.x + area.width : area.x - width
++        x: open ? openX : closedX
++        // Slides only while it opens or closes (switched on and off here,
++        // not bound): not when the free screen area changes, or the sidebar
++        // changes sides, out of sight.
++        Behavior on x {
++            id: slideBehavior
++            enabled: false
++            NumberAnimation {
++                id: slideAnim
++                // The same as the desktop's zoom (DesktopEditMode.qml), so
++                // both move together.
++                duration: Kirigami.Units.longDuration
++                easing.type: Easing.InOutQuad
++                onRunningChanged: {
++                    if (!running) {
++                        slideBehavior.enabled = false;
++                    }
++                    explorerSidebar.slideDone();
++                }
++            }
++        }
++        visible: open || slideAnim.running || explorerLoader.item !== null
++        // Dimmed while a widget is dragged out of it, as the dialog's page
++        // was (the page leaves the dimming to the sidebar).
++        opacity: explorerLoader.item?.draggingWidget ? 0.3 : 1
++
++        // Turning the setting off closes it.
++        readonly property bool enabledInSettings: Kinea.Settings.editModeSidebar
++        onEnabledInSettingsChanged: {
++            if (!enabledInSettings && open) {
++                close();
++            }
++        }
++        // So does edit mode ending some other way than through the sidebar
++        // (it ends when "show desktop" does, when no Plasma window has focus,
++        // or when set over D-Bus); the desktop zooms back at the same time.
++        readonly property bool inEditMode: root.containment?.plasmoid.corona.editMode ?? false
++        onInEditModeChanged: {
++            if (!inEditMode && open) {
++                close();
++            }
++        }
++
++        function openFor(containment): void {
++            explorerContainment = containment;
++            slideBehavior.enabled = !open;
++            open = true;
++            requestActivate();
++            slideDone();
++        }
++        function close(): void {
++            slideBehavior.enabled = open;
++            open = false;
++            slideDone();
++        }
++        // The page loads once the sidebar and the zoomed desktop are in
++        // place and their last frame is drawn (loading it takes the GUI
++        // thread for 60 ms or more, the first time after Plasma starts a
++        // third of a second or more, which would hold up that frame), and
++        // is unloaded once the sidebar is out of sight.
++        function slideDone(): void {
++            if (slideAnim.running || (editModeLoader.item?.zooming ?? false)) {
++                return;
++            }
++            if (open && explorerLoader.status === Loader.Null) {
++                if (!pageLoadDelay.running) {
++                    pageLoadDelay.restart();
++                }
++            } else if (!open) {
++                pageLoadDelay.stop();
++                if (explorerLoader.status !== Loader.Null) {
++                    explorerLoader.source = "";
++                    explorerContainment = null;
++                    hideOnWindowDeactivate = true;
++                }
++            }
++        }
++        FrameAnimation {
++            id: pageLoadDelay
++            onTriggered: {
++                if (currentFrame < 2) {
++                    return;
++                }
++                stop();
++                if (explorerSidebar.open && explorerLoader.status === Loader.Null) {
++                    explorerLoader.setSource(Qt.resolvedUrl("../explorer/WidgetExplorer.qml"), {
++                        containment: explorerSidebar.explorerContainment,
++                        sidePanel: explorerSidebar,
++                        inSidebar: true,
++                    });
++                }
++            }
++        }
++
++        Connections {
++            target: editModeLoader.item
++            function onZoomingChanged(): void {
++                explorerSidebar.slideDone();
++            }
++        }
++
++        // Closes when the window loses focus, as the dialog did.
++        readonly property bool windowActive: Window.active
++        onWindowActiveChanged: {
++            if (!windowActive && open && hideOnWindowDeactivate) {
++                close();
++            }
++        }
++
++        // The dialog's look: its frame without the border on the screen
++        // edge side, and its shadow.
++        KSvg.FrameSvgItem {
++            id: shadow
++            imagePath: "dialogs/background"
++            prefix: "shadow"
++            anchors {
++                fill: background
++                leftMargin: -margins.left
++                topMargin: -margins.top
++                rightMargin: -margins.right
++                bottomMargin: -margins.bottom
++            }
++        }
++        KSvg.FrameSvgItem {
++            id: background
++            anchors.fill: parent
++            imagePath: "dialogs/background"
++            enabledBorders: explorerSidebar.sideBarOnRightEdge
++                ? (KSvg.FrameSvg.TopBorder | KSvg.FrameSvg.BottomBorder | KSvg.FrameSvg.LeftBorder)
++                : (KSvg.FrameSvg.TopBorder | KSvg.FrameSvg.BottomBorder | KSvg.FrameSvg.RightBorder)
++        }
++        // Presses on the sidebar stay in it.
++        MouseArea {
++            anchors.fill: parent
++        }
++
++        Loader {
++            id: explorerLoader
++            asynchronous: true
++            x: background.margins.left
++            y: background.margins.top
++            width: explorerSidebar.pageWidth
++            height: explorerSidebar.height - background.margins.top - background.margins.bottom
++            opacity: status === Loader.Ready ? 1 : 0
++            Behavior on opacity {
++                enabled: explorerLoader.status === Loader.Ready
++                OpacityAnimator {
++                    duration: Kirigami.Units.longDuration
++                    easing.type: Easing.OutCubic
++                }
++            }
++            onLoaded: {
++                item.closed.connect(() => explorerSidebar.close());
++                explorerSidebar.hideOnWindowDeactivate = Qt.binding(() => !(explorerLoader.item?.preventWindowHide ?? false));
++                explorerSidebar.requestActivate();
++            }
++        }
++    }
++
+     PlasmaCore.Dialog {
+         id: sidePanel
+ 
+diff --git a/desktoppackage/contents/views/DesktopEditMode.qml b/desktoppackage/contents/views/DesktopEditMode.qml
+index fd643d9..7e155d3 100644
+--- a/desktoppackage/contents/views/DesktopEditMode.qml
++++ b/desktoppackage/contents/views/DesktopEditMode.qml
+@@ -23,6 +23,9 @@ Item {
+     property real roundedRootHeight: Math.round(root.height)
+ 
+     property bool open: false
++    // Kinea: the explorer sidebar (Desktop.qml) loads its page once the
++    // zoom has finished.
++    readonly property bool zooming: xAnim.running
+     Component.onCompleted: {
+         open = Qt.binding(() => {return containment.plasmoid.corona.editMode})
+     }
+-- 
+2.55.0
+

@@ -1,4 +1,4 @@
-From 8bb55e7a766dcf1e4d31b960627711d8377bbe0a Mon Sep 17 00:00:00 2001
+From 288da302b8ddc3ca4553db2218e41a3d1008d300 Mon Sep 17 00:00:00 2001
 From: egg400 <156111195+egg400@users.noreply.github.com>
 Date: Sat, 5 Dec 2026 18:25:36 +0100
 Subject: [PATCH 09/11] kinea: keep the system tray popup clear of every panel

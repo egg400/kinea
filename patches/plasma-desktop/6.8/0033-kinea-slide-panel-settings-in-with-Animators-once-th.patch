@@ -1,0 +1,405 @@
+From db4a9ebc0738efaf0ba68cc007a259ecbdf72261 Mon Sep 17 00:00:00 2001
+From: egg400 <156111195+egg400@users.noreply.github.com>
+Date: Wed, 9 Dec 2026 14:10:12 +0100
+Subject: [PATCH 33/34] kinea: slide panel settings in with Animators once the
+ page is measured
+
+Panel settings shown in the desktop window (Kinea setting "Edit mode:
+panel settings in the desktop") slid in one frame after the page arrived,
+measured then, and showed the content only after the slide had settled.
+The page lays itself out over its first frames, so its size could still
+change after it was measured.
+
+Now the frame waits until the page's size is the same two frames in a
+row (at most 12 frames), hidden, and then slides in from behind the panel
+with X/Y Animators, which keep moving on the render thread if the GUI
+thread is busy. The content fades in as the slide starts (after the edit
+mode zoom when the settings open with edit mode), and the desktop makes
+room at the same time. The frame follows the page's size while open.
+
+Plasma's own panel settings window, which stays empty, got its borders
+back each time Plasma placed it (PopupPlasmaWindow::updateBorders turns
+all borders on for windows with a margin), and with them a background
+margin, a shadow and blur: a small square on screen. Its borders stay
+off now.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ .../configuration/PanelConfiguration.qml      |  13 +
+ desktoppackage/contents/views/Desktop.qml     | 249 ++++++++++++------
+ 2 files changed, 176 insertions(+), 86 deletions(-)
+
+diff --git a/desktoppackage/contents/configuration/PanelConfiguration.qml b/desktoppackage/contents/configuration/PanelConfiguration.qml
+index 22ed7d1..181013e 100644
+--- a/desktoppackage/contents/configuration/PanelConfiguration.qml
++++ b/desktoppackage/contents/configuration/PanelConfiguration.qml
+@@ -63,6 +63,19 @@ ColumnLayout {
+         EditModeHandoff.panelSettingsContent = desktopContent;
+     }
+ 
++    // Plasma turns the window's borders back on whenever it places the
++    // window (PopupPlasmaWindow::updateBorders, as the window has a margin);
++    // with them it would get a background margin, a shadow and blur behind
++    // it: a small square on screen. It stays without.
++    Connections {
++        target: dialogRoot.inDesktop ? panelConfiguration : null
++        function onBordersChanged(): void {
++            if (panelConfiguration.borders !== 0) {
++                panelConfiguration.borders = 0;
++            }
++        }
++    }
++
+     property Item panelRuler: Ruler {
+         id: ruler
+ 
+diff --git a/desktoppackage/contents/views/Desktop.qml b/desktoppackage/contents/views/Desktop.qml
+index 6815f7d..e121d29 100644
+--- a/desktoppackage/contents/views/Desktop.qml
++++ b/desktoppackage/contents/views/Desktop.qml
+@@ -85,7 +85,7 @@ Item {
+ 
+         // Kinea: panel settings shown in this window (panelSettings) take
+         // their room as soon as they open; their own (empty) window none.
+-        if (panelSettings.open) {
++        if (panelSettings.roomTaken) {
+             panelConfigRect = panelSettings.openRect;
+         } else if (containment.plasmoid.corona.panelBeingConfigured
+             && containment.plasmoid.corona.panelBeingConfigured.screenToFollow === desktop.screenToFollow
+@@ -434,23 +434,34 @@ Item {
+     // this window (see kinea/EditModeHandoff.qml), where Plasma would show
+     // their window: along the panel, at its configure button (horizontal
+     // panels) or its middle (vertical ones), within the free screen area.
+-    // They slide in from behind the panel while the desktop makes room for
+-    // them, on one animation clock; the content shows once both are in
+-    // place (its first frame takes 50 ms or more), and fades in.
++    //
++    // Plasma builds the page when the settings open; it lays itself out
++    // over its first frames. The frame waits until the page's size has
++    // settled (so it always fits it), then slides in from behind the panel
++    // with Animators, which keep moving on the render thread if the GUI
++    // thread is busy, while the content fades in and the desktop makes room
++    // for the settings. Opened with edit mode, the content waits for the
++    // edit mode zoom (its first frame would hold the zoom up). The frame
++    // follows the page's size while open.
+     Item {
+         id: panelSettings
+ 
+         readonly property QtObject panelView: EditModeHandoff.panelSettingsPanel
+         readonly property Item content: panelView && panelView.screenToFollow === desktop.screenToFollow
+             ? EditModeHandoff.panelSettingsContent : null
++        // The frame is out (or on its way).
+         property bool open: false
++        // The desktop makes room for the settings (editModeRect).
++        property bool roomTaken: false
+         property rect openRect: Qt.rect(0, 0, 0, 0)
+         // Where the frame is: at openRect, or on its way there while the
+         // settings move aside for the widgets sidebar (place(true)).
+-        property point moveFrom: Qt.point(0, 0)
++        property rect moveFrom: Qt.rect(0, 0, 0, 0)
+         property real moveProgress: 1
+         readonly property real frameX: moveFrom.x + (openRect.x - moveFrom.x) * moveProgress
+         readonly property real frameY: moveFrom.y + (openRect.y - moveFrom.y) * moveProgress
++        readonly property real frameWidth: moveFrom.width + (openRect.width - moveFrom.width) * moveProgress
++        readonly property real frameHeight: moveFrom.height + (openRect.height - moveFrom.height) * moveProgress
+         NumberAnimation {
+             id: settingsMoveAnim
+             target: panelSettings
+@@ -485,7 +496,7 @@ Item {
+         readonly property QtObject ruler: EditModeHandoff.panelSettingsRuler?.Window.window ?? null
+         readonly property int gap: 4 + (ruler?.visible ? Math.min(ruler.width, ruler.height) : 0)
+         onGapChanged: {
+-            if (open) {
++            if (open && content) {
+                 Qt.callLater(place);
+             }
+         }
+@@ -506,17 +517,19 @@ Item {
+             if (content) {
+                 content.parent = settingsContent;
+                 content.anchors.fill = settingsContent;
++                settingsContent.shown = false;
+                 settingsContent.opacity = 0;
+                 settingsShowDelay.stage = 0;
+                 settingsShowDelay.restart();
+             } else {
+                 settingsShowDelay.stop();
+                 settingsContent.shown = false;
+-                open = false;
++                roomTaken = false;
++                slideOut();
+             }
+         }
+-        // Follows the content's size (the page changes with the panel's
+-        // settings).
++        // Follows the content's size while the frame is out (the page
++        // changes with the panel's settings).
+         Connections {
+             target: panelSettings.content
+             function onImplicitWidthChanged(): void {
+@@ -535,13 +548,12 @@ Item {
+             if (!content) {
+                 return;
+             }
+-            const view = panelView;
+-            const window = EditModeHandoff.panelSettingsWindow;
+-            edge = view.location;
+-            const w = content.implicitWidth + settingsBackground.fixedMargins.left + settingsBackground.fixedMargins.right;
+-            const h = content.implicitHeight + settingsBackground.fixedMargins.top + settingsBackground.fixedMargins.bottom;
++            edge = panelView.location;
++            const margins = settingsBackground.fixedMargins;
++            const w = content.implicitWidth + margins.left + margins.right;
++            const h = content.implicitHeight + margins.top + margins.bottom;
+             // Where Plasma centers the window: its visual parent.
+-            const anchor = window?.visualParent ?? null;
++            const anchor = EditModeHandoff.panelSettingsWindow?.visualParent ?? null;
+             let cx = area.x + area.width / 2;
+             let cy = area.y + area.height / 2;
+             if (anchor) {
+@@ -573,8 +585,12 @@ Item {
+                 rx = clampX(cx - w / 2); ry = area.y + area.height - h - gap; break;
+             }
+             const rect = Qt.rect(Math.round(rx), Math.round(ry), Math.round(w), Math.round(h));
++            if (rect.x === openRect.x && rect.y === openRect.y
++                    && rect.width === openRect.width && rect.height === openRect.height) {
++                return;
++            }
+             if ((animate || settingsMoveAnim.running) && open) {
+-                moveFrom = Qt.point(frameX, frameY);
++                moveFrom = Qt.rect(frameX, frameY, frameWidth, frameHeight);
+                 moveProgress = 0;
+                 openRect = rect;
+                 settingsMoveAnim.restart();
+@@ -585,41 +601,99 @@ Item {
+             }
+         }
+ 
+-        // 0 = out of sight behind the panel, 1 = in place.
+-        property real shown: open ? 1 : 0
+-        Behavior on shown {
+-            NumberAnimation {
+-                id: settingsSlideAnim
+-                // The same as the desktop's zoom (DesktopEditMode.qml).
++        // The slide: the frame's offset from openRect toward the panel,
++        // out of sight behind it.
++        function hiddenOffset(): point {
++            switch (edge) {
++            case PlasmaCore.Types.LeftEdge:
++                return Qt.point(-(openRect.x + openRect.width - area.x), 0);
++            case PlasmaCore.Types.RightEdge:
++                return Qt.point(area.x + area.width - openRect.x, 0);
++            case PlasmaCore.Types.TopEdge:
++                return Qt.point(0, -(openRect.y + openRect.height - area.y));
++            default:
++                return Qt.point(0, area.y + area.height - openRect.y);
++            }
++        }
++        function slideIn(): void {
++            const offset = hiddenOffset();
++            open = true;
++            settingsSlideAnim.stop();
++            settingsSlideX.from = offset.x;
++            settingsSlideX.to = 0;
++            settingsSlideY.from = offset.y;
++            settingsSlideY.to = 0;
++            settingsSlideAnim.start();
++        }
++        function slideOut(): void {
++            if (!open) {
++                return;
++            }
++            const offset = hiddenOffset();
++            open = false;
++            settingsSlideAnim.stop();
++            settingsSlideX.from = settingsSlide.x;
++            settingsSlideX.to = offset.x;
++            settingsSlideY.from = settingsSlide.y;
++            settingsSlideY.to = offset.y;
++            settingsSlideAnim.start();
++        }
++        ParallelAnimation {
++            id: settingsSlideAnim
++            // The same as the desktop's zoom (DesktopEditMode.qml).
++            XAnimator {
++                id: settingsSlideX
++                target: settingsSlide
+                 duration: EditModeMotion.duration
+                 easing.type: EditModeMotion.easing
+-                onRunningChanged: settingsSettle.follow(running)
+             }
+-        }
+-        MotionSettle {
+-            id: settingsSettle
+-            onSettledChanged: {
+-                if (settled && panelSettings.open) {
+-                    settingsShowDelay.stage = 1;
+-                    settingsShowDelay.restart();
+-                }
++            YAnimator {
++                id: settingsSlideY
++                target: settingsSlide
++                duration: EditModeMotion.duration
++                easing.type: EditModeMotion.easing
+             }
+         }
+ 
+-        // stage 0: the content's size is known one frame after it arrives;
+-        // stage 1: shows the content two frames after the slide and the zoom
+-        // have settled.
++        // stage 0: waits until the content's size has settled: the same
++        // two frames in a row (at most 12 frames); then the frame slides in
++        // and the desktop makes room; stage 1: the content fades in (after
++        // the edit mode zoom, when the settings opened with it).
+         FrameAnimation {
+             id: settingsShowDelay
+             property int stage: 0
++            property size lastSize: Qt.size(-1, -1)
++            property int steadyFrames: 0
++            // The settings opened with edit mode: its zoom was running when
++            // the frame started.
++            property bool withZoom: false
++            onStageChanged: {
++                lastSize = Qt.size(-1, -1);
++                steadyFrames = 0;
++            }
+             onTriggered: {
+-                if (stage === 0) {
++                const content = panelSettings.content;
++                if (!content) {
+                     stop();
+-                    if (panelSettings.content) {
++                } else if (stage === 0) {
++                    const size = Qt.size(content.implicitWidth, content.implicitHeight);
++                    if (size.width > 0 && size.height > 0
++                            && size.width === lastSize.width && size.height === lastSize.height) {
++                        steadyFrames++;
++                    } else {
++                        steadyFrames = 0;
++                    }
++                    lastSize = size;
++                    if (steadyFrames >= 1 || currentFrame >= 12) {
++                        // Before the desktop starts making room, which also
++                        // counts as zooming.
++                        withZoom = editModeLoader.item?.zooming ?? false;
+                         panelSettings.place();
+-                        panelSettings.open = true;
++                        panelSettings.slideIn();
++                        panelSettings.roomTaken = true;
++                        stage = 1;
+                     }
+-                } else if (currentFrame >= 2 && !(editModeLoader.item?.zooming ?? false)) {
++                } else if (!withZoom || !(editModeLoader.item?.zooming ?? false)) {
+                     stop();
+                     settingsContent.shown = true;
+                     settingsContent.opacity = 1;
+@@ -631,56 +705,59 @@ Item {
+ 
+         Item {
+             id: settingsFrame
+-            readonly property real dx: panelSettings.edge === PlasmaCore.Types.LeftEdge ? -(panelSettings.openRect.x + width - panelSettings.area.x)
+-                : panelSettings.edge === PlasmaCore.Types.RightEdge ? panelSettings.area.x + panelSettings.area.width - panelSettings.openRect.x : 0
+-            readonly property real dy: panelSettings.edge === PlasmaCore.Types.TopEdge ? -(panelSettings.openRect.y + height - panelSettings.area.y)
+-                : panelSettings.edge === PlasmaCore.Types.BottomEdge || panelSettings.edge === PlasmaCore.Types.Floating ? panelSettings.area.y + panelSettings.area.height - panelSettings.openRect.y : 0
+-            x: panelSettings.frameX - panelSettings.area.x + dx * (1 - panelSettings.shown)
+-            y: panelSettings.frameY - panelSettings.area.y + dy * (1 - panelSettings.shown)
+-            width: panelSettings.openRect.width
+-            height: panelSettings.openRect.height
+-
+-            KSvg.FrameSvgItem {
+-                imagePath: "dialogs/background"
+-                prefix: "shadow"
+-                anchors {
+-                    fill: settingsBackground
+-                    leftMargin: -margins.left
+-                    topMargin: -margins.top
+-                    rightMargin: -margins.right
+-                    bottomMargin: -margins.bottom
+-                }
+-            }
+-            KSvg.FrameSvgItem {
+-                id: settingsBackground
+-                anchors.fill: parent
+-                imagePath: "dialogs/background"
+-            }
+-            // Presses on the settings stay in them (a press on the desktop
+-            // around the zoomed desktop leaves edit mode).
+-            MouseArea {
+-                anchors.fill: parent
+-            }
+-            FocusScope {
+-                id: settingsContent
+-                // Shown once the slide and the zoom are done; transparent
+-                // until then.
+-                property bool shown: false
+-                x: settingsBackground.fixedMargins.left
+-                y: settingsBackground.fixedMargins.top
+-                width: panelSettings.content?.implicitWidth ?? 0
+-                height: panelSettings.content?.implicitHeight ?? 0
+-                Behavior on opacity {
+-                    enabled: settingsContent.shown
+-                    OpacityAnimator {
+-                        duration: Kirigami.Units.longDuration
+-                        easing.type: Easing.OutCubic
++            x: panelSettings.frameX - panelSettings.area.x
++            y: panelSettings.frameY - panelSettings.area.y
++            width: panelSettings.frameWidth
++            height: panelSettings.frameHeight
++
++            Item {
++                id: settingsSlide
++                width: parent.width
++                height: parent.height
++                // Hidden while the page measures itself.
++                opacity: panelSettings.open || settingsSlideAnim.running ? 1 : 0
++
++                KSvg.FrameSvgItem {
++                    imagePath: "dialogs/background"
++                    prefix: "shadow"
++                    anchors {
++                        fill: settingsBackground
++                        leftMargin: -margins.left
++                        topMargin: -margins.top
++                        rightMargin: -margins.right
++                        bottomMargin: -margins.bottom
+                     }
+                 }
+-                // As the window did.
+-                Keys.onEscapePressed: event => {
+-                    EditModeHandoff.panelSettingsWindow?.hide();
+-                    event.accepted = true;
++                KSvg.FrameSvgItem {
++                    id: settingsBackground
++                    anchors.fill: parent
++                    imagePath: "dialogs/background"
++                }
++                // Presses on the settings stay in them (a press on the desktop
++                // around the zoomed desktop leaves edit mode).
++                MouseArea {
++                    anchors.fill: parent
++                }
++                FocusScope {
++                    id: settingsContent
++                    // Shown once laid out; transparent until then.
++                    property bool shown: false
++                    x: settingsBackground.fixedMargins.left
++                    y: settingsBackground.fixedMargins.top
++                    width: panelSettings.content?.implicitWidth ?? 0
++                    height: panelSettings.content?.implicitHeight ?? 0
++                    Behavior on opacity {
++                        enabled: settingsContent.shown
++                        OpacityAnimator {
++                            duration: Kirigami.Units.longDuration
++                            easing.type: Easing.OutCubic
++                        }
++                    }
++                    // As the window did.
++                    Keys.onEscapePressed: event => {
++                        EditModeHandoff.panelSettingsWindow?.hide();
++                        event.accepted = true;
++                    }
+                 }
+             }
+         }
+-- 
+2.55.0
+

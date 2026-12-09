@@ -1,4 +1,4 @@
-From cbb44bf90683c16a6dbc1e7c21b5f1b169edb5c5 Mon Sep 17 00:00:00 2001
+From 3a7d1c6c1f81e3e84769854f8942b7a30f86b758 Mon Sep 17 00:00:00 2001
 From: egg400 <156111195+egg400@users.noreply.github.com>
 Date: Mon, 30 Nov 2026 20:24:34 +0100
 Subject: [PATCH 06/11] kinea: switch the tray's instant popups with a setting

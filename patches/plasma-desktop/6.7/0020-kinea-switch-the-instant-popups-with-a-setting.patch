@@ -1,0 +1,57 @@
+From 05996bdfbf30b1edcc43535105198f4405c03a51 Mon Sep 17 00:00:00 2001
+From: egg400 <156111195+egg400@users.noreply.github.com>
+Date: Mon, 30 Nov 2026 20:23:54 +0100
+Subject: [PATCH 20/34] kinea: switch the instant popups with a setting
+
+Kinea setting "Instant popups" (Kinea.Settings.instantPopups, key
+InstantPopups, default on). When it is off, an applet's full representation
+is put into its popup at once and shown without a fade, as in stock Plasma.
+Turning it off takes effect on the next first show of a popup.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ desktoppackage/contents/applet/CompactApplet.qml | 12 +++++++++++-
+ 1 file changed, 11 insertions(+), 1 deletion(-)
+
+diff --git a/desktoppackage/contents/applet/CompactApplet.qml b/desktoppackage/contents/applet/CompactApplet.qml
+index 97fd020..824d794 100644
+--- a/desktoppackage/contents/applet/CompactApplet.qml
++++ b/desktoppackage/contents/applet/CompactApplet.qml
+@@ -13,6 +13,8 @@ import org.kde.plasma.plasmoid
+ import org.kde.kquickcontrolsaddons
+ import org.kde.kirigami as Kirigami
+ 
++import org.eggnos.kinea as Kinea
++
+ PlasmaCore.ToolTipArea {
+     id: root
+     objectName: "org.kde.desktop-CompactApplet"
+@@ -83,8 +85,13 @@ PlasmaCore.ToolTipArea {
+         }
+     }
+ 
++    // Kinea setting "Instant popups" (Kinea.Settings.instantPopups): off = the
++    // full representation goes into the popup at once, no fade, as in stock.
+     onFullRepresentationChanged: {
+         if (fullRepresentation) {
++            if (!contentAttached && !Kinea.Settings.instantPopups) {
++                contentAttached = true;
++            }
+             if (contentAttached) {
+                 attachFullRepresentation();
+             } else {
+@@ -313,7 +320,10 @@ PlasmaCore.ToolTipArea {
+                 expandedSync.restart();
+                 Plasmoid.status = oldStatus;
+             } else {
+-                if (!root.contentAttached) {
++                if (!root.contentAttached && !Kinea.Settings.instantPopups) {
++                    root.contentAttached = true;
++                    root.attachFullRepresentation();
++                } else if (!root.contentAttached) {
+                     contentFadeIn.stop();
+                     appletParent.opacity = 0;
+                     root.contentStage = 1;
+-- 
+2.55.0
+

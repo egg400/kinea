@@ -15,8 +15,8 @@ Defaults are what most users are comfortable with; the livelier variants stay av
 | F5 | KSvg disk-cache saves held back while the user interacts | `kf6-ksvg/0002` | On | Maybe |
 | F6 | Tooltips keep the floating gap to a floating panel | `libplasma/0001` | On | Yes |
 | F10 | Tooltips of a side panel next to a full-width top/bottom panel line up with their icon (Plasma placed them from a guessed panel position, off by the other panel's thickness) | `libplasma/0003` | On | Yes |
-| F7 | Fit-content panels resize their window rarely (smooth length changes; makes the KWin fit-content race rarer) | `plasma-desktop/0013` | On | Maybe (side effect: invisible click strip past panel ends) |
-| F9 | Applet popups (and the system tray's) stay clear of every panel on their screen, not only their own | `plasma-desktop/0027`, `plasma-workspace/0009`, `Kinea.Popups` (kinea-qml `popups.cpp`) | On | Yes (stock already does it for the panel settings window) |
+| F7 | Fit-content panels resize their window rarely (smooth length changes; makes the KWin fit-content race rarer) | `plasma-desktop/0012` | On | Maybe (side effect: invisible click strip past panel ends) |
+| F9 | Applet popups (and the system tray's) stay clear of every panel on their screen, not only their own | `plasma-desktop/0025`, `plasma-workspace/0009`, `Kinea.Popups` (kinea-qml `popups.cpp`) | On | Yes (stock already does it for the panel settings window) |
 | F11 | The tray's expander arrow turns and cross-fades with Animators (render thread), at the full frame rate while the GUI thread shows the popup (was 2–3 steps on the first open after a restart) | `plasma-workspace/0011` | On | Yes |
 
 ## Feedback
@@ -24,18 +24,18 @@ Defaults are what most users are comfortable with; the livelier variants stay av
 | ID | Feature | Patches / files | Default | Notes |
 |---|---|---|---|---|
 | B1 | Task icons shrink to 85% while pressed (always fully, then spring back) | `plasma-desktop/0001`, `0005` | On | |
-| B2 | Panel buttons (Kickoff, clock, …) get hover/press/open backgrounds and shrink while pressed | `plasma-desktop/0002`, `0012`, `0029`, `0031` | On | Since `0.1.0-18`: a neutral rounded rectangle in the panel's text colour (hover 8%, open 11%, pressed 14%; ~50 ms in, ~150 ms out), not the theme's `widgets/tasks` frame. `0031`: only filling the panel's length excludes an applet (media player, weather, kscreen fill its thickness); single-button full-representation applets (Show Desktop/Minimize All, Trash, Activity Manager, Icon, Keyboard Layout, Input Method, Dashboard) are included by name |
+| B2 | Panel buttons (Kickoff, clock, …) get hover/press/open backgrounds and shrink while pressed | `plasma-desktop/0002`, `0011`, `0027`, `0029` | On | Since `0.1.0-18`: a neutral rounded rectangle in the panel's text colour (hover 8%, open 11%, pressed 14%; ~50 ms in, ~150 ms out), not the theme's `widgets/tasks` frame. `0029`: only filling the panel's length excludes an applet (media player, weather, kscreen fill its thickness); single-button full-representation applets (Show Desktop/Minimize All, Trash, Activity Manager, Icon, Keyboard Layout, Input Method, Dashboard) are included by name |
 | B3 | Tray icons get hover/press/open backgrounds; press feedback on the arrow | `plasma-workspace/0001`, `0010` | On | Same look as B2 (`HoverBackground.qml`); the arrow is "open" for the hidden-items popup and hidden items' popups |
-| B4 | Task frames fade between states and on hover | `plasma-desktop/0003`, `0007`, `0028` (shader mix) | On | `0028`: the two frames are mixed by a shader (`shaders/taskcrossfade.frag`), so translucent frames (Breeze) don't flicker; its texture sources are in-tree items in a Loader that loads only while a fade runs (shutdown crashes otherwise) |
+| B4 | Task frames fade between states and on hover | `plasma-desktop/0003`, `0007`, `0026` (shader mix) | On | `0026`: the two frames are mixed by a shader (`shaders/taskcrossfade.frag`), so translucent frames (Breeze) don't flicker; its texture sources are in-tree items in a Loader that loads only while a fade runs (shutdown crashes otherwise) |
 | B5 | Starting tasks pulse instead of showing a busy spinner | `plasma-desktop/0006` | On | Only the task manager's spinner; the cursor's launch feedback is untouched |
 
 ## Motion
 
 | ID | Feature | Patches / files | Default | Options |
 |---|---|---|---|---|
-| M1 | Applet popups slide in/out (no fade), clipped under the panel | `plasma-desktop/0010`, `plasma-workspace/0004`, effect `kinea_popupslide` | On, **from just beyond the panel** | "From the screen edge" |
+| M1 | Applet popups slide in and out (OutQuint both ways: fast start, slow end), no fade, clipped under the panel | `plasma-desktop/0010`, `plasma-workspace/0004`, effect `kinea_popupslide` | On, **from just beyond the panel** | "From the screen edge" |
 | M2 | Menus and tooltips fade in with OutCubic instead of linear | effect `fadingpopups` (same id as stock) | On | |
-| M3 | Unpinned tasks open/close animated (room grows, icon slides in from the screen edge) | `plasma-desktop/0014` | On | Looks smooth only with F7 |
+| M3 | Unpinned tasks open/close animated (room grows, icon slides in from the screen edge) | `plasma-desktop/0013` | On | Looks smooth only with F7 |
 | M4 | Minimize toward the task icon / restore (OutQuint) | effect `squash` (same id as stock) | On, **no overshoot** | "Small bounce when restoring" |
 | M5 | Maximize/restore stretch with OutQuint | effect `maximize` (same id as stock) | On, **350 ms** | "Slower" (500 ms) |
 
@@ -43,15 +43,23 @@ Defaults are what most users are comfortable with; the livelier variants stay av
 
 | ID | Feature | Patches / files | Default | Notes |
 |---|---|---|---|---|
-| V1 | Task icons shown at one visual size (padding and contrast compensated) | `plasma-desktop/0011` | On | Changes how icon themes look; own toggle |
 | V2 | State indicator pill instead of full backgrounds | `plasma-desktop/0004` | Theme decides | Only with styles that set `hint-qml-indicator` (the Kinea Plasma Style); Breeze keeps stock backgrounds |
-| V3 | No style line under a button whose popup is open (B2/B3 background marks it) | `plasma-desktop/0030`, `plasma-workspace/0010` | On | Only while B2 resp. B3 is on, so an open popup is always marked |
+| V3 | No style line under a button whose popup is open (B2/B3 background marks it) | `plasma-desktop/0028`, `plasma-workspace/0010` | On | Only while B2 resp. B3 is on, so an open popup is always marked |
 
 ## Behaviour (opt-in: off by default, left alone by the presets and the first-run guide)
 
 | ID | Feature | Patches / files | Default | Notes |
 |---|---|---|---|---|
-| T1 | Clicking a minimized window's task brings it to that panel's screen before restoring it | `plasma-desktop/0026` | Off | Wayland only. The task manager's backend binds `org_kde_plasma_window_management` itself (libtaskmanager has no request; it is a system library, not in the overlay) and sends `send_to_output` for the window's uuid. Only the single-task click; groups, Alt+Tab, Meta+number unchanged |
+| T1 | Clicking a minimized window's task brings it to that panel's screen before restoring it | `plasma-desktop/0024` | Off | Wayland only. The task manager's backend binds `org_kde_plasma_window_management` itself (libtaskmanager has no request; it is a system library, not in the overlay) and sends `send_to_output` for the window's uuid. Only the single-task click; groups, Alt+Tab, Meta+number unchanged |
+
+## Experimental (opt-in: off by default, left alone by the presets and the first-run guide; may change or go away)
+
+| ID | Feature | Patches / files | Default | Notes |
+|---|---|---|---|---|
+| X1 | Edit mode: widget explorer as a sidebar inside the desktop window, sliding in with the edit mode zoom | `plasma-desktop/0030`, `0032` | Off | Replaces the explorer's `PlasmaCore.Dialog` (creating and exposing that window blocked the GUI thread 30 to 50 ms a few times during the zoom: 0 to 2 desktop frames out of 12). The page loads once the slide and the zoom have settled (`FrameAnimation`, two frames; see 0032) and fades in; in the sidebar its scroll bar is computed from the model count (three columns, fixed cell height) so the grid doesn't narrow while fading in; dragging dims the whole sidebar once. Edit mode stays on when it closes; it closes when edit mode ends some other way (`showingDesktop` off, no focus window, D-Bus), where the stock dialog stays open. `DesktopEditMode.qml` exposes `zooming` |
+| X2 | Edit mode: a panel's settings shown in the desktop window, sliding out from behind the panel with the zoom | `plasma-desktop/0031`–`0033` | Off | Plasma's `PanelConfigView` (C++, created and deleted per opening) still holds the page, so its state stays right (`panelBeingConfigured`, autohide, closing on focus loss and edit mode end), but shows nothing (no background or borders, `animated: false`, `WindowTransparentForInput`); the page reparents its four parts to a holder and hands it over through `kinea/EditModeHandoff.qml` (QML singleton). `Desktop.qml` (`panelSettings`) places it as the window would be (toolbox / panel centre, free area, 4 px or ruler thickness + 4). Since 0033: the frame waits (hidden) until the page's size is the same two frames in a row (at most 12; the page can first measure 562 px tall, then 490 in the VM), then slides in with X/Y Animators (they keep moving on the render thread if the GUI thread is busy) while the content fades in and the desktop makes room; opened with edit mode, the content waits for the zoom. The frame follows the page's size while open. The empty `PanelConfigView` keeps its borders off (Plasma's `updateBorders` turns them all on for windows with a margin, which gave it a background margin, shadow and blur). Stock: KWin slides the window during the zoom, 6–7 of 12 zoom frames in the VM; with X2 11–12 |
+| X1, X2 | Edit mode motion while X1 or X2 is on: zoom, sidebar and panel settings with OutQuint over 1.75 × `longDuration` (350 ms by default) | `plasma-desktop/0032` | With X1 or X2 | One source (`kinea/EditModeMotion.qml`, singleton) so the three move together; with both off the zoom is stock (InOutQuad, `longDuration`). The edit mode loader's unload timer (stock: fixed 200 ms) follows the duration, or the zoom back is cut short. Pages and content load and show once the motion has settled (`kinea/MotionSettle.qml`: 70% of the time, when OutQuint has under 0.3^5 of the way left), not at its last frame |
+| X3 | Smooth icon sizes: task icons follow the panel's thickness continuously (thickness minus the task's margins across it, the margins at most a third of it, times a factor of 0.8–1.1, in whole device pixels) instead of snapping to standard sizes; one factor for every icon | `plasma-desktop/0034` | Off | Stock (Breeze) jumps 22 → 32 px at a 48 px panel and 32 → 48 at 64, and gives 16 px icons at 32–36 px but 22 at 28–30 (it shrinks the margins only below a 16 px box); X3 matches stock at 48, 64 and 80. `IconRenderSize` picks the size to draw at: SVG the wanted size; raster the smallest file size at least as big (scaled down), or the largest one (shown smaller, never scaled up). Not in the group popup. Replaces the former V1 "Even icon sizes" (per-icon artwork measurement), removed in 1.2.0 |
 
 ## Dependencies
 
@@ -68,34 +76,36 @@ Two kinds: **build order** (a patch is written on top of another, so the series 
 | `0005` on `0001` | Rewrites the press shrink |
 | `0006` on `0005` | The pulse uses the press animations and the icon handoff |
 | `0004`, `0007` on `0003` | Frame state logic |
-| `0012` on `0002` | Resizes the hover background |
+| `0011` on `0002` | Resizes the hover background |
 | `0009`, `0010` on `0008` | Same file, `CompactApplet.qml` |
-| `0014` on `0011`, `0006` | Same delegate (`Task.qml`), icon handoff |
+| `0013` on `0006` | Same delegate (`Task.qml`), icon handoff |
 | `kf6-ksvg/0002` on `0001` | Same plugin |
 
-## Settings keys (`~/.config/kinearc`, `[Features]`, default `true` except T1)
+## Settings keys (`~/.config/kinearc`, `[Features]`, default `true` except T1, X1, X2 and X3)
 
 | ID | Key | Switch patch | Off = |
 |---|---|---|---|
-| F1 | `InstantPopups` | `plasma-desktop/0022`, `plasma-workspace/0006` | content goes into the popup at once, no fade |
-| F2 | `FasterPopupClosing` | `plasma-desktop/0023` | stock QTBUG-146992 workaround (content disabled while hidden) |
+| F1 | `InstantPopups` | `plasma-desktop/0020`, `plasma-workspace/0006` | content goes into the popup at once, no fade |
+| F2 | `FasterPopupClosing` | `plasma-desktop/0021` | stock QTBUG-146992 workaround (content disabled while hidden) |
 | F3 | `CalendarKeepsPlace` | `plasma-workspace/0007` | calendar resets on every show/hide |
 | F4 | `FewerRedraws` | `kf6-ksvg/0003` (C++, `kineasettings.cpp`) | textures loaded by image, as in stock KSvg |
 | F5 | `DeferThemeCacheSaves` | `kf6-ksvg/0003` | disk cache saves never held back |
 | F6 | `FloatingTooltips` | `libplasma/0002` (C++, `kineasettings.cpp`) | tooltips attached to the panel |
 | F10 | `SidePanelTooltips` | `libplasma/0003` (C++, `kineasettings.cpp`) | tooltips placed from Plasma's guess of the panel's position, as in stock |
-| F7 | `SmoothPanelResizing` | `plasma-desktop/0021` (shell package) | window resized with the content, no spare room |
-| B1 | `TaskPressShrink` | `plasma-desktop/0015` | no press shrink |
-| B2 | `PanelButtonFeedback` | `plasma-desktop/0020` | no hover/press background or shrink on panel buttons |
+| F7 | `SmoothPanelResizing` | `plasma-desktop/0019` (shell package) | window resized with the content, no spare room |
+| B1 | `TaskPressShrink` | `plasma-desktop/0014` | no press shrink |
+| B2 | `PanelButtonFeedback` | `plasma-desktop/0018` | no hover/press background or shrink on panel buttons |
 | B3 | `TrayFeedback` | `plasma-workspace/0005` | no tray hover/press background, arrow doesn't shrink |
-| B4 | `TaskStateFades` | `plasma-desktop/0016` | task frame switches at once |
-| B5 | `LaunchPulse` | `plasma-desktop/0018` | stock busy indicator over starting tasks |
-| M1 | `PopupSlide` | `plasma-desktop/0024`, `plasma-workspace/0008` | popups ask for KWin's stock slide again; **also turn the `kinea_popupslide` effect off** (kwinrc `[Plugins]`) |
-| M3 | `TaskOpenClose` | `plasma-desktop/0019` | tasks appear/disappear at once |
-| F9 | `PopupsAvoidPanels` | `plasma-desktop/0027`, `plasma-workspace/0009` | popups only kept within the screen and clear of their own panel |
-| V1 | `EvenIconSizes` | `plasma-desktop/0017` | stock snapped icon sizes, nothing measured |
-| V3 | `HideOpenPopupLine` | `plasma-desktop/0030`, `plasma-workspace/0010` | the style's open-popup line (CompactApplet `expandedItem`, tray `CurrentItemHighLight`) shows |
-| T1 | `RestoreOnClickedScreen` (default `false`) | `plasma-desktop/0026` | on: minimized windows come to the clicked panel's screen |
+| B4 | `TaskStateFades` | `plasma-desktop/0015` | task frame switches at once |
+| B5 | `LaunchPulse` | `plasma-desktop/0016` | stock busy indicator over starting tasks |
+| M1 | `PopupSlide` | `plasma-desktop/0022`, `plasma-workspace/0008` | popups ask for KWin's stock slide again; **also turn the `kinea_popupslide` effect off** (kwinrc `[Plugins]`) |
+| M3 | `TaskOpenClose` | `plasma-desktop/0017` | tasks appear/disappear at once |
+| F9 | `PopupsAvoidPanels` | `plasma-desktop/0025`, `plasma-workspace/0009` | popups only kept within the screen and clear of their own panel |
+| V3 | `HideOpenPopupLine` | `plasma-desktop/0028`, `plasma-workspace/0010` | the style's open-popup line (CompactApplet `expandedItem`, tray `CurrentItemHighLight`) shows |
+| T1 | `RestoreOnClickedScreen` (default `false`) | `plasma-desktop/0024` | on: minimized windows come to the clicked panel's screen |
+| X1 | `EditModeSidebar` (default `false`) | `plasma-desktop/0030`, `0032` (shell package) | off: the stock widget explorer dialog; on: the sidebar (turning it off closes an open sidebar) |
+| X2 | `EditModePanelSettings` (default `false`) | `plasma-desktop/0031`–`0033` (shell package) | off: panel settings in Plasma's window; on: in the desktop window (turning it off closes open ones) |
+| X3 | `SmoothIconSizes` (default `false`), `SmoothIconSizeFactor` (default `1.0`, 0.5–1.5) | `plasma-desktop/0034` | off: stock snapped icon sizes |
 
 ## KWin effect options (`~/.config/kwinrc`, group `[Effect-<id>]`)
 

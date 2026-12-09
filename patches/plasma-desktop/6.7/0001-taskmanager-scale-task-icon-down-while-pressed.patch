@@ -1,7 +1,7 @@
-From 0cb2fcfd18664c5afafe6101556187d3a651f9ca Mon Sep 17 00:00:00 2001
+From f5c3a0f6805ee91dd0feadbbed70f0896b13df70 Mon Sep 17 00:00:00 2001
 From: egg400 <156111195+egg400@users.noreply.github.com>
 Date: Sat, 14 Nov 2026 18:57:06 +0100
-Subject: [PATCH 01/31] taskmanager: scale task icon down while pressed
+Subject: [PATCH 01/34] taskmanager: scale task icon down while pressed
 
 Clicking a task only changed the frame highlight. Shrink the icon (and its
 count badge) to 85% around its centre while the left button is held, and

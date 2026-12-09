@@ -1,7 +1,7 @@
-From 354eb1c16d6ca7415c6370087ddfa34ee5ab5a4f Mon Sep 17 00:00:00 2001
+From b6abe01bb169416242f965d650c87d32212e9936 Mon Sep 17 00:00:00 2001
 From: egg400 <156111195+egg400@users.noreply.github.com>
 Date: Wed, 18 Nov 2026 13:04:25 +0100
-Subject: [PATCH 07/31] taskmanager: don't fade between frame elements that
+Subject: [PATCH 07/34] taskmanager: don't fade between frame elements that
  look the same
 
 With a style that draws the state indicator in QML (hint-qml-indicator),

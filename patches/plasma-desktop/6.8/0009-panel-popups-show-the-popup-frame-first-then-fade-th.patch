@@ -1,28 +1,31 @@
-From e8cfe48a0aa0586b5dd3e20904ff5187d0d3d64e Mon Sep 17 00:00:00 2001
+From c32aae954877c545eb4adcd921414172f566e854 Mon Sep 17 00:00:00 2001
 From: egg400 <156111195+egg400@users.noreply.github.com>
 Date: Wed, 18 Nov 2026 15:26:25 +0100
-Subject: [PATCH 09/31] panel popups: show the popup frame first, then fade the
+Subject: [PATCH 09/34] panel popups: show the popup frame first, then fade the
  content in
 
-On a popup's first show, the full representation is only put into the popup window after the popup's first frame is on screen, then fades in (Kirigami.Units.longDuration, OutCubic). Its first layout (e.g. list views creating their delegates: ~150 ms for the calendar) no longer delays the popup itself.
+Until a popup's first show, the full representation waits in the popup window at zero size. It only gets its size after the popup's first frame is on screen, then fades in (Kirigami.Units.longDuration, OutCubic). Its first layout (e.g. list views creating their delegates: ~150-200 ms for the calendar) no longer delays the popup itself, while joining the window (theme, palette and font inheritance: another ~160 ms for the calendar) still happens when libplasma preloads the applet, as in stock.
 ---
- .../contents/applet/CompactApplet.qml         | 99 ++++++++++++++++---
- 1 file changed, 85 insertions(+), 14 deletions(-)
+ .../contents/applet/CompactApplet.qml         | 104 +++++++++++++++---
+ 1 file changed, 90 insertions(+), 14 deletions(-)
 
 diff --git a/desktoppackage/contents/applet/CompactApplet.qml b/desktoppackage/contents/applet/CompactApplet.qml
-index c67f123..5a81a18 100644
+index c67f123..1697df5 100644
 --- a/desktoppackage/contents/applet/CompactApplet.qml
 +++ b/desktoppackage/contents/applet/CompactApplet.qml
-@@ -42,25 +42,86 @@ PlasmaCore.ToolTipArea {
+@@ -42,25 +42,91 @@ PlasmaCore.ToolTipArea {
          root.visible = true;
      }
  
-+    // Frame first, content after: the full representation is only put into
-+    // the popup window once the popup's first frame is on screen, and then
-+    // fades in. Until then it is outside any window, so its first layout
-+    // (e.g. list views creating all their delegates, which takes ~150 ms for
-+    // the calendar) does not hold back the popup itself. After that first
-+    // show it stays in the window, as before.
++    // Frame first, content after: the full representation only gets its size
++    // in the popup once the popup's first frame is on screen, and then fades
++    // in. Until then it waits in the popup window at zero size, so its first
++    // layout (e.g. list views creating all their delegates, which takes
++    // ~150-200 ms for the calendar) does not hold back the popup itself.
++    // Joining the window (theme, palette and font inheritance, window change
++    // handlers: another ~160 ms for the calendar) still happens when libplasma
++    // preloads the applet, as in stock, not on the first click. After that
++    // first show it stays in the window, as before.
 +    property bool contentAttached: false
 +    // 0: nothing pending, 1: waiting for the popup's first frame (which can be
 +    // an empty one, drawn before the popup's background is ready),
@@ -64,7 +67,9 @@ index c67f123..5a81a18 100644
 +                attachFullRepresentation();
 +            } else {
 +                fullRepresentation.anchors.fill = null;
-+                fullRepresentation.parent = null;
++                fullRepresentation.parent = appletParent;
++                fullRepresentation.width = 0;
++                fullRepresentation.height = 0;
 +            }
 +        }
 +    }
@@ -114,7 +119,7 @@ index c67f123..5a81a18 100644
              }
          }
      }
-@@ -243,6 +304,16 @@ PlasmaCore.ToolTipArea {
+@@ -243,6 +309,16 @@ PlasmaCore.ToolTipArea {
                  expandedSync.restart();
                  Plasmoid.status = oldStatus;
              } else {

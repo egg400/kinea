@@ -1,7 +1,7 @@
-From 3b918f2212b58884018b390a62c30798b7e7fd90 Mon Sep 17 00:00:00 2001
+From 00ef45ae6f165ec944dc514b3cab299e3d8ac47b Mon Sep 17 00:00:00 2001
 From: egg400 <156111195+egg400@users.noreply.github.com>
 Date: Wed, 18 Nov 2026 15:13:45 +0100
-Subject: [PATCH 08/31] panel popups: drop the transient parent while hidden
+Subject: [PATCH 08/34] panel popups: drop the transient parent while hidden
  instead of disabling the content
 
 Disabling the popup's content while it is hidden (the QTBUG-146992 workaround) makes every Kirigami theme in the popup switch colour group on each open and close: up to ~150 ms of main thread time. Hidden popups now have no transient parent instead, so they no longer report being active.

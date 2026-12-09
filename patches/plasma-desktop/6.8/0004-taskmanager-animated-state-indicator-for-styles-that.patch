@@ -1,7 +1,7 @@
-From a03ca463fc479314cd53347027dc5687f94cf522 Mon Sep 17 00:00:00 2001
+From 3f68ade7bea43ef9ff1baf746fc864bbc0c83653 Mon Sep 17 00:00:00 2001
 From: egg400 <156111195+egg400@users.noreply.github.com>
 Date: Sat, 14 Nov 2026 20:24:21 +0100
-Subject: [PATCH 04/31] taskmanager: animated state indicator for styles that
+Subject: [PATCH 04/34] taskmanager: animated state indicator for styles that
  ask for it
 
 A state indicator drawn inside the widgets/tasks frame images can only be

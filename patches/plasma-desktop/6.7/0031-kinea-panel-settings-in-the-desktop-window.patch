@@ -1,0 +1,516 @@
+From 08f1b4cc61fbab87af7b5d2fc5075d704d8800b7 Mon Sep 17 00:00:00 2001
+From: egg400 <156111195+egg400@users.noreply.github.com>
+Date: Mon, 7 Dec 2026 17:57:54 +0100
+Subject: [PATCH 31/34] kinea: panel settings in the desktop window
+
+Kinea setting "Edit mode: panel settings in the desktop" (experimental,
+Kinea.Settings.editModePanelSettings, key EditModePanelSettings, default
+off).
+
+A panel's settings in edit mode open in a window of their own, which
+plasmashell creates and deletes each time, and which KWin slides in while
+the desktop zooms to make room for it. With both at once, KWin drew 6 to 7
+of the zoom's 12 frames, opening and closing.
+
+The settings now show in the desktop window of the panel's screen instead:
+- Plasma still creates its window and the page (configuration/
+  PanelConfiguration.qml), which keeps its state (the panel being
+  configured, autohide, closing on focus loss and when edit mode ends).
+  The page moves its content to a holder and hands it over
+  (kinea/EditModeHandoff.qml, a singleton); its window stays empty: no
+  background or borders, no KWin slide, click-through.
+- The desktop (views/Desktop.qml, panelSettings) shows the content where
+  Plasma would place the window: along the panel at its configure button
+  (horizontal panels) or its middle (vertical ones), within the free
+  screen area, 4 px away, or the ruler's thickness more while the ruler
+  shows; with the window's frame and padding. It slides out from behind
+  the panel while the desktop makes room for it, on one animation clock;
+  the content, measured one frame after it arrives, shows once both are
+  in place and fades in. The zoom draws 11 to 12 of its 12 frames, and
+  starts about 100 ms earlier.
+- Escape closes the settings (a popup first); presses on them stay in
+  them. When Plasma closes the window, its page goes and the empty frame
+  slides back.
+- Next to the widgets sidebar ("Edit mode: widgets sidebar") they stay
+  clear of it: opened on its side of the screen (a panel on that edge),
+  they sit beside it, and move aside and back with it while it slides in
+  and out; the desktop's room on that side is the wider of the two.
+
+With the setting off, the settings open in Plasma's window as before;
+turning it off closes settings shown in the desktop.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ .../configuration/PanelConfiguration.qml      |  40 +++
+ .../contents/kinea/EditModeHandoff.qml        |  27 ++
+ desktoppackage/contents/kinea/qmldir          |   1 +
+ desktoppackage/contents/views/Desktop.qml     | 294 +++++++++++++++++-
+ 4 files changed, 347 insertions(+), 15 deletions(-)
+ create mode 100644 desktoppackage/contents/kinea/EditModeHandoff.qml
+ create mode 100644 desktoppackage/contents/kinea/qmldir
+
+diff --git a/desktoppackage/contents/configuration/PanelConfiguration.qml b/desktoppackage/contents/configuration/PanelConfiguration.qml
+index ec260cc..c1ea6b6 100644
+--- a/desktoppackage/contents/configuration/PanelConfiguration.qml
++++ b/desktoppackage/contents/configuration/PanelConfiguration.qml
+@@ -14,6 +14,8 @@ import org.kde.plasma.components as PC3
+ import org.kde.plasma.shell.panel as Panel
+ import org.kde.kquickcontrols
+ import "panelconfiguration"
++import "../kinea"
++import org.eggnos.kinea as Kinea
+ 
+ ColumnLayout {
+     id: dialogRoot
+@@ -30,6 +32,37 @@ ColumnLayout {
+ 
+     readonly property int headingLevel: 2
+ 
++    // Kinea setting "Edit mode: panel settings in the desktop"
++    // (Kinea.Settings.editModePanelSettings), as it was when the page was
++    // created: the page's content is shown in the desktop window (see
++    // kinea/EditModeHandoff.qml), and this window stays empty, invisible and
++    // click-through.
++    property bool inDesktop: false
++    property Item desktopContent: ColumnLayout {
++        spacing: dialogRoot.spacing
++        LayoutMirroring.enabled: Application.layoutDirection === Qt.RightToLeft
++        LayoutMirroring.childrenInherit: true
++    }
++    function moveToDesktop(): void {
++        inDesktop = true;
++        for (const item of [kineaHeader, kineaPositionGrid, kineaOptionsGrid, kineaFooter]) {
++            item.parent = desktopContent;
++        }
++        const window = panelConfiguration;
++        window.animated = false;
++        window.borders = 0;
++        window.flags = window.flags | Qt.WindowTransparentForInput;
++        for (const child of window.contentItem.children) {
++            if (child !== dialogRoot) {
++                child.visible = false;
++            }
++        }
++        EditModeHandoff.panelSettingsWindow = window;
++        EditModeHandoff.panelSettingsPanel = panel;
++        EditModeHandoff.panelSettingsRuler = panelRuler;
++        EditModeHandoff.panelSettingsContent = desktopContent;
++    }
++
+     property Item panelRuler: Ruler {
+         id: ruler
+ 
+@@ -81,6 +114,9 @@ ColumnLayout {
+     }
+ 
+     Component.onCompleted: {
++        if (Kinea.Settings.editModePanelSettings) {
++            moveToDesktop();
++        }
+         if (panel.lengthMode === Panel.Global.Custom) {
+             Qt.callLater(()=> {
+                 panelConfiguration.panelRulerView.visible = true
+@@ -90,6 +126,7 @@ ColumnLayout {
+ 
+ 
+     PlasmaExtras.PlasmoidHeading {
++        id: kineaHeader
+         RowLayout {
+             anchors.fill: parent
+             spacing: Kirigami.Units.largeSpacing
+@@ -150,6 +187,7 @@ ColumnLayout {
+     }
+ 
+     GridLayout {
++        id: kineaPositionGrid
+         Layout.leftMargin: columnSpacing
+         Layout.rightMargin: columnSpacing
+         Layout.alignment: Qt.AlignHCenter
+@@ -653,6 +691,7 @@ ColumnLayout {
+     }
+ 
+     GridLayout {
++        id: kineaOptionsGrid
+         Layout.alignment: Qt.AlignHCenter
+         rowSpacing: Kirigami.Units.largeSpacing
+         columnSpacing: Kirigami.Units.largeSpacing
+@@ -719,6 +758,7 @@ ColumnLayout {
+     }
+ 
+     PlasmaExtras.PlasmoidHeading {
++        id: kineaFooter
+         position: PlasmaExtras.PlasmoidHeading.Footer
+         Layout.topMargin: Kirigami.Units.smallSpacing
+         topPadding: Kirigami.Units.smallSpacing * 2
+diff --git a/desktoppackage/contents/kinea/EditModeHandoff.qml b/desktoppackage/contents/kinea/EditModeHandoff.qml
+new file mode 100644
+index 0000000..adf53d1
+--- /dev/null
++++ b/desktoppackage/contents/kinea/EditModeHandoff.qml
+@@ -0,0 +1,27 @@
++/*
++    SPDX-FileCopyrightText: 2026 Kinea contributors
++    SPDX-License-Identifier: GPL-2.0-or-later
++*/
++pragma Singleton
++
++import QtQuick
++
++// Kinea: hands panel settings from their window to the desktop window.
++//
++// With the Kinea setting "Edit mode: panel settings in the desktop", the
++// panel settings page (configuration/PanelConfiguration.qml) still lives in
++// plasmashell's panel configuration window, which keeps Plasma's state (the
++// panel being configured, autohide, when the settings close), but that
++// window shows nothing: the page's content goes here, and the desktop of
++// the panel's screen (views/Desktop.qml) shows it, sliding in with the edit
++// mode zoom.
++QtObject {
++    // The page's content (a ColumnLayout), or null.
++    property Item panelSettingsContent: null
++    // The panel configuration window (PanelConfigView), to close it.
++    property QtObject panelSettingsWindow: null
++    // The panel (PanelView) being configured.
++    property QtObject panelSettingsPanel: null
++    // The page's ruler item; its window is the ruler along the panel.
++    property Item panelSettingsRuler: null
++}
+diff --git a/desktoppackage/contents/kinea/qmldir b/desktoppackage/contents/kinea/qmldir
+new file mode 100644
+index 0000000..d2e96f7
+--- /dev/null
++++ b/desktoppackage/contents/kinea/qmldir
+@@ -0,0 +1 @@
++singleton EditModeHandoff EditModeHandoff.qml
+diff --git a/desktoppackage/contents/views/Desktop.qml b/desktoppackage/contents/views/Desktop.qml
+index 3adf071..bcf6374 100644
+--- a/desktoppackage/contents/views/Desktop.qml
++++ b/desktoppackage/contents/views/Desktop.qml
+@@ -12,6 +12,7 @@ import org.kde.kwindowsystem
+ import org.kde.plasma.activityswitcher as ActivitySwitcher
+ import "../activitymanager"
+ import "../explorer"
++import "../kinea"
+ import org.kde.kirigami as Kirigami
+ import org.kde.ksvg as KSvg
+ import org.eggnos.kinea as Kinea
+@@ -82,31 +83,42 @@ Item {
+         let screenRect = desktop.strictAvailableScreenRect;
+         let panelConfigRect = Qt.rect(0,0,0,0);
+ 
+-        if (containment.plasmoid.corona.panelBeingConfigured
+-            && containment.plasmoid.corona.panelBeingConfigured.screenToFollow === desktop.screenToFollow) {
++        // Kinea: panel settings shown in this window (panelSettings) take
++        // their room as soon as they open; their own (empty) window none.
++        if (panelSettings.open) {
++            panelConfigRect = panelSettings.openRect;
++        } else if (containment.plasmoid.corona.panelBeingConfigured
++            && containment.plasmoid.corona.panelBeingConfigured.screenToFollow === desktop.screenToFollow
++            && !(EditModeHandoff.panelSettingsContent
++                 && containment.plasmoid.corona.panelBeingConfigured === EditModeHandoff.panelSettingsPanel)) {
+             panelConfigRect = containment.plasmoid.corona.panelBeingConfigured.relativeConfigRect;
+         }
+ 
+-        if (panelConfigRect.width <= 0) {
+-            ; // Do nothing
+-        } else if (panelConfigRect.x > width - (panelConfigRect.x + panelConfigRect.width)) {
+-            screenRect = Qt.rect(screenRect.x, screenRect.y, panelConfigRect.x - screenRect.x, screenRect.height);
+-        } else {
+-            const diff = Math.max(0, panelConfigRect.x + panelConfigRect.width - screenRect.x);
+-            screenRect = Qt.rect(Math.max(screenRect.x, panelConfigRect.x + panelConfigRect.width), screenRect.y, screenRect.width - diff, screenRect.height);
+-        }
+-
+         // Kinea: the explorer sidebar takes its room as soon as it opens,
+-        // so the desktop and the sidebar move together.
++        // so the desktop and the sidebar move together. Panel settings on
++        // the sidebar's side sit beside it (panelSettings.place()), so that
++        // side's room is the wider of the two, not both added up.
++        let left = screenRect.x;
++        let right = screenRect.x + screenRect.width;
+         const side = explorerSidebar.open ? explorerSidebar : (sidePanel.visible ? sidePanel : null);
+         if (side) {
+             if (side.sideBarOnRightEdge) {
+-                screenRect = Qt.rect(screenRect.x, screenRect.y, screenRect.width - side.width, screenRect.height);
++                right -= side.width;
+             } else {
+-                screenRect = Qt.rect(screenRect.x + side.width, screenRect.y, screenRect.width - side.width, screenRect.height);
++                left += side.width;
+             }
+         }
+-        return screenRect;
++
++        // The settings' side: the one they are nearer to within the room
++        // left by the sidebar (they sit beside it when on its side).
++        if (panelConfigRect.width <= 0) {
++            ; // Do nothing
++        } else if (panelConfigRect.x + panelConfigRect.width / 2 > (left + right) / 2) {
++            right = Math.min(right, panelConfigRect.x);
++        } else {
++            left = Math.max(left, panelConfigRect.x + panelConfigRect.width);
++        }
++        return Qt.rect(left, screenRect.y, right - left, screenRect.height);
+     }
+ 
+     // Handles click events to exit edit mode around the editModeRect
+@@ -410,6 +422,258 @@ Item {
+         }
+     }
+ 
++    // Kinea setting "Edit mode: panel settings in the desktop"
++    // (Kinea.Settings.editModePanelSettings): a panel's settings, shown in
++    // this window (see kinea/EditModeHandoff.qml), where Plasma would show
++    // their window: along the panel, at its configure button (horizontal
++    // panels) or its middle (vertical ones), within the free screen area.
++    // They slide in from behind the panel while the desktop makes room for
++    // them, on one animation clock; the content shows once both are in
++    // place (its first frame takes 50 ms or more), and fades in.
++    Item {
++        id: panelSettings
++
++        readonly property QtObject panelView: EditModeHandoff.panelSettingsPanel
++        readonly property Item content: panelView && panelView.screenToFollow === desktop.screenToFollow
++            ? EditModeHandoff.panelSettingsContent : null
++        property bool open: false
++        property rect openRect: Qt.rect(0, 0, 0, 0)
++        // Where the frame is: at openRect, or on its way there while the
++        // settings move aside for the widgets sidebar (place(true)).
++        property point moveFrom: Qt.point(0, 0)
++        property real moveProgress: 1
++        readonly property real frameX: moveFrom.x + (openRect.x - moveFrom.x) * moveProgress
++        readonly property real frameY: moveFrom.y + (openRect.y - moveFrom.y) * moveProgress
++        NumberAnimation {
++            id: settingsMoveAnim
++            target: panelSettings
++            property: "moveProgress"
++            from: 0
++            to: 1
++            // The same as the sidebar's slide, so both move together.
++            duration: Kirigami.Units.longDuration
++            easing.type: Easing.InOutQuad
++        }
++        // The widgets sidebar takes room on its side of the screen: the
++        // settings move out of its way while it slides in, and back.
++        Connections {
++            target: explorerSidebar
++            function onOpenChanged(): void {
++                if (panelSettings.open) {
++                    panelSettings.place(true);
++                }
++            }
++        }
++        // Turning the setting off closes them (they open in their own
++        // window again next time).
++        readonly property bool enabledInSettings: Kinea.Settings.editModePanelSettings
++        onEnabledInSettingsChanged: {
++            if (!enabledInSettings && content) {
++                EditModeHandoff.panelSettingsWindow?.hide();
++            }
++        }
++        readonly property rect area: desktop.strictAvailableScreenRect
++        // PanelConfigView's margin: 4, and the ruler's thickness while the
++        // ruler along the panel shows (custom length).
++        readonly property QtObject ruler: EditModeHandoff.panelSettingsRuler?.Window.window ?? null
++        readonly property int gap: 4 + (ruler?.visible ? Math.min(ruler.width, ruler.height) : 0)
++        onGapChanged: {
++            if (open) {
++                Qt.callLater(place);
++            }
++        }
++        property int edge: PlasmaCore.Types.BottomEdge
++
++        x: area.x
++        y: area.y
++        width: area.width
++        height: area.height
++        z: 101
++        // The slide comes out from the free area's edge at the panel.
++        clip: true
++        // Also while the content waits to be measured (invisible items
++        // don't count in layouts, and frames don't load their margins).
++        visible: content !== null || open || settingsSlideAnim.running
++
++        onContentChanged: {
++            if (content) {
++                content.parent = settingsContent;
++                content.anchors.fill = settingsContent;
++                settingsContent.opacity = 0;
++                settingsShowDelay.stage = 0;
++                settingsShowDelay.restart();
++            } else {
++                settingsShowDelay.stop();
++                settingsContent.shown = false;
++                open = false;
++            }
++        }
++        // Follows the content's size (the page changes with the panel's
++        // settings).
++        Connections {
++            target: panelSettings.content
++            function onImplicitWidthChanged(): void {
++                if (panelSettings.open) {
++                    panelSettings.place();
++                }
++            }
++            function onImplicitHeightChanged(): void {
++                if (panelSettings.open) {
++                    panelSettings.place();
++                }
++            }
++        }
++
++        function place(animate = false): void {
++            if (!content) {
++                return;
++            }
++            const view = panelView;
++            const window = EditModeHandoff.panelSettingsWindow;
++            edge = view.location;
++            const w = content.implicitWidth + settingsBackground.fixedMargins.left + settingsBackground.fixedMargins.right;
++            const h = content.implicitHeight + settingsBackground.fixedMargins.top + settingsBackground.fixedMargins.bottom;
++            // Where Plasma centers the window: its visual parent.
++            const anchor = window?.visualParent ?? null;
++            let cx = area.x + area.width / 2;
++            let cy = area.y + area.height / 2;
++            if (anchor) {
++                const p = root.mapFromGlobal(anchor.mapToGlobal(anchor.width / 2, anchor.height / 2));
++                cx = p.x;
++                cy = p.y;
++            }
++            // Clear of the widgets sidebar while it is open.
++            let fx = area.x;
++            let fw = area.width;
++            if (explorerSidebar.open) {
++                fw -= explorerSidebar.width;
++                if (!explorerSidebar.sideBarOnRightEdge) {
++                    fx += explorerSidebar.width;
++                }
++            }
++            // The window's margin also keeps it off the screen's edges.
++            const clampX = x => Math.max(fx + gap, Math.min(fx + fw - w - gap, x));
++            const clampY = y => Math.max(area.y + gap, Math.min(area.y + area.height - h - gap, y));
++            let rx, ry;
++            switch (edge) {
++            case PlasmaCore.Types.TopEdge:
++                rx = clampX(cx - w / 2); ry = area.y + gap; break;
++            case PlasmaCore.Types.LeftEdge:
++                rx = fx + gap; ry = clampY(cy - h / 2); break;
++            case PlasmaCore.Types.RightEdge:
++                rx = fx + fw - w - gap; ry = clampY(cy - h / 2); break;
++            default:
++                rx = clampX(cx - w / 2); ry = area.y + area.height - h - gap; break;
++            }
++            const rect = Qt.rect(Math.round(rx), Math.round(ry), Math.round(w), Math.round(h));
++            if ((animate || settingsMoveAnim.running) && open) {
++                moveFrom = Qt.point(frameX, frameY);
++                moveProgress = 0;
++                openRect = rect;
++                settingsMoveAnim.restart();
++            } else {
++                settingsMoveAnim.stop();
++                moveProgress = 1;
++                openRect = rect;
++            }
++        }
++
++        // 0 = out of sight behind the panel, 1 = in place.
++        property real shown: open ? 1 : 0
++        Behavior on shown {
++            NumberAnimation {
++                id: settingsSlideAnim
++                // The same as the desktop's zoom (DesktopEditMode.qml).
++                duration: Kirigami.Units.longDuration
++                easing.type: Easing.InOutQuad
++                onRunningChanged: {
++                    if (!running && panelSettings.open) {
++                        settingsShowDelay.stage = 1;
++                        settingsShowDelay.restart();
++                    }
++                }
++            }
++        }
++
++        // stage 0: the content's size is known one frame after it arrives;
++        // stage 1: shows the content two frames after the slide and the zoom.
++        FrameAnimation {
++            id: settingsShowDelay
++            property int stage: 0
++            onTriggered: {
++                if (stage === 0) {
++                    stop();
++                    if (panelSettings.content) {
++                        panelSettings.place();
++                        panelSettings.open = true;
++                    }
++                } else if (currentFrame >= 2 && !(editModeLoader.item?.zooming ?? false)) {
++                    stop();
++                    settingsContent.shown = true;
++                    settingsContent.opacity = 1;
++                    root.Window.window.requestActivate();
++                    settingsContent.forceActiveFocus();
++                }
++            }
++        }
++
++        Item {
++            id: settingsFrame
++            readonly property real dx: panelSettings.edge === PlasmaCore.Types.LeftEdge ? -(panelSettings.openRect.x + width - panelSettings.area.x)
++                : panelSettings.edge === PlasmaCore.Types.RightEdge ? panelSettings.area.x + panelSettings.area.width - panelSettings.openRect.x : 0
++            readonly property real dy: panelSettings.edge === PlasmaCore.Types.TopEdge ? -(panelSettings.openRect.y + height - panelSettings.area.y)
++                : panelSettings.edge === PlasmaCore.Types.BottomEdge || panelSettings.edge === PlasmaCore.Types.Floating ? panelSettings.area.y + panelSettings.area.height - panelSettings.openRect.y : 0
++            x: panelSettings.frameX - panelSettings.area.x + dx * (1 - panelSettings.shown)
++            y: panelSettings.frameY - panelSettings.area.y + dy * (1 - panelSettings.shown)
++            width: panelSettings.openRect.width
++            height: panelSettings.openRect.height
++
++            KSvg.FrameSvgItem {
++                imagePath: "dialogs/background"
++                prefix: "shadow"
++                anchors {
++                    fill: settingsBackground
++                    leftMargin: -margins.left
++                    topMargin: -margins.top
++                    rightMargin: -margins.right
++                    bottomMargin: -margins.bottom
++                }
++            }
++            KSvg.FrameSvgItem {
++                id: settingsBackground
++                anchors.fill: parent
++                imagePath: "dialogs/background"
++            }
++            // Presses on the settings stay in them (a press on the desktop
++            // around the zoomed desktop leaves edit mode).
++            MouseArea {
++                anchors.fill: parent
++            }
++            FocusScope {
++                id: settingsContent
++                // Shown once the slide and the zoom are done; transparent
++                // until then.
++                property bool shown: false
++                x: settingsBackground.fixedMargins.left
++                y: settingsBackground.fixedMargins.top
++                width: panelSettings.content?.implicitWidth ?? 0
++                height: panelSettings.content?.implicitHeight ?? 0
++                Behavior on opacity {
++                    enabled: settingsContent.shown
++                    OpacityAnimator {
++                        duration: Kirigami.Units.longDuration
++                        easing.type: Easing.OutCubic
++                    }
++                }
++                // As the window did.
++                Keys.onEscapePressed: event => {
++                    EditModeHandoff.panelSettingsWindow?.hide();
++                    event.accepted = true;
++                }
++            }
++        }
++    }
++
+     PlasmaCore.Dialog {
+         id: sidePanel
+ 
+-- 
+2.55.0
+

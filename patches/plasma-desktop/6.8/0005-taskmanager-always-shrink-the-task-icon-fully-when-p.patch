@@ -1,7 +1,7 @@
-From e177433b01f8688a47f89ea5dca01935dd413ea6 Mon Sep 17 00:00:00 2001
+From b5804baddb008d2a14bff64f3500450f14b5a0b8 Mon Sep 17 00:00:00 2001
 From: egg400 <156111195+egg400@users.noreply.github.com>
 Date: Mon, 30 Nov 2026 20:06:07 +0100
-Subject: [PATCH 05/31] taskmanager: always shrink the task icon fully when
+Subject: [PATCH 05/34] taskmanager: always shrink the task icon fully when
  pressed
 
 The press shrink was a binding with a Behavior, so a quick click reversed

@@ -1,4 +1,4 @@
-From 3f80370d5c9964877831934b7d172c216ed863f9 Mon Sep 17 00:00:00 2001
+From 0a465a7094cac407f9d5b58fdb08fd9874e22c52 Mon Sep 17 00:00:00 2001
 From: egg400 <156111195+egg400@users.noreply.github.com>
 Date: Wed, 18 Nov 2026 18:33:42 +0100
 Subject: [PATCH 04/11] systemtray: no KWin slide request for the popup

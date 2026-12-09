@@ -91,6 +91,15 @@ FormCard.FormCardPage {
                 title: categoryDelegate.modelData.title
             }
             FormCard.FormCard {
+                FormCard.FormTextDelegate {
+                    visible: !!categoryDelegate.modelData.note
+                    icon.name: "data-warning"
+                    text: categoryDelegate.modelData.note?.title ?? ""
+                    description: categoryDelegate.modelData.note?.text ?? ""
+                }
+                FormCard.FormDelegateSeparator {
+                    visible: !!categoryDelegate.modelData.note
+                }
                 Repeater {
                     model: Catalog.featuresIn(categoryDelegate.modelData.id)
                     delegate: FeatureDelegate {

@@ -1,7 +1,7 @@
-From 2b389faabb9f6d2dd454599a27d22738bbd089e7 Mon Sep 17 00:00:00 2001
+From 07270ca66f05193439ac5a7d48b538f426e9b032 Mon Sep 17 00:00:00 2001
 From: egg400 <156111195+egg400@users.noreply.github.com>
 Date: Mon, 30 Nov 2026 20:06:07 +0100
-Subject: [PATCH 06/31] taskmanager: launch pulse instead of a busy indicator
+Subject: [PATCH 06/34] taskmanager: launch pulse instead of a busy indicator
 
 Replace the busy indicator shown over starting tasks with the icon itself
 pulsing between 110% and 90% (InOutSine) while the task is starting up,

@@ -1,7 +1,7 @@
-From 2cf5d4eea4cd871f43a2d93f509eb6db342850de Mon Sep 17 00:00:00 2001
+From 5d69784502630656f0aecde8a24cf75cbbe5448c Mon Sep 17 00:00:00 2001
 From: egg400 <156111195+egg400@users.noreply.github.com>
 Date: Sat, 14 Nov 2026 20:12:48 +0100
-Subject: [PATCH 03/31] taskmanager: animate the task frame between states
+Subject: [PATCH 03/34] taskmanager: animate the task frame between states
 
 The task frame switched instantly between its elements (normal, focus,
 minimized, attention, launcher, and their -hover variants), so hovering a

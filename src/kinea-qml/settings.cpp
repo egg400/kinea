@@ -9,6 +9,8 @@
 
 #include <QLoggingCategory>
 
+#include <algorithm>
+
 Q_LOGGING_CATEGORY(KINEA_SETTINGS, "org.eggnos.kinea.settings", QtInfoMsg)
 
 namespace
@@ -40,10 +42,25 @@ constexpr Feature features[] = {
     {"popupSlide", true}, // M1: applet popups ask for no KWin slide (the kinea_popupslide effect slides them)
     {"taskOpenClose", true}, // M3: unpinned tasks open/close animated
     // Visual tweaks
-    {"evenIconSizes", true}, // V1: task icons at one visual size
     {"hideOpenPopupLine", true}, // V3: no style line under a button whose popup is open (its feedback background shows it)
     // Behaviour (off by default)
     {"restoreOnClickedScreen", false}, // T1: restoring a minimized window from a task manager brings it to that panel's screen (Wayland)
+    // Experimental (off by default)
+    {"editModeSidebar", false}, // X1: the widget explorer is a sidebar in the desktop window
+    {"editModePanelSettings", false}, // X2: panel settings show in the desktop window
+    {"smoothIconSizes", false}, // X3: task icons follow the panel's size continuously
+};
+
+struct Number {
+    const char *name; // property name; the config key is the same with an upper-case first letter
+    double defaultValue;
+    double min;
+    double max;
+};
+
+// Numeric options of features.
+constexpr Number numbers[] = {
+    {"smoothIconSizeFactor", 1.0, 0.5, 1.5}, // X3: task icon size relative to its box
 };
 
 QString configKey(const char *name)
@@ -82,6 +99,14 @@ void KineaSettings::load()
         const QString name = QString::fromLatin1(feature.name);
         const bool value = group.readEntry(configKey(feature.name), feature.defaultValue);
         if (!contains(name) || this->value(name).toBool() != value) {
+            insert(name, value);
+            qCDebug(KINEA_SETTINGS) << name << "=" << value;
+        }
+    }
+    for (const Number &number : numbers) {
+        const QString name = QString::fromLatin1(number.name);
+        const double value = std::clamp(group.readEntry(configKey(number.name), number.defaultValue), number.min, number.max);
+        if (!contains(name) || this->value(name).toDouble() != value) {
             insert(name, value);
             qCDebug(KINEA_SETTINGS) << name << "=" << value;
         }

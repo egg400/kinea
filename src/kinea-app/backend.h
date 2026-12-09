@@ -59,6 +59,9 @@ public:
     // kinearc [Features] <key>, default true.
     Q_INVOKABLE bool feature(const QString &key, bool defaultValue = true) const;
     Q_INVOKABLE void setFeature(const QString &key, bool value, bool defaultValue = true);
+    // kinearc [Features] <key>: an option of a feature (e.g. a size factor).
+    Q_INVOKABLE QVariant featureOption(const QString &key, const QVariant &defaultValue) const;
+    Q_INVOKABLE void setFeatureOption(const QString &key, const QVariant &value, const QVariant &defaultValue);
 
     // kwinrc [Effect-<effect>] <key>.
     Q_INVOKABLE QVariant effectOption(const QString &effect, const QString &key, const QVariant &defaultValue) const;

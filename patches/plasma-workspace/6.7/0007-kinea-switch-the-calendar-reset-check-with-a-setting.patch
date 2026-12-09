@@ -1,4 +1,4 @@
-From fca308d67e4bd24af339e1448c2f952a8c62ddef Mon Sep 17 00:00:00 2001
+From 4feab9f3069baa9c659a02e86c7090cfcc81a4b6 Mon Sep 17 00:00:00 2001
 From: egg400 <156111195+egg400@users.noreply.github.com>
 Date: Mon, 30 Nov 2026 20:24:34 +0100
 Subject: [PATCH 07/11] kinea: switch the calendar reset check with a setting

@@ -5,6 +5,7 @@
 // each). Kinds:
 // - "feature": kinearc [Features] <key>, default true (or defaultOn).
 // Categories with optIn are off by default and left alone by the presets.
+// A category's note is shown above its settings.
 // - "popupSlide": kinearc PopupSlide plus the kinea_popupslide effect
 //   (kwinrc [Plugins]); they must switch together (QML asks KWin for its stock
 //   slide when off, and Kinea's effect must not slide the popups as well).
@@ -40,6 +41,16 @@ var categories = [
         title: "Behaviour",
         description: "Optional changes to how Plasma behaves. These stay off unless you turn them on.",
         optIn: true,
+    },
+    {
+        id: "experimental",
+        title: "Experimental",
+        description: "Larger changes that are still being worked on. These stay off unless you turn them on.",
+        optIn: true,
+        note: {
+            title: "Still being worked on",
+            text: "These change larger parts of Plasma. They may change or be removed in a later version, and they stay off unless you turn them on.",
+        },
     },
 ];
 
@@ -176,11 +187,6 @@ var features = [
 
     // Visual tweaks
     {
-        id: "evenIconSizes", category: "visual", kind: "feature", key: "EvenIconSizes",
-        title: "Even icon sizes",
-        description: "Task manager icons look the same size, whatever padding the icon itself has.",
-    },
-    {
         id: "hideOpenPopupLine", category: "visual", kind: "feature", key: "HideOpenPopupLine",
         title: "No open-popup line",
         description: "While a widget's popup is open, its button is marked by its background only, without the Plasma style's line.",
@@ -191,6 +197,38 @@ var features = [
         id: "restoreOnClickedScreen", category: "behaviour", kind: "feature", key: "RestoreOnClickedScreen", defaultOn: false,
         title: "Restore on the clicked screen",
         description: "With a panel on each screen, clicking a minimized app brings it to the screen you clicked on, instead of the one it was minimized on.",
+    },
+
+    // Experimental (opt-in)
+    {
+        id: "editModeSidebar", category: "experimental", kind: "feature", key: "EditModeSidebar", defaultOn: false,
+        title: "Edit mode: widgets sidebar",
+        description: "\"Add or Manage Widgets\" opens a sidebar that slides in together with the desktop, instead of a separate window. It opens without a delay and moves smoothly.",
+    },
+    {
+        id: "editModePanelSettings", category: "experimental", kind: "feature", key: "EditModePanelSettings", defaultOn: false,
+        title: "Edit mode: panel settings in the desktop",
+        description: "A panel's settings slide out from behind the panel together with the desktop, instead of opening in a separate window, and move smoothly.",
+    },
+    {
+        id: "smoothIconSizes", category: "experimental", kind: "feature", key: "SmoothIconSizes", defaultOn: false,
+        title: "Smooth icon sizes",
+        description: "Task manager icons grow and shrink with the panel's height, instead of jumping between a few fixed sizes. Every icon is scaled the same way, so it looks as its designer made it.",
+        options: [
+            {
+                type: "choice", key: "SmoothIconSizeFactor", defaultValue: 1.0,
+                title: "Icon size",
+                values: [
+                    { value: 0.8, label: "80%" },
+                    { value: 0.85, label: "85%" },
+                    { value: 0.9, label: "90%" },
+                    { value: 0.95, label: "95%" },
+                    { value: 1.0, label: "100% (fills the task button)" },
+                    { value: 1.05, label: "105%" },
+                    { value: 1.1, label: "110%" },
+                ],
+            },
+        ],
     },
 ];
 
@@ -257,11 +295,19 @@ function setOn(backend, f, on) {
     }
 }
 
+// Options of KWin effects live in kwinrc, those of Plasma features in kinearc.
 function optionValue(backend, f, o) {
+    if (f.kind === "feature") {
+        return backend.featureOption(o.key, o.defaultValue);
+    }
     return backend.effectOption(f.effect, o.key, o.defaultValue);
 }
 
 function setOptionValue(backend, f, o, value) {
+    if (f.kind === "feature") {
+        backend.setFeatureOption(o.key, value, o.defaultValue);
+        return;
+    }
     backend.setEffectOption(f.effect, o.key, value, o.defaultValue);
 }
 

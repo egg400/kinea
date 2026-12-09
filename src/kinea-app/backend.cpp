@@ -195,6 +195,39 @@ void KineaBackend::setFeature(const QString &key, bool value, bool defaultValue)
     changed();
 }
 
+QVariant KineaBackend::featureOption(const QString &key, const QVariant &defaultValue) const
+{
+    const KConfigGroup group = kineaConfig()->group(QStringLiteral("Features"));
+    // QML passes whole numbers (a default of 1.0) as int, and KConfig reads
+    // an entry as the default's type: "0.95" would fail and give the
+    // default. Numbers are read as double.
+    switch (defaultValue.typeId()) {
+    case QMetaType::Int:
+    case QMetaType::UInt:
+    case QMetaType::LongLong:
+    case QMetaType::ULongLong:
+    case QMetaType::Double:
+    case QMetaType::Float:
+        return group.readEntry(key, defaultValue.toDouble());
+    default:
+        return group.readEntry(key, defaultValue);
+    }
+}
+
+void KineaBackend::setFeatureOption(const QString &key, const QVariant &value, const QVariant &defaultValue)
+{
+    auto config = kineaConfig();
+    KConfigGroup group = config->group(QStringLiteral("Features"));
+    if (value == defaultValue || value.toString() == defaultValue.toString()) {
+        group.deleteEntry(key, KConfig::Notify);
+    } else {
+        group.writeEntry(key, value, KConfig::Notify);
+    }
+    config->sync();
+    qCDebug(KINEA_APP) << "kinearc" << key << "=" << value;
+    changed();
+}
+
 QVariant KineaBackend::effectOption(const QString &effect, const QString &key, const QVariant &defaultValue) const
 {
     return kwinConfig()->group(effectGroup(effect)).readEntry(key, defaultValue);

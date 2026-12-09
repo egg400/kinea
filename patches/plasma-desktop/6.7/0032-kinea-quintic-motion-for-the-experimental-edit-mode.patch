@@ -1,0 +1,283 @@
+From ca2d1e4e9d90c64b0346ed086e625fc7a92918e1 Mon Sep 17 00:00:00 2001
+From: egg400 <156111195+egg400@users.noreply.github.com>
+Date: Mon, 7 Dec 2026 18:08:30 +0100
+Subject: [PATCH 32/34] kinea: quintic motion for the experimental edit mode
+
+With "Edit mode: widgets sidebar" or "Edit mode: panel settings in the desktop" on, the desktop's zoom, the widgets sidebar and the panel settings move with OutQuint over 1.75 times Plasma's long duration (350 ms by default), as Kinea's popups and maximize do, instead of InOutQuad over the long duration. All three take their curve from one place (kinea/EditModeMotion.qml), so they stay together. With both settings off the zoom is Plasma's own. The edit mode UI stays loaded for the whole zoom back (Plasma unloads it after a fixed 200 ms, its own zoom's length), so the longer zoom isn't cut short.
+
+The sidebar's page and the panel settings' content no longer wait for the motion's last frame: OutQuint has covered all but a quarter of a percent of the way by 70% of its time, so they load and show from then on (kinea/MotionSettle.qml). What is left of the motion moves less than a pixel, so the time loading takes on the GUI thread shows no hitch, and the content arrives about as early as before despite the longer motion.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ .../contents/kinea/EditModeMotion.qml         | 26 ++++++++++++
+ .../contents/kinea/MotionSettle.qml           | 26 ++++++++++++
+ desktoppackage/contents/kinea/qmldir          |  2 +
+ desktoppackage/contents/views/Desktop.qml     | 42 ++++++++++++-------
+ .../contents/views/DesktopEditMode.qml        | 39 ++++++++++-------
+ 5 files changed, 105 insertions(+), 30 deletions(-)
+ create mode 100644 desktoppackage/contents/kinea/EditModeMotion.qml
+ create mode 100644 desktoppackage/contents/kinea/MotionSettle.qml
+
+diff --git a/desktoppackage/contents/kinea/EditModeMotion.qml b/desktoppackage/contents/kinea/EditModeMotion.qml
+new file mode 100644
+index 0000000..ca894dd
+--- /dev/null
++++ b/desktoppackage/contents/kinea/EditModeMotion.qml
+@@ -0,0 +1,26 @@
++/*
++    SPDX-FileCopyrightText: 2026 Kinea contributors
++    SPDX-License-Identifier: GPL-2.0-or-later
++*/
++pragma Singleton
++
++import QtQuick
++
++import org.kde.kirigami as Kirigami
++import org.eggnos.kinea as Kinea
++
++// Kinea: the motion of edit mode while one of its experimental settings is
++// on ("Edit mode: widgets sidebar", "Edit mode: panel settings in the
++// desktop"): the desktop's zoom (views/DesktopEditMode.qml), the widgets
++// sidebar and the panel settings (views/Desktop.qml) all move with it, so
++// they stay together. OutQuint, as Kinea's popups and maximize; with both
++// settings off, Plasma's own InOutQuad.
++QtObject {
++    readonly property bool kinea: Kinea.Settings.editModeSidebar || Kinea.Settings.editModePanelSettings
++    readonly property int duration: kinea ? Math.round(Kirigami.Units.longDuration * 1.75) : Kirigami.Units.longDuration
++    readonly property int easing: kinea ? Easing.OutQuint : Easing.InOutQuad
++    // The share of the duration after which a motion is as good as done:
++    // OutQuint covers all but 0.3^5 (a quarter of a percent, under a pixel
++    // for anything on screen) by 70% of its time.
++    readonly property real settledAt: kinea ? 0.7 : 1
++}
+diff --git a/desktoppackage/contents/kinea/MotionSettle.qml b/desktoppackage/contents/kinea/MotionSettle.qml
+new file mode 100644
+index 0000000..98bf1a9
+--- /dev/null
++++ b/desktoppackage/contents/kinea/MotionSettle.qml
+@@ -0,0 +1,26 @@
++/*
++    SPDX-FileCopyrightText: 2026 Kinea contributors
++    SPDX-License-Identifier: GPL-2.0-or-later
++*/
++import QtQuick
++
++// Kinea: follows an edit mode motion (EditModeMotion) and says when it has
++// settled, which is before it ends for OutQuint. Work that holds up the
++// GUI thread (loading a page, showing content) can then start without a
++// visible hitch: what is left of the motion moves less than a pixel.
++Timer {
++    property bool settled: true
++    interval: Math.round(EditModeMotion.duration * EditModeMotion.settledAt)
++    onTriggered: settled = true
++
++    // Call from the animation's onRunningChanged.
++    function follow(running: bool): void {
++        if (running) {
++            settled = false;
++            restart();
++        } else {
++            stop();
++            settled = true;
++        }
++    }
++}
+diff --git a/desktoppackage/contents/kinea/qmldir b/desktoppackage/contents/kinea/qmldir
+index d2e96f7..5146b2e 100644
+--- a/desktoppackage/contents/kinea/qmldir
++++ b/desktoppackage/contents/kinea/qmldir
+@@ -1 +1,3 @@
+ singleton EditModeHandoff EditModeHandoff.qml
++singleton EditModeMotion EditModeMotion.qml
++MotionSettle MotionSettle.qml
+diff --git a/desktoppackage/contents/views/Desktop.qml b/desktoppackage/contents/views/Desktop.qml
+index bcf6374..aee7bab 100644
+--- a/desktoppackage/contents/views/Desktop.qml
++++ b/desktoppackage/contents/views/Desktop.qml
+@@ -151,7 +151,9 @@ Item {
+             id: editModeUiTimer
+             property bool editMode: containment?.plasmoid.corona.editMode ?? false
+             onEditModeChanged: restart()
+-            interval: 200
++            // Kinea: keeps the edit mode UI for the whole zoom back, which
++            // takes longer with Kinea's motion (EditModeMotion).
++            interval: EditModeMotion.kinea ? EditModeMotion.duration : 200
+         }
+     }
+ 
+@@ -274,16 +276,21 @@ Item {
+                 id: slideAnim
+                 // The same as the desktop's zoom (DesktopEditMode.qml), so
+                 // both move together.
+-                duration: Kirigami.Units.longDuration
+-                easing.type: Easing.InOutQuad
++                duration: EditModeMotion.duration
++                easing.type: EditModeMotion.easing
+                 onRunningChanged: {
+                     if (!running) {
+                         slideBehavior.enabled = false;
+                     }
++                    slideSettle.follow(running);
+                     explorerSidebar.slideDone();
+                 }
+             }
+         }
++        MotionSettle {
++            id: slideSettle
++            onSettledChanged: explorerSidebar.slideDone()
++        }
+         visible: open || slideAnim.running || explorerLoader.item !== null
+         // Dimmed while a widget is dragged out of it, as the dialog's page
+         // was (the page leaves the dimming to the sidebar).
+@@ -319,12 +326,12 @@ Item {
+             slideDone();
+         }
+         // The page loads once the sidebar and the zoomed desktop are in
+-        // place and their last frame is drawn (loading it takes the GUI
++        // place (as good as: see MotionSettle) and that frame is drawn (loading it takes the GUI
+         // thread for 60 ms or more, the first time after Plasma starts a
+         // third of a second or more, which would hold up that frame), and
+         // is unloaded once the sidebar is out of sight.
+         function slideDone(): void {
+-            if (slideAnim.running || (editModeLoader.item?.zooming ?? false)) {
++            if (!slideSettle.settled || (editModeLoader.item?.zooming ?? false)) {
+                 return;
+             }
+             if (open && explorerLoader.status === Loader.Null) {
+@@ -451,8 +458,8 @@ Item {
+             from: 0
+             to: 1
+             // The same as the sidebar's slide, so both move together.
+-            duration: Kirigami.Units.longDuration
+-            easing.type: Easing.InOutQuad
++            duration: EditModeMotion.duration
++            easing.type: EditModeMotion.easing
+         }
+         // The widgets sidebar takes room on its side of the screen: the
+         // settings move out of its way while it slides in, and back.
+@@ -584,19 +591,24 @@ Item {
+             NumberAnimation {
+                 id: settingsSlideAnim
+                 // The same as the desktop's zoom (DesktopEditMode.qml).
+-                duration: Kirigami.Units.longDuration
+-                easing.type: Easing.InOutQuad
+-                onRunningChanged: {
+-                    if (!running && panelSettings.open) {
+-                        settingsShowDelay.stage = 1;
+-                        settingsShowDelay.restart();
+-                    }
++                duration: EditModeMotion.duration
++                easing.type: EditModeMotion.easing
++                onRunningChanged: settingsSettle.follow(running)
++            }
++        }
++        MotionSettle {
++            id: settingsSettle
++            onSettledChanged: {
++                if (settled && panelSettings.open) {
++                    settingsShowDelay.stage = 1;
++                    settingsShowDelay.restart();
+                 }
+             }
+         }
+ 
+         // stage 0: the content's size is known one frame after it arrives;
+-        // stage 1: shows the content two frames after the slide and the zoom.
++        // stage 1: shows the content two frames after the slide and the zoom
++        // have settled.
+         FrameAnimation {
+             id: settingsShowDelay
+             property int stage: 0
+diff --git a/desktoppackage/contents/views/DesktopEditMode.qml b/desktoppackage/contents/views/DesktopEditMode.qml
+index 7e155d3..635e1fa 100644
+--- a/desktoppackage/contents/views/DesktopEditMode.qml
++++ b/desktoppackage/contents/views/DesktopEditMode.qml
+@@ -15,6 +15,8 @@ import org.kde.kirigami as Kirigami
+ 
+ import org.kde.kcmutils as KCM
+ 
++import "../kinea"
++
+ Item {
+     id: editModeItem
+     property real centerX: Math.round(editModeUi.x + editModeUi.width/2)
+@@ -23,9 +25,12 @@ Item {
+     property real roundedRootHeight: Math.round(root.height)
+ 
+     property bool open: false
+-    // Kinea: the explorer sidebar (Desktop.qml) loads its page once the
+-    // zoom has finished.
+-    readonly property bool zooming: xAnim.running
++    // Kinea: the explorer sidebar and the panel settings (Desktop.qml) load
++    // and show their content once the zoom has settled.
++    readonly property bool zooming: !zoomSettle.settled
++    MotionSettle {
++        id: zoomSettle
++    }
+     Component.onCompleted: {
+         open = Qt.binding(() => {return containment.plasmoid.corona.editMode})
+     }
+@@ -76,8 +81,8 @@ Item {
+             radius: editModeItem.open ? Kirigami.Units.cornerRadius : 0
+             Behavior on radius {
+                 NumberAnimation {
+-                    duration: Kirigami.Units.longDuration
+-                    easing.type: Easing.InOutQuad
++                    duration: EditModeMotion.duration
++                    easing.type: EditModeMotion.easing
+                 }
+             }
+ 
+@@ -153,26 +158,30 @@ Item {
+         Behavior on x {
+             NumberAnimation {
+                 id: xAnim
+-                duration: Kirigami.Units.longDuration
+-                easing.type: Easing.InOutQuad
++                // Kinea: OutQuint while an experimental edit mode setting is
++                // on (EditModeMotion), so the sidebar and the panel settings
++                // move with it.
++                duration: EditModeMotion.duration
++                easing.type: EditModeMotion.easing
++                onRunningChanged: zoomSettle.follow(running)
+             }
+         }
+         Behavior on y {
+             NumberAnimation {
+-                duration: Kirigami.Units.longDuration
+-                easing.type: Easing.InOutQuad
++                duration: EditModeMotion.duration
++                easing.type: EditModeMotion.easing
+             }
+         }
+         Behavior on width {
+             NumberAnimation {
+-                duration: Kirigami.Units.longDuration
+-                easing.type: Easing.InOutQuad
++                duration: EditModeMotion.duration
++                easing.type: EditModeMotion.easing
+             }
+         }
+         Behavior on height {
+             NumberAnimation {
+-                duration: Kirigami.Units.longDuration
+-                easing.type: Easing.InOutQuad
++                duration: EditModeMotion.duration
++                easing.type: EditModeMotion.easing
+             }
+         }
+ 
+@@ -189,8 +198,8 @@ Item {
+                 radius: editModeItem.open ? Kirigami.Units.cornerRadius : 0
+                 Behavior on radius {
+                     NumberAnimation {
+-                        duration: Kirigami.Units.longDuration
+-                        easing.type: Easing.InOutQuad
++                        duration: EditModeMotion.duration
++                        easing.type: EditModeMotion.easing
+                     }
+                 }
+             }
+-- 
+2.55.0
+

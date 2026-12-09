@@ -1,0 +1,221 @@
+From cf129ce318d971e5d0fc9f7da83ed07366237fc3 Mon Sep 17 00:00:00 2001
+From: egg400 <156111195+egg400@users.noreply.github.com>
+Date: Sat, 5 Dec 2026 18:41:09 +0100
+Subject: [PATCH 26/34] kinea: crossfade task frames as a true mix
+
+The frame fade drew the new element over the old one and dropped the
+old one at the end. With translucent backgrounds (Breeze, Kubuntu) the
+two added up during the fade and the frame jumped back lighter when it
+ended: a flicker. A small shader now mixes the two frames (premultiplied
+mix), which neither adds up nor dims, and keeps shared parts solid. Not
+on the software renderer (no shaders there): no fade.
+---
+ applets/taskmanager/CMakeLists.txt            | 12 +++
+ applets/taskmanager/qml/Task.qml              | 95 ++++++++++++-------
+ .../taskmanager/shaders/taskcrossfade.frag    | 25 +++++
+ 3 files changed, 99 insertions(+), 33 deletions(-)
+ create mode 100644 applets/taskmanager/shaders/taskcrossfade.frag
+
+diff --git a/applets/taskmanager/CMakeLists.txt b/applets/taskmanager/CMakeLists.txt
+index 6b23704..513b051 100644
+--- a/applets/taskmanager/CMakeLists.txt
++++ b/applets/taskmanager/CMakeLists.txt
+@@ -43,6 +43,18 @@ qt6_generate_wayland_protocol_client_sources(org.kde.plasma.taskmanager
+     FILES ${PLASMA_WAYLAND_PROTOCOLS_DIR}/plasma-window-management.xml
+ )
+ 
++# Kinea: crossfade between task frames (Task.qml, frameCrossfade).
++qt6_add_shaders(org.kde.plasma.taskmanager "kineashaders"
++    PRECOMPILE
++    OPTIMIZED
++    PREFIX
++        "/kinea/taskmanager"
++    BASE
++        "shaders"
++    FILES
++        "shaders/taskcrossfade.frag"
++)
++
+ kconfig_add_kcfg_files(org.kde.plasma.taskmanager ${CMAKE_SOURCE_DIR}/kcms/recentFiles/kactivitymanagerd_plugins_settings.kcfgc)
+ 
+ ecm_qt_declare_logging_category(org.kde.plasma.taskmanager
+diff --git a/applets/taskmanager/qml/Task.qml b/applets/taskmanager/qml/Task.qml
+index fabe137..1abadab 100644
+--- a/applets/taskmanager/qml/Task.qml
++++ b/applets/taskmanager/qml/Task.qml
+@@ -779,15 +779,13 @@ PlasmaCore.ToolTipArea {
+     }
+ 
+     // Animated display of the task frame. The frame (below) keeps its role
+-    // for state, drag handling and geometry but is not drawn itself; these two
++    // for state, drag handling and geometry but is not drawn itself; these
+     // copies draw it. Normally lowerFrame shows the current element and
+     // upperFrame is hidden. When the element changes (hover, active, minimized,
+-    // attention, ...), only what changes fades, so parts both elements share
+-    // (e.g. the state indicator) stay solid instead of dimming mid-crossfade:
+-    // - something is added (more prominent state, hover starts): the old
+-    //   element stays in lowerFrame and the new one fades in on top;
+-    // - something is removed: the new element is shown in lowerFrame and the
+-    //   old one fades out on top.
++    // attention, ...), lowerFrame keeps the old element, upperFrame gets the
++    // new one, and frameCrossfade mixes the two (a shader: a true mix, so
++    // translucent backgrounds, as Breeze's, neither add up nor dim during the
++    // fade, and parts both share, e.g. the state indicator, stay solid).
+     // A change back while a fade is running reverses it from where it is.
+     // Hover changes use Kirigami.Units.shortDuration, state changes
+     // Kirigami.Units.longDuration. Layout metrics come from taskFrame, so this
+@@ -807,19 +805,61 @@ PlasmaCore.ToolTipArea {
+         property string look
+         anchors.fill: frame
+         imagePath: frame.imagePath
+-        opacity: 0
+-        visible: opacity > 0
++        // Only drawn through frameCrossfade.
++        visible: frameCrossfade.active
++    }
++
++    // State of the crossfade; frameFade animates progress.
++    Item {
++        id: frameCrossfade
++        // A fade is running (or was just reversed); the frames are drawn by
++        // the shader in frameCrossfadeLoader.
++        property bool active: false
++        // 0: lowerFrame, 1: upperFrame
++        property real progress: 0
++    }
++
++    // The shader and its texture sources exist only while a fade runs, and
++    // the sources are items in the tree (as in TaskBadgeOverlay), not
++    // `property var` objects. A ShaderEffectSource takes a reference to its
++    // source item's window; outside the tree (or left over in a task removed
++    // earlier) that reference outlived the panel window when plasmashell
++    // quit, crashing it (ToolTipArea destructor, QQuickWindowPrivate::cleanup).
++    Loader {
++        id: frameCrossfadeLoader
++        anchors.fill: frame
++        active: frameCrossfade.active
++        sourceComponent: Item {
++            ShaderEffectSource {
++                id: fromSource
++                sourceItem: lowerFrame
++                hideSource: true
++            }
++            ShaderEffectSource {
++                id: toSource
++                sourceItem: upperFrame
++                hideSource: true
++            }
++            ShaderEffect {
++                anchors.fill: parent
++                readonly property real progress: frameCrossfade.progress
++                readonly property var fromSource: fromSource
++                readonly property var toSource: toSource
++                fragmentShader: "qrc:/kinea/taskmanager/taskcrossfade.frag.qsb"
++            }
++        }
+     }
+ 
+     NumberAnimation {
+         id: frameFade
+-        target: upperFrame
+-        property: "opacity"
++        target: frameCrossfade
++        property: "progress"
+         easing.type: Easing.OutCubic
+         onFinished: {
+             lowerFrame.prefix = task.prefixCopy(frame.prefix);
+             lowerFrame.look = task.frameLook(frame.basePrefix, frame.isHovered);
+-            upperFrame.opacity = 0;
++            frameCrossfade.active = false;
++            frameCrossfade.progress = 0;
+         }
+     }
+ 
+@@ -844,11 +884,6 @@ PlasmaCore.ToolTipArea {
+         return (base === "attention" ? "attention" : "plain") + (hovered ? "-hover" : "");
+     }
+ 
+-    function frameRank(base: string, hovered: bool): int {
+-        const ranks = {"": 0, "normal": 1, "minimized": 1, "focus": 2, "attention": 3};
+-        return (ranks[base] ?? 1) * 2 + (hovered ? 1 : 0);
+-    }
+-
+     KSvg.FrameSvgItem {
+         id: frame
+ 
+@@ -886,7 +921,8 @@ PlasmaCore.ToolTipArea {
+                     lowerFrame.prefix = task.prefixCopy(prefix);
+                     lowerFrame.look = newLook;
+                 }
+-            } else if (changed && task.completed && Kirigami.Units.longDuration > 0 && Kinea.Settings.taskStateFades) {
++            } else if (changed && task.completed && Kirigami.Units.longDuration > 0 && Kinea.Settings.taskStateFades
++                    && GraphicsInfo.api !== GraphicsInfo.Software) {
+                 const duration = basePrefix !== lastBasePrefix ? Kirigami.Units.longDuration : Kirigami.Units.shortDuration;
+                 if (frameFade.running && key === JSON.stringify(upperFrame.prefix)) {
+                     // Back to the element on top: fade it (back) in from here.
+@@ -897,23 +933,16 @@ PlasmaCore.ToolTipArea {
+                     frameFade.stop();
+                     frameFade.to = 0;
+                 } else {
++                    // From the last element to the new one.
+                     frameFade.stop();
+-                    if (task.frameRank(basePrefix, isHovered) >= task.frameRank(lastBasePrefix, lastHovered)) {
+-                        lowerFrame.prefix = task.prefixCopy(lastPrefix);
+-                        lowerFrame.look = task.frameLook(lastBasePrefix, lastHovered);
+-                        upperFrame.prefix = task.prefixCopy(prefix);
+-                        upperFrame.look = newLook;
+-                        upperFrame.opacity = 0;
+-                        frameFade.to = 1;
+-                    } else {
+-                        lowerFrame.prefix = task.prefixCopy(prefix);
+-                        lowerFrame.look = newLook;
+-                        upperFrame.prefix = task.prefixCopy(lastPrefix);
+-                        upperFrame.look = task.frameLook(lastBasePrefix, lastHovered);
+-                        upperFrame.opacity = 1;
+-                        frameFade.to = 0;
+-                    }
++                    lowerFrame.prefix = task.prefixCopy(lastPrefix);
++                    lowerFrame.look = task.frameLook(lastBasePrefix, lastHovered);
++                    upperFrame.prefix = task.prefixCopy(prefix);
++                    upperFrame.look = newLook;
++                    frameCrossfade.progress = 0;
++                    frameFade.to = 1;
+                 }
++                frameCrossfade.active = true;
+                 frameFade.duration = duration;
+                 frameFade.start();
+             } else if (!frameFade.running) {
+diff --git a/applets/taskmanager/shaders/taskcrossfade.frag b/applets/taskmanager/shaders/taskcrossfade.frag
+new file mode 100644
+index 0000000..e5d74a0
+--- /dev/null
++++ b/applets/taskmanager/shaders/taskcrossfade.frag
+@@ -0,0 +1,25 @@
++// SPDX-FileCopyrightText: 2026 Kinea contributors
++// SPDX-License-Identifier: GPL-2.0-or-later
++//
++// Kinea: crossfade between two task frames. A true mix of the two images
++// (premultiplied), so translucent backgrounds neither add up (one drawn over
++// the other) nor dim (both half transparent) during the fade, and parts both
++// share stay exactly as they are.
++#version 440
++
++layout(location = 0) in vec2 qt_TexCoord0;
++layout(location = 0) out vec4 fragColor;
++
++layout(std140, binding = 0) uniform buf {
++    mat4 qt_Matrix;
++    float qt_Opacity;
++    float progress;
++};
++
++layout(binding = 1) uniform sampler2D fromSource;
++layout(binding = 2) uniform sampler2D toSource;
++
++void main()
++{
++    fragColor = mix(texture(fromSource, qt_TexCoord0), texture(toSource, qt_TexCoord0), progress) * qt_Opacity;
++}
+-- 
+2.55.0
+

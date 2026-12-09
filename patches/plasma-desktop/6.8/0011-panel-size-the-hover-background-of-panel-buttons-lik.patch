@@ -1,0 +1,88 @@
+From 9b1b243690a7531a891c2d70bb8d55a771a968e0 Mon Sep 17 00:00:00 2001
+From: egg400 <156111195+egg400@users.noreply.github.com>
+Date: Sat, 28 Nov 2026 19:56:54 +0100
+Subject: [PATCH 11/34] panel: size the hover background of panel buttons like
+ taskbar entries
+
+The background of panel buttons (Kickoff, show desktop, ...) was the
+applet's thickness plus the frame's padding across the panel, so it came
+closer to the panel edges than the backgrounds of taskbar entries, which
+are exactly the entry's size, and icon-like applets got a wider one too.
+
+Use the applet's thickness across the panel, and for roughly square
+applets also its length along the panel, so the Kickoff button's
+background matches a task's. Wider applets such as the clock keep some
+room around their content along the panel.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ containments/panel/PanelHoverBackground.qml | 25 ++++++++++++++-------
+ containments/panel/main.qml                 |  1 +
+ 2 files changed, 18 insertions(+), 8 deletions(-)
+
+diff --git a/containments/panel/PanelHoverBackground.qml b/containments/panel/PanelHoverBackground.qml
+index 57933ea..3047eea 100644
+--- a/containments/panel/PanelHoverBackground.qml
++++ b/containments/panel/PanelHoverBackground.qml
+@@ -14,10 +14,10 @@ import org.kde.plasma.plasmoid
+ // taskbar entries. Same look and sizing rules as the system tray's
+ // HoverBackground.qml (plasma-workspace).
+ //
+-// Sizing: centred where it is placed. Along the panel: the applet's length
+-// plus the frame's padding across the panel, minus 2px. Across the panel:
+-// the applet's thickness plus that padding, limited by the panel's thickness
+-// so the visible part stays about 2px from the panel edges.
++// Sizing: centred where it is placed, the panel's thickness across the panel
++// (like taskbar entries); along the panel square for icon-like applets, the
++// applet's length plus the frame's padding across the panel minus 2px for
++// wider ones.
+ KSvg.FrameSvgItem {
+     id: background
+ 
+@@ -31,7 +31,7 @@ KSvg.FrameSvgItem {
+     property real contentAlong: 0
+     property real contentAcross: 0
+     // Thickness of the panel.
+-    property real panelThickness: Infinity
++    property real panelThickness: 0
+ 
+     readonly property string locationPrefix: {
+         switch (Plasmoid.location) {
+@@ -52,10 +52,19 @@ KSvg.FrameSvgItem {
+         ? [locationPrefix + "pressed", "pressed", locationPrefix + "hover", "hover"]
+         : [locationPrefix + "hover", "hover"]
+ 
++    // Icon-like (roughly square) applet: sized exactly like a taskbar entry,
++    // whose background is the entry's own size.
++    property bool square: false
++
+     readonly property real paddingAcross: vertical ? margins.left + margins.right : margins.top + margins.bottom
+-    readonly property real alongSize: Math.round(contentAlong + paddingAcross - 2)
+-    readonly property real acrossSize: Math.round(Math.max(contentAcross,
+-        Math.min(contentAcross + paddingAcross, panelThickness - 4 + paddingAcross / 2)))
++    // Across the panel: the panel's thickness, which is what taskbar entries
++    // get (the task manager fills the area, other applets sit inside the
++    // panel's applet margins), so the backgrounds of panel buttons and tasks
++    // keep the same distance to the panel edges. Along the panel: square for
++    // icon-like applets, like an icon-only taskbar entry, and some room around
++    // the content for wider applets such as the clock.
++    readonly property real acrossSize: Math.round(Math.max(contentAcross, panelThickness))
++    readonly property real alongSize: Math.round(square ? Math.max(contentAlong, acrossSize) : contentAlong + paddingAcross - 2)
+ 
+     width: vertical ? acrossSize : alongSize
+     height: vertical ? alongSize : acrossSize
+diff --git a/containments/panel/main.qml b/containments/panel/main.qml
+index 07003c2..ff9768b 100644
+--- a/containments/panel/main.qml
++++ b/containments/panel/main.qml
+@@ -376,6 +376,7 @@ ContainmentItem {
+                     contentAlong: root.isHorizontal ? container.width : container.height
+                     contentAcross: root.isHorizontal ? container.height : container.width
+                     panelThickness: root.isHorizontal ? root.height : root.width
++                    square: container.hoverEffectSquare
+                     hovered: container.hoverEffectEnabled && appletHoverHandler.hovered
+                     pressed: container.hoverEffectEnabled && appletPointHandler.active
+                     active: container.hoverEffectEnabled && (container.applet?.expanded ?? false)
+-- 
+2.55.0
+

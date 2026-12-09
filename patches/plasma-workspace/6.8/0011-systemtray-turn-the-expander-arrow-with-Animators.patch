@@ -1,4 +1,4 @@
-From 383d128924837dc7d36bec7080c7cd4485656a3e Mon Sep 17 00:00:00 2001
+From 82db2cad34f32f1fbefe061396c6f115de5cb464 Mon Sep 17 00:00:00 2001
 From: egg400 <156111195+egg400@users.noreply.github.com>
 Date: Mon, 7 Dec 2026 14:57:41 +0100
 Subject: [PATCH 11/11] systemtray: turn the expander arrow with Animators
