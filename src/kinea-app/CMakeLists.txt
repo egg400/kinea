@@ -34,6 +34,7 @@ qt_add_qml_module(kinea
         qml/catalog.js
         qml/SettingsPage.qml
         qml/FeatureDelegate.qml
+        qml/FeaturePage.qml
         qml/StatusCard.qml
         qml/FirstRunWelcome.qml
         qml/FirstRunAbout.qml

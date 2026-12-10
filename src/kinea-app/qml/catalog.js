@@ -2,10 +2,11 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
 // Every Kinea setting the app shows (docs/patch-map.md has the patches behind
-// each). Kinds:
+// each), grouped into pages by the part of Plasma they change; a page's
+// sections and note are shown on it. Settings with defaultOn: false are off by
+// default and left alone by the presets; those with fix: true make up the
+// "Bugfixes and optimizations only" preset. Kinds:
 // - "feature": kinearc [Features] <key>, default true (or defaultOn).
-// Categories with optIn are off by default and left alone by the presets.
-// A category's note is shown above its settings.
 // - "popupSlide": kinearc PopupSlide plus the kinea_popupslide effect
 //   (kwinrc [Plugins]); they must switch together (QML asks KWin for its stock
 //   slide when off, and Kinea's effect must not slide the popups as well).
@@ -15,164 +16,168 @@
 
 .pragma library
 
-var categories = [
+var pages = [
     {
-        id: "fixes",
-        title: "Fixes and performance",
-        description: "Popups that respond instantly, smoother panels and bug fixes.",
+        id: "popups",
+        title: "Popups and tooltips",
+        icon: "show-dialogs",
+        sections: [
+            { id: "popups", title: "Popups" },
+            { id: "tooltips", title: "Tooltips" },
+        ],
     },
     {
-        id: "feedback",
-        title: "Feedback",
-        description: "Buttons, icons and widgets react when you hover or press them.",
+        id: "tasks",
+        title: "Task manager",
+        icon: "preferences-desktop-launch-feedback",
     },
     {
-        id: "motion",
-        title: "Motion",
-        description: "How popups, apps in the task manager and windows move.",
+        id: "panels",
+        title: "Panels and widgets",
+        icon: "preferences-desktop-plasma",
     },
     {
-        id: "visual",
-        title: "Visual tweaks",
-        description: "Small changes to how things look.",
+        id: "windows",
+        title: "Windows",
+        icon: "preferences-system-windows",
     },
     {
-        id: "behaviour",
-        title: "Behaviour",
-        description: "Optional changes to how Plasma behaves. These stay off unless you turn them on.",
-        optIn: true,
+        id: "performance",
+        title: "Performance",
+        icon: "speedometer",
     },
     {
         id: "experimental",
         title: "Experimental",
-        description: "Larger changes that are still being worked on. These stay off unless you turn them on.",
-        optIn: true,
+        icon: "applications-science",
         note: {
             title: "Still being worked on",
-            text: "These change larger parts of Plasma. They may change or be removed in a later version, and they stay off unless you turn them on.",
+            text: "These may change or be removed in a later version.",
         },
     },
 ];
 
 var features = [
-    // Fixes and performance
+    // Popups and tooltips
     {
-        id: "instantPopups", category: "fixes", kind: "feature", key: "InstantPopups",
-        title: "Instant popups",
-        description: "A popup's frame appears the moment you click; its content fades in as soon as it's ready.",
-    },
-    {
-        id: "fasterPopupClosing", category: "fixes", kind: "feature", key: "FasterPopupClosing",
-        title: "Faster popup closing",
-        description: "Panel popups such as the calendar close without a short freeze.",
-    },
-    {
-        id: "calendarKeepsPlace", category: "fixes", kind: "feature", key: "CalendarKeepsPlace",
-        title: "Calendar keeps its place",
-        description: "The clock's calendar only jumps back to today when you moved away from it.",
-    },
-    {
-        id: "minimizeTargets", category: "fixes", kind: "feature", key: "MinimizeTargets",
-        title: "Reliable minimize animation",
-        description: "Windows always minimize into their icon, also with a task manager on each screen, instead of sometimes vanishing at once.",
-    },
-    {
-        id: "popupsAvoidPanels", category: "fixes", kind: "feature", key: "PopupsAvoidPanels",
-        title: "Popups avoid all panels",
-        description: "Widget popups stay clear of every panel on the screen, not only the one they open from.",
-    },
-    {
-        id: "fewerRedraws", category: "fixes", kind: "feature", key: "FewerRedraws",
-        title: "Fewer redraws",
-        description: "Plasma reuses drawn backgrounds and frames instead of drawing them again.",
-    },
-    {
-        id: "deferThemeCacheSaves", category: "fixes", kind: "feature", key: "DeferThemeCacheSaves",
-        title: "No stutter from saving the theme cache",
-        description: "Plasma saves its drawing cache while you're not interacting, instead of during animations.",
-    },
-    {
-        id: "floatingTooltips", category: "fixes", kind: "feature", key: "FloatingTooltips",
-        title: "Floating tooltips",
-        description: "On a floating panel, tooltips keep the same gap to the panel as popups do.",
-    },
-    {
-        id: "sidePanelTooltips", category: "fixes", kind: "feature", key: "SidePanelTooltips",
-        title: "Tooltips line up with side panels",
-        description: "On a panel at the side of the screen next to a full-width top or bottom panel, tooltips line up with their icon instead of sitting too high or too low.",
-    },
-    {
-        id: "smoothPanelResizing", category: "fixes", kind: "feature", key: "SmoothPanelResizing",
-        title: "Smooth panel resizing",
-        description: "Panels that fit their content change length smoothly. A thin invisible strip just past the ends of such a panel doesn't pass clicks through.",
-    },
-
-    // Feedback
-    {
-        id: "taskPressShrink", category: "feedback", kind: "feature", key: "TaskPressShrink",
-        title: "Press feedback on task icons",
-        description: "Task manager icons shrink slightly while pressed.",
-    },
-    {
-        id: "panelButtonFeedback", category: "feedback", kind: "feature", key: "PanelButtonFeedback",
-        title: "Panel button feedback",
-        description: "Panel buttons such as the application menu and the clock light up on hover and shrink slightly while pressed.",
-    },
-    {
-        id: "trayFeedback", category: "feedback", kind: "feature", key: "TrayFeedback",
-        title: "System tray feedback",
-        description: "Tray icons light up on hover; the arrow reacts when pressed.",
-    },
-    {
-        id: "taskStateFades", category: "feedback", kind: "feature", key: "TaskStateFades",
-        title: "Smooth task states",
-        description: "Task backgrounds fade between active, minimized, attention and hover.",
-    },
-    {
-        id: "launchPulse", category: "feedback", kind: "feature", key: "LaunchPulse",
-        title: "Launch pulse",
-        description: "An app that's starting pulses in the task manager instead of showing a spinner.",
-    },
-
-    // Motion
-    {
-        id: "popupSlide", category: "motion", kind: "popupSlide", key: "PopupSlide", effect: "kinea_popupslide",
+        id: "popupSlide", page: "popups", section: "popups", kind: "popupSlide", key: "PopupSlide", effect: "kinea_popupslide",
         title: "Popup slide",
-        description: "Panel popups slide in with a smooth curve and no fade.",
+        description: "Popups slide out of their panel.",
         options: [
             {
                 type: "choice", key: "Distance", defaultValue: "Panel",
                 title: "Slide in from",
                 values: [
-                    { value: "Panel", label: "Just beyond the panel" },
+                    { value: "Panel", label: "The panel" },
                     { value: "ScreenEdge", label: "The screen edge" },
                 ],
             },
         ],
     },
     {
-        id: "menuFade", category: "motion", kind: "effectMotion", effect: "fadingpopups",
-        title: "Menu fade",
-        description: "Menus and tooltips fade in smoothly instead of evenly.",
+        id: "instantPopups", page: "popups", section: "popups", fix: true, kind: "feature", key: "InstantPopups",
+        title: "Instant popups",
+        description: "Popups open the moment you click.",
     },
     {
-        id: "taskOpenClose", category: "motion", kind: "feature", key: "TaskOpenClose",
+        id: "fasterPopupClosing", page: "popups", section: "popups", fix: true, kind: "feature", key: "FasterPopupClosing",
+        title: "Faster popup closing",
+        description: "Popups close without a short freeze.",
+    },
+    {
+        id: "popupsAvoidPanels", page: "popups", section: "popups", fix: true, kind: "feature", key: "PopupsAvoidPanels",
+        title: "Popups avoid all panels",
+        description: "Popups don't cover your other panels.",
+    },
+    {
+        id: "calendarKeepsPlace", page: "popups", section: "popups", fix: true, kind: "feature", key: "CalendarKeepsPlace",
+        title: "Smoother calendar",
+        description: "The calendar opens without resetting, unless you browsed to another month.",
+    },
+    {
+        id: "menuFade", page: "popups", section: "popups", kind: "effectMotion", effect: "fadingpopups",
+        title: "Menu fade",
+        description: "Menus and tooltips fade in more smoothly.",
+    },
+    {
+        id: "hideOpenPopupLine", page: "popups", section: "popups", kind: "feature", key: "HideOpenPopupLine",
+        title: "No open-popup line",
+        description: "A widget with an open popup shows no line under it.",
+    },
+    {
+        id: "floatingTooltips", page: "popups", section: "tooltips", fix: true, kind: "feature", key: "FloatingTooltips",
+        title: "Floating tooltips",
+        description: "On a floating panel, tooltips float like popups.",
+    },
+    {
+        id: "sidePanelTooltips", page: "popups", section: "tooltips", fix: true, kind: "feature", key: "SidePanelTooltips",
+        title: "Tooltips line up with side panels",
+        description: "Tooltips on a side panel line up with their icon.",
+    },
+
+    // Task manager
+    {
+        id: "taskOpenClose", page: "tasks", kind: "feature", key: "TaskOpenClose",
         title: "Apps slide into the task manager",
-        description: "When an app that isn't pinned opens, its place in the task manager opens up and its icon slides in; closing reverses it.",
+        description: "Apps slide in when they open and out when they close.",
         recommends: "smoothPanelResizing",
     },
     {
-        id: "minimizeRestore", category: "motion", kind: "effectMotion", effect: "squash",
+        id: "taskPressShrink", page: "tasks", kind: "feature", key: "TaskPressShrink",
+        title: "Press feedback on task icons",
+        description: "Icons shrink slightly while pressed.",
+    },
+    {
+        id: "taskStateFades", page: "tasks", kind: "feature", key: "TaskStateFades",
+        title: "Smooth task states",
+        description: "Task backgrounds fade when they change, for example on hover.",
+    },
+    {
+        id: "launchPulse", page: "tasks", kind: "feature", key: "LaunchPulse",
+        title: "Launch pulse",
+        description: "Starting apps pulse instead of showing a spinner.",
+    },
+    {
+        id: "restoreOnClickedScreen", page: "tasks", kind: "feature", key: "RestoreOnClickedScreen", defaultOn: false,
+        title: "Restore on the clicked screen",
+        description: "With a panel on each screen, minimized apps come back on the screen you clicked.",
+    },
+
+    // Panels and widgets
+    {
+        id: "panelButtonFeedback", page: "panels", kind: "feature", key: "PanelButtonFeedback",
+        title: "Panel button feedback",
+        description: "Buttons such as the app menu and the clock light up on hover and shrink when pressed.",
+    },
+    {
+        id: "trayFeedback", page: "panels", kind: "feature", key: "TrayFeedback",
+        title: "System tray feedback",
+        description: "Tray icons light up on hover.",
+    },
+    {
+        id: "smoothPanelResizing", page: "panels", fix: true, kind: "feature", key: "SmoothPanelResizing",
+        title: "Smooth panel resizing",
+        description: "Panels that fit their content resize smoothly. A thin strip past their ends no longer lets clicks through.",
+    },
+
+    // Windows
+    {
+        id: "minimizeRestore", page: "windows", kind: "effectMotion", effect: "squash",
         title: "Minimize and restore",
-        description: "Windows shrink toward their task manager icon and come back with a smooth curve.",
+        description: "Windows shrink into their task icon with a smooth curve.",
         options: [
             { type: "switch", key: "RestoreOvershoot", defaultValue: false, title: "Small bounce when restoring" },
         ],
     },
     {
-        id: "maximize", category: "motion", kind: "effectMotion", effect: "maximize",
+        id: "minimizeTargets", page: "windows", fix: true, kind: "feature", key: "MinimizeTargets",
+        title: "Reliable minimize animation",
+        description: "Windows always minimize into their icon, even with a task manager on each screen.",
+    },
+    {
+        id: "maximize", page: "windows", kind: "effectMotion", effect: "maximize",
         title: "Maximize",
-        description: "Windows stretch to their new size with a smooth curve.",
+        description: "Windows stretch to their new size smoothly.",
         options: [
             {
                 type: "choice", key: "Duration", defaultValue: 350,
@@ -185,35 +190,33 @@ var features = [
         ],
     },
 
-    // Visual tweaks
+    // Performance
     {
-        id: "hideOpenPopupLine", category: "visual", kind: "feature", key: "HideOpenPopupLine",
-        title: "No open-popup line",
-        description: "While a widget's popup is open, its button is marked by its background only, without the Plasma style's line.",
+        id: "fewerRedraws", page: "performance", fix: true, kind: "feature", key: "FewerRedraws",
+        title: "Fewer redraws",
+        description: "Plasma reuses what it already drew instead of drawing it again.",
+    },
+    {
+        id: "deferThemeCacheSaves", page: "performance", fix: true, kind: "feature", key: "DeferThemeCacheSaves",
+        title: "No stutter during animations",
+        description: "Plasma saves its cache while you aren't using it.",
     },
 
-    // Behaviour (opt-in)
+    // Experimental
     {
-        id: "restoreOnClickedScreen", category: "behaviour", kind: "feature", key: "RestoreOnClickedScreen", defaultOn: false,
-        title: "Restore on the clicked screen",
-        description: "With a panel on each screen, clicking a minimized app brings it to the screen you clicked on, instead of the one it was minimized on.",
-    },
-
-    // Experimental (opt-in)
-    {
-        id: "editModeSidebar", category: "experimental", kind: "feature", key: "EditModeSidebar", defaultOn: false,
+        id: "editModeSidebar", page: "experimental", kind: "feature", key: "EditModeSidebar", defaultOn: false,
         title: "Edit mode: widgets sidebar",
-        description: "\"Add or Manage Widgets\" opens a sidebar that slides in together with the desktop, instead of a separate window. It opens without a delay and moves smoothly.",
+        description: "\"Add or Manage Widgets\" opens as a sidebar instead of a separate window.",
     },
     {
-        id: "editModePanelSettings", category: "experimental", kind: "feature", key: "EditModePanelSettings", defaultOn: false,
+        id: "editModePanelSettings", page: "experimental", kind: "feature", key: "EditModePanelSettings", defaultOn: false,
         title: "Edit mode: panel settings in the desktop",
-        description: "A panel's settings slide out from behind the panel together with the desktop, instead of opening in a separate window, and move smoothly.",
+        description: "Panel settings slide out from the panel instead of opening a separate window.",
     },
     {
-        id: "smoothIconSizes", category: "experimental", kind: "feature", key: "SmoothIconSizes", defaultOn: false,
+        id: "smoothIconSizes", page: "experimental", kind: "feature", key: "SmoothIconSizes", defaultOn: false,
         title: "Smooth icon sizes",
-        description: "Task manager icons grow and shrink with the panel's height, instead of jumping between a few fixed sizes. Every icon is scaled the same way, so it looks as its designer made it.",
+        description: "Task manager icons scale with the panel's height instead of jumping between a few sizes.",
         options: [
             {
                 type: "choice", key: "SmoothIconSizeFactor", defaultValue: 1.0,
@@ -223,7 +226,7 @@ var features = [
                     { value: 0.85, label: "85%" },
                     { value: 0.9, label: "90%" },
                     { value: 0.95, label: "95%" },
-                    { value: 1.0, label: "100% (fills the task button)" },
+                    { value: 1.0, label: "100%" },
                     { value: 1.05, label: "105%" },
                     { value: 1.1, label: "110%" },
                 ],
@@ -259,12 +262,17 @@ function featureById(id) {
     return null;
 }
 
-function isOptIn(f) {
-    return categories.some(c => c.id === f.category && c.optIn);
+function pageById(id) {
+    return pages.find(p => p.id === id) || null;
 }
 
-function featuresIn(category) {
-    return features.filter(f => f.category === category);
+// Off by default and left alone by the presets.
+function isOptIn(f) {
+    return f.defaultOn === false;
+}
+
+function featuresIn(page, section) {
+    return features.filter(f => f.page === page && (section === undefined || f.section === section));
 }
 
 function isOn(backend, f) {
@@ -318,7 +326,7 @@ function presetIncludes(presetId, f) {
     case "everything":
         return true;
     case "fixesOnly":
-        return f.category === "fixes";
+        return !!f.fix;
     }
     return false;
 }

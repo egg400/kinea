@@ -23,12 +23,13 @@ FormCard.FormCardPage {
     }
     FormCard.FormCard {
         Repeater {
-            model: Catalog.categories.filter(c => !c.optIn)
+            // Pages with settings the presets change.
+            model: Catalog.pages.filter(p => Catalog.featuresIn(p.id).some(f => !Catalog.isOptIn(f)))
             delegate: ColumnLayout {
                 id: categoryDelegate
                 required property var modelData
                 required property int index
-                readonly property var included: Catalog.featuresIn(modelData.id).filter(f => Catalog.presetIncludes(page.preset, f))
+                readonly property var included: Catalog.featuresIn(modelData.id).filter(f => !Catalog.isOptIn(f) && Catalog.presetIncludes(page.preset, f))
                 Layout.fillWidth: true
                 spacing: 0
 

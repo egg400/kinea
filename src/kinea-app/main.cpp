@@ -80,13 +80,16 @@ int main(int argc, char *argv[])
         const QString folder = parser.value(screenshotOption);
         QDir().mkpath(folder);
         auto *window = qobject_cast<QQuickWindow *>(engine.rootObjects().constFirst());
-        const QStringList pages = {QStringLiteral("settings"), QStringLiteral("welcome"), QStringLiteral("about"), QStringLiteral("preset"), QStringLiteral("style"), QStringLiteral("summary")};
+        const QStringList pages = {QStringLiteral("settings"), QStringLiteral("welcome"), QStringLiteral("about"), QStringLiteral("preset"), QStringLiteral("style"), QStringLiteral("summary"),
+                                   QStringLiteral("page:popups"), QStringLiteral("page:tasks"), QStringLiteral("page:panels"),
+                                   QStringLiteral("page:windows"), QStringLiteral("page:performance"), QStringLiteral("page:experimental")};
         auto *index = new int(0);
         auto *timer = new QTimer(&app);
         timer->setInterval(700);
         QObject::connect(timer, &QTimer::timeout, &app, [=, &app]() {
             if (*index > 0) {
-                window->grabWindow().save(folder + QStringLiteral("/") + pages.at(*index - 1) + QStringLiteral(".png"));
+                QString name = pages.at(*index - 1);
+                window->grabWindow().save(folder + QStringLiteral("/") + name.replace(QLatin1Char(':'), QLatin1Char('-')) + QStringLiteral(".png"));
             }
             if (*index == pages.size()) {
                 app.quit();
@@ -94,7 +97,7 @@ int main(int argc, char *argv[])
             }
             // The settings and about pages are long: render all of them.
             const QString page = pages.at(*index);
-            window->resize(window->width(), page == QLatin1String("settings") ? 3900 : (page == QLatin1String("about") ? 1500 : 792));
+            window->resize(window->width(), page == QLatin1String("settings") ? 1900 : (page == QLatin1String("about") ? 1500 : (page.startsWith(QLatin1String("page:")) ? 1100 : 792)));
             QMetaObject::invokeMethod(window, "showPage", Q_ARG(QVariant, pages.at(*index)));
             ++*index;
         });

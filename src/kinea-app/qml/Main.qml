@@ -5,6 +5,7 @@ import QtQuick
 import org.kde.kirigami as Kirigami
 
 import org.eggnos.kineaapp
+import "catalog.js" as Catalog
 
 Kirigami.ApplicationWindow {
     id: root
@@ -51,7 +52,13 @@ Kirigami.ApplicationWindow {
     // First-run guide: welcome -> about -> preset -> style -> summary; the
     // summary's Finish applies the preset and opens the settings. Shown until
     // it is finished, also when Kinea is opened in the normal Plasma session.
+    // "page:<id>" opens a settings page over the main one (screenshot mode).
     function showPage(name) {
+        if (name.startsWith("page:")) {
+            showPage("settings");
+            pageStack.push(Qt.resolvedUrl("FeaturePage.qml"), { pageInfo: Catalog.pageById(name.slice(5)) });
+            return;
+        }
         const pages = {
             settings: settingsPage,
             welcome: welcomePage,

@@ -78,37 +78,44 @@ FormCard.FormCardPage {
         }
     }
 
-    Repeater {
-        model: Catalog.categories
-
-        delegate: ColumnLayout {
-            id: categoryDelegate
-            required property var modelData
-            Layout.fillWidth: true
-            spacing: 0
-
-            FormCard.FormHeader {
-                title: categoryDelegate.modelData.title
-            }
-            FormCard.FormCard {
-                FormCard.FormTextDelegate {
-                    visible: !!categoryDelegate.modelData.note
-                    icon.name: "data-warning"
-                    text: categoryDelegate.modelData.note?.title ?? ""
-                    description: categoryDelegate.modelData.note?.text ?? ""
+    FormCard.FormHeader {
+        title: i18n("Settings")
+    }
+    FormCard.FormCard {
+        Repeater {
+            model: Catalog.pages
+            delegate: ColumnLayout {
+                id: pageDelegate
+                required property var modelData
+                required property int index
+                readonly property var pageFeatures: Catalog.featuresIn(modelData.id)
+                readonly property int onCount: {
+                    Backend.revision;
+                    return pageFeatures.filter(f => Catalog.isOn(Backend, f)).length;
                 }
+                Layout.fillWidth: true
+                spacing: 0
+
                 FormCard.FormDelegateSeparator {
-                    visible: !!categoryDelegate.modelData.note
+                    visible: pageDelegate.index > 0
                 }
-                Repeater {
-                    model: Catalog.featuresIn(categoryDelegate.modelData.id)
-                    delegate: FeatureDelegate {
-                        required property var modelData
-                        feature: modelData
-                    }
+                FormCard.FormButtonDelegate {
+                    icon.name: pageDelegate.modelData.icon
+                    text: pageDelegate.modelData.title
+                    description: pageDelegate.onCount === pageDelegate.pageFeatures.length
+                        ? i18n("All on")
+                        : pageDelegate.onCount === 0
+                            ? i18n("All off")
+                            : i18n("%1 of %2 on", pageDelegate.onCount, pageDelegate.pageFeatures.length)
+                    onClicked: applicationWindow().pageStack.push(featurePage, { pageInfo: pageDelegate.modelData })
                 }
             }
         }
+    }
+
+    Component {
+        id: featurePage
+        FeaturePage {}
     }
 
     FormCard.FormHeader {
@@ -136,7 +143,7 @@ FormCard.FormCardPage {
     FormCard.FormCard {
         FormCard.FormTextDelegate {
             text: i18n("Kinea follows Plasma's animation speed")
-            description: i18n("To slow down or turn off animations everywhere, including Kinea's, use the animation speed in System Settings. \"Instant\" turns them off; Kinea's fixes keep working.")
+            description: i18n("\"Instant\" turns animations off; the fixes keep working.")
         }
         FormCard.FormDelegateSeparator {}
         FormCard.FormButtonDelegate {
@@ -152,7 +159,7 @@ FormCard.FormCardPage {
     FormCard.FormCard {
         FormCard.FormTextDelegate {
             text: i18n("Find out whether Kinea causes it")
-            description: i18n("Turn off the settings above that have to do with the problem, or choose the \"Nothing\" preset. If the problem goes away, Kinea causes it. If it also happens in the normal Plasma session, it's a Plasma bug, which you can also report to KDE at bugs.kde.org.")
+            description: i18n("Turn off the settings related to the problem, or choose \"Nothing\". If the problem goes away, Kinea causes it. If it also happens in the normal Plasma session, it's a Plasma bug, which you can also report to KDE.")
         }
         FormCard.FormDelegateSeparator {}
         FormCard.FormTextDelegate {
