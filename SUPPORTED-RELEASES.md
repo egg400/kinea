@@ -15,6 +15,7 @@ releases Kinea is built for and when support is planned to end.
 | Distribution | Release | Plasma | Status | Support planned until |
 |---|---|---|---|---|
 | Kubuntu | 26.10 | 6.7.5 | Supported | July 2027 |
+| Kubuntu | 27.04 | - | Planned | - |
 | Fedora | 45 | 6.8.4 | Supported | December 2027 |
 
 Statuses:
