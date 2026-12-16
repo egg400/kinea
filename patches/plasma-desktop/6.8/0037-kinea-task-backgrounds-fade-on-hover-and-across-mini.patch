@@ -1,0 +1,78 @@
+From 118e91eb311412e367b1f75182a9c9637a14d65f Mon Sep 17 00:00:00 2001
+From: egg400 <156111195+egg400@users.noreply.github.com>
+Date: Wed, 16 Dec 2026 19:11:33 +0100
+Subject: [PATCH] kinea: task backgrounds fade on hover and across minimizing
+
+Hover fades used Kirigami.Units.shortDuration (100 ms, OutCubic: mostly
+done within two frames), which looked like a snap; they now take
+longDuration, as state changes do.
+
+Losing focus and minimizing come within a millisecond, as do restoring
+and taking focus. The second change restarted the fade from the
+element in between (normal), so the focused or minimized background
+vanished at once. A third element while a fade has barely begun now
+fades from the element below; once the fade is mostly over, from the
+element on top.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ applets/taskmanager/qml/Task.qml | 29 +++++++++++++++++++++++++----
+ 1 file changed, 25 insertions(+), 4 deletions(-)
+
+diff --git a/applets/taskmanager/qml/Task.qml b/applets/taskmanager/qml/Task.qml
+index c2e6119..f5ad34f 100644
+--- a/applets/taskmanager/qml/Task.qml
++++ b/applets/taskmanager/qml/Task.qml
+@@ -820,9 +820,8 @@ PlasmaCore.ToolTipArea {
+     // translucent backgrounds, as Breeze's, neither add up nor dim during the
+     // fade, and parts both share, e.g. the state indicator, stay solid).
+     // A change back while a fade is running reverses it from where it is.
+-    // Hover changes use Kirigami.Units.shortDuration, state changes
+-    // Kirigami.Units.longDuration. Layout metrics come from taskFrame, so this
+-    // does not affect sizes.
++    // Hover and state changes use Kirigami.Units.longDuration. Layout metrics
++    // come from taskFrame, so this does not affect sizes.
+     KSvg.FrameSvgItem {
+         id: lowerFrame
+         // frameLook() of the element shown
+@@ -956,7 +955,9 @@ PlasmaCore.ToolTipArea {
+                 }
+             } else if (changed && task.completed && Kirigami.Units.longDuration > 0 && Kinea.Settings.taskStateFades
+                     && GraphicsInfo.api !== GraphicsInfo.Software) {
+-                const duration = basePrefix !== lastBasePrefix ? Kirigami.Units.longDuration : Kirigami.Units.shortDuration;
++                // Hover too at longDuration: at shortDuration it was mostly
++                // done within two frames, and looked like a snap.
++                const duration = Kirigami.Units.longDuration;
+                 if (frameFade.running && key === JSON.stringify(upperFrame.prefix)) {
+                     // Back to the element on top: fade it (back) in from here.
+                     frameFade.stop();
+@@ -965,6 +966,26 @@ PlasmaCore.ToolTipArea {
+                     // Back to the element below: fade the top one out from here.
+                     frameFade.stop();
+                     frameFade.to = 0;
++                } else if (frameFade.running && frameFade.to === 1 && frameCrossfade.progress < 0.5) {
++                    // A third element while the fade has barely begun (losing
++                    // focus and minimizing come within a millisecond, as do
++                    // restoring and taking focus): from the element below to
++                    // the new one, from here. Starting from the last one, the
++                    // element below vanished at once.
++                    frameFade.stop();
++                    upperFrame.prefix = task.prefixCopy(prefix);
++                    upperFrame.look = newLook;
++                    frameFade.to = 1;
++                } else if (frameFade.running && frameFade.to === 1) {
++                    // A third element once the fade is mostly over: from the
++                    // element on top to the new one.
++                    frameFade.stop();
++                    lowerFrame.prefix = task.prefixCopy(upperFrame.prefix);
++                    lowerFrame.look = upperFrame.look;
++                    upperFrame.prefix = task.prefixCopy(prefix);
++                    upperFrame.look = newLook;
++                    frameCrossfade.progress = 0;
++                    frameFade.to = 1;
+                 } else {
+                     // From the last element to the new one.
+                     frameFade.stop();
+-- 
+2.55.0
+
