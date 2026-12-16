@@ -1,3 +1,24 @@
+kinea (1.3.0-1~ubuntu26.10) stonking; urgency=medium
+
+  * New Experimental setting "System center" (off by default): the system
+    tray becomes segments (Bluetooth, volume, network, battery, icons
+    while they apply, an arrow for app icons and other widgets) and a
+    quick settings popup with tiles, sliders and its own pages. Works on
+    Kubuntu 26.10 and Fedora 45.
+  * Kinea app: settings on six pages by area, hints that say what changes
+    on screen.
+  * Popup slide: popups without a panel next to them (Meta+V, desktop
+    widgets) grow out of the pointer and shrink back into it.
+  * Launch pulse: between 105% and 95% on a smoother rhythm, scaled
+    smoothly, fading in and out instead of snapping back.
+  * Task frames fade on hover and across minimizing and restoring.
+  * Smooth icon sizes: scaled-down icons are drawn smoothly.
+  * KSvg: with "Fewer redraws" on, frames of different widths no longer
+    share one stretched image; at fractional scales, frames keep their
+    bottom and right edges.
+
+ -- Kinea <egg@eggnos.org>  Wed, 16 Dec 2026 19:32:48 +0100
+
 kinea (1.2.0-1~ubuntu26.10) stonking; urgency=medium
 
   * New Experimental settings (off by default): edit mode's widget explorer
