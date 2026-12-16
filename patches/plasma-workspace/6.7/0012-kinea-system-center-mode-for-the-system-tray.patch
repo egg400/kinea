@@ -1,4 +1,4 @@
-From bc7f3cc9ad1ca2003d0c0cd94d3f9890b3bf7050 Mon Sep 17 00:00:00 2001
+From a09c19d867cdd49655ad9ff5c05c339e0f09d827 Mon Sep 17 00:00:00 2001
 From: egg400 <156111195+egg400@users.noreply.github.com>
 Date: Thu, 10 Dec 2026 18:48:23 +0100
 Subject: [PATCH 12/12] kinea: system center mode for the system tray
@@ -66,18 +66,18 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
  applets/systemtray/qml/CenterBackupPage.qml   |  274 ++++
  applets/systemtray/qml/CenterBackupState.qml  |   59 +
  applets/systemtray/qml/CenterBatteryState.qml |   20 +
- .../systemtray/qml/CenterBluetoothPage.qml    |  571 +++++++
- .../systemtray/qml/CenterBluetoothState.qml   |   27 +
+ .../systemtray/qml/CenterBluetoothPage.qml    |  649 ++++++++
+ .../systemtray/qml/CenterBluetoothState.qml   |   32 +
  .../systemtray/qml/CenterBrightnessPage.qml   |  415 +++++
  applets/systemtray/qml/CenterCameraPage.qml   |  240 +++
  applets/systemtray/qml/CenterCameraState.qml  |   22 +
  applets/systemtray/qml/CenterCaption.qml      |   37 +
  .../systemtray/qml/CenterClipboardPage.qml    |  790 ++++++++++
  applets/systemtray/qml/CenterDeviceRow.qml    |  130 ++
- applets/systemtray/qml/CenterDevicesPage.qml  |  433 ++++++
+ applets/systemtray/qml/CenterDevicesPage.qml  |  433 +++++
  applets/systemtray/qml/CenterDialog.qml       |  157 ++
  applets/systemtray/qml/CenterDisplayPage.qml  |  186 +++
- applets/systemtray/qml/CenterDisplayState.qml |  123 ++
+ applets/systemtray/qml/CenterDisplayState.qml |  119 ++
  applets/systemtray/qml/CenterFadeText.qml     |   54 +
  applets/systemtray/qml/CenterIconButton.qml   |  133 ++
  .../systemtray/qml/CenterKdeConnectPage.qml   |  617 ++++++++
@@ -85,13 +85,13 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
  .../qml/CenterKeyboardLayoutPage.qml          |  190 +++
  .../qml/CenterKeyboardLayoutState.qml         |   37 +
  applets/systemtray/qml/CenterMediaArt.qml     |  124 ++
- applets/systemtray/qml/CenterMediaCard.qml    |  171 +++
- applets/systemtray/qml/CenterMediaPage.qml    |  343 +++++
+ applets/systemtray/qml/CenterMediaCard.qml    |  171 ++
+ applets/systemtray/qml/CenterMediaPage.qml    |  343 ++++
  applets/systemtray/qml/CenterMediaState.qml   |  239 +++
- applets/systemtray/qml/CenterNetworkState.qml |   59 +
- applets/systemtray/qml/CenterPowerPage.qml    |  719 +++++++++
+ applets/systemtray/qml/CenterNetworkState.qml |   68 +
+ applets/systemtray/qml/CenterPowerPage.qml    |  771 +++++++++
  applets/systemtray/qml/CenterPowerState.qml   |   36 +
- applets/systemtray/qml/CenterPrintersPage.qml |  521 +++++++
+ applets/systemtray/qml/CenterPrintersPage.qml |  521 ++++++
  applets/systemtray/qml/CenterRise.qml         |   96 ++
  applets/systemtray/qml/CenterSectionLabel.qml |   26 +
  applets/systemtray/qml/CenterSlider.qml       |  366 +++++
@@ -99,24 +99,24 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
  applets/systemtray/qml/CenterSwitch.qml       |  145 ++
  applets/systemtray/qml/CenterTile.qml         |  305 ++++
  applets/systemtray/qml/CenterTintIcon.qml     |   54 +
- applets/systemtray/qml/CenterVaultsPage.qml   |  345 +++++
+ applets/systemtray/qml/CenterVaultsPage.qml   |  345 ++++
  applets/systemtray/qml/CenterVaultsState.qml  |   45 +
  .../systemtray/qml/CenterVolumeActions.qml    |   52 +
- applets/systemtray/qml/CenterWifiPage.qml     | 1038 +++++++++++++
+ applets/systemtray/qml/CenterWifiPage.qml     | 1058 +++++++++++++
  applets/systemtray/qml/CenterWifiQrCode.qml   |   82 +
  .../systemtray/qml/ExpandedRepresentation.qml |    6 +-
  applets/systemtray/qml/HiddenItemsView.qml    |    4 +-
- .../systemtray/qml/SystemCenterAppIcons.qml   |   51 +
+ .../systemtray/qml/SystemCenterAppIcons.qml   |  153 ++
  applets/systemtray/qml/SystemCenterBar.qml    |  405 +++++
  .../qml/SystemCenterDynamicSegment.qml        |   68 +
  .../qml/SystemCenterNotifications.qml         | 1089 +++++++++++++
- .../systemtray/qml/SystemCenterSegment.qml    |   86 ++
- applets/systemtray/qml/SystemCenterView.qml   | 1359 +++++++++++++++++
+ .../systemtray/qml/SystemCenterSegment.qml    |   86 +
+ applets/systemtray/qml/SystemCenterView.qml   | 1400 +++++++++++++++++
  applets/systemtray/qml/centercolors.js        |  208 +++
- applets/systemtray/qml/main.qml               |  454 +++++-
+ applets/systemtray/qml/main.qml               |  512 +++++-
  applets/systemtray/systemtray.cpp             |   33 +
  applets/systemtray/systemtray.h               |   13 +
- 60 files changed, 14644 insertions(+), 8 deletions(-)
+ 60 files changed, 15005 insertions(+), 8 deletions(-)
  create mode 100644 applets/systemtray/centercamera.cpp
  create mode 100644 applets/systemtray/centercamera.h
  create mode 100644 applets/systemtray/centerlayoutproxy.cpp
@@ -1334,10 +1334,10 @@ index 0000000..689169a
 +}
 diff --git a/applets/systemtray/qml/CenterBluetoothPage.qml b/applets/systemtray/qml/CenterBluetoothPage.qml
 new file mode 100644
-index 0000000..7ab8f16
+index 0000000..1b5410c
 --- /dev/null
 +++ b/applets/systemtray/qml/CenterBluetoothPage.qml
-@@ -0,0 +1,571 @@
+@@ -0,0 +1,649 @@
 +/*
 +    SPDX-FileCopyrightText: 2026 Kinea contributors
 +    SPDX-License-Identifier: LGPL-2.0-or-later
@@ -1566,6 +1566,12 @@ index 0000000..7ab8f16
 +            readonly property bool expanded: page.expandedUbi !== "" && page.expandedUbi === model.Ubi
 +            readonly property bool canBrowse: model.Uuids.indexOf(BluezQt.Services.ObexFileTransfer) !== -1
 +            readonly property bool canSend: model.Uuids.indexOf(BluezQt.Services.ObexObjectPush) !== -1
++            // The device's battery, when it reports one (-1: none).
++            readonly property int battery: model.Battery ? model.Battery.percentage : -1
++            // What the device plays, when it lets the computer control it (e.g. a
++            // phone playing through the computer), as in the stock widget.
++            readonly property var mediaPlayer: model.MediaPlayer ?? null
++            readonly property bool playing: !!mediaPlayer && mediaPlayer.status === BluezQt.MediaPlayer.Playing
 +
 +            // As the stock widget: label, value pairs.
 +            readonly property var details: {
@@ -1602,9 +1608,7 @@ index 0000000..7ab8f16
 +                if (model.ConnectionFailed) {
 +                    labels.push(i18nd("plasma_applet_org.kde.plasma.bluetooth", "Connection failed"));
 +                }
-+                if (model.Battery) {
-+                    labels.push(i18nd("plasma_applet_org.kde.plasma.bluetooth", "%1% Battery", model.Battery.percentage));
-+                }
++                // The battery has its own place at the row's end (see batteryLevel).
 +                switch (model.Type) {
 +                case BluezQt.Device.Headset:
 +                case BluezQt.Device.Headphones:
@@ -1757,6 +1761,26 @@ index 0000000..7ab8f16
 +                        elide: Text.ElideRight
 +                    }
 +                }
++                // Battery level, while the device reports one.
++                RowLayout {
++                    id: batteryLevel
++                    visible: device.battery >= 0 && !device.busy
++                    spacing: Kirigami.Units.smallSpacing
++                    Accessible.role: Accessible.StaticText
++                    Accessible.name: i18nd("plasma_applet_org.kde.plasma.bluetooth", "%1% Battery", device.battery)
++                    Kirigami.Icon {
++                        Layout.preferredWidth: Kirigami.Units.iconSizes.small
++                        Layout.preferredHeight: Kirigami.Units.iconSizes.small
++                        source: "battery-" + String(Math.max(0, Math.min(100, Math.round(device.battery / 10) * 10))).padStart(3, "0") + "-symbolic"
++                    }
++                    Text {
++                        text: i18ndc("plasma_applet_org.kde.plasma.battery", "Placeholder is battery percentage", "%1%", device.battery)
++                        font.pointSize: Kirigami.Theme.smallFont.pointSize
++                        color: Kirigami.Theme.textColor
++                        opacity: Colors.textOpacity(0.7, Kirigami.Theme.textColor, Kirigami.Theme.backgroundColor)
++                        renderType: Text.NativeRendering
++                    }
++                }
 +                PlasmaComponents3.BusyIndicator {
 +                    visible: opacity > 0
 +                    opacity: device.busy ? 1 : 0
@@ -1831,6 +1855,60 @@ index 0000000..7ab8f16
 +                            forgetDialog.text = i18nd("bluedevil", "Are you sure you want to forget \"%1\"?", device.model.Name);
 +                            forgetDialog.open();
 +                        }
++                    }
++                }
++                // What the device plays, with its controls (as the stock widget).
++                RowLayout {
++                    Layout.fillWidth: true
++                    visible: !!device.mediaPlayer
++                    spacing: Kirigami.Units.smallSpacing
++                    ColumnLayout {
++                        Layout.fillWidth: true
++                        spacing: 0
++                        Text {
++                            Layout.fillWidth: true
++                            text: device.mediaPlayer?.track.title ?? ""
++                            visible: text !== ""
++                            font.pointSize: Kirigami.Theme.smallFont.pointSize
++                            font.weight: Font.DemiBold
++                            color: Kirigami.Theme.textColor
++                            elide: Text.ElideRight
++                            textFormat: Text.PlainText
++                            renderType: Text.NativeRendering
++                        }
++                        Text {
++                            Layout.fillWidth: true
++                            text: device.mediaPlayer?.track.artist ?? ""
++                            visible: text !== ""
++                            font.pointSize: Kirigami.Theme.smallFont.pointSize
++                            color: Kirigami.Theme.textColor
++                            opacity: Colors.textOpacity(0.7, Kirigami.Theme.textColor, Kirigami.Theme.backgroundColor)
++                            elide: Text.ElideRight
++                            textFormat: Text.PlainText
++                            renderType: Text.NativeRendering
++                        }
++                    }
++                    CenterIconButton {
++                        iconName: "media-skip-backward-symbolic"
++                        label: i18ndc("plasma_applet_org.kde.plasma.mediacontroller", "Play previous track", "Previous Track")
++                        onClicked: device.mediaPlayer?.previous()
++                    }
++                    CenterIconButton {
++                        iconName: device.playing ? "media-playback-pause-symbolic" : "media-playback-start-symbolic"
++                        label: device.playing ? i18ndc("plasma_applet_org.kde.plasma.mediacontroller", "Pause playback", "Pause") : i18ndc("plasma_applet_org.kde.plasma.mediacontroller", "Start playback", "Play")
++                        filled: true
++                        onClicked: device.playing ? device.mediaPlayer.pause() : device.mediaPlayer.play()
++                    }
++                    CenterIconButton {
++                        iconName: "media-playback-stop-symbolic"
++                        label: i18ndc("plasma_applet_org.kde.plasma.mediacontroller", "Stop playback", "Stop")
++                        available: !!device.mediaPlayer && device.mediaPlayer.status !== BluezQt.MediaPlayer.Stopped
++                        onClicked: device.mediaPlayer?.stop()
++                    }
++                    CenterIconButton {
++                        iconName: "media-skip-forward-symbolic"
++                        label: i18ndc("plasma_applet_org.kde.plasma.mediacontroller", "Play next track", "Next Track")
++                        onClicked: device.mediaPlayer?.next()
 +                    }
 +                }
 +                // Details.
@@ -1911,10 +1989,10 @@ index 0000000..7ab8f16
 +}
 diff --git a/applets/systemtray/qml/CenterBluetoothState.qml b/applets/systemtray/qml/CenterBluetoothState.qml
 new file mode 100644
-index 0000000..ac52f88
+index 0000000..961ddd3
 --- /dev/null
 +++ b/applets/systemtray/qml/CenterBluetoothState.qml
-@@ -0,0 +1,27 @@
+@@ -0,0 +1,32 @@
 +/*
 +    SPDX-FileCopyrightText: 2026 Kinea contributors
 +    SPDX-License-Identifier: LGPL-2.0-or-later
@@ -1934,6 +2012,11 @@ index 0000000..ac52f88
 +        return devices.length === 1 ? devices[0].name : "";
 +    }
 +    readonly property int connectedCount: BluezQt.Manager.devices.filter(device => device.connected).length
++    // The one connected device's battery, when it reports one (-1: none).
++    readonly property int connectedBattery: {
++        const devices = BluezQt.Manager.devices.filter(device => device.connected);
++        return devices.length === 1 && devices[0].battery ? devices[0].battery.percentage : -1;
++    }
 +
 +    function setOn(enable) {
 +        BluezQt.Manager.bluetoothBlocked = !enable;
@@ -4408,10 +4491,10 @@ index 0000000..c4267db
 +}
 diff --git a/applets/systemtray/qml/CenterDisplayState.qml b/applets/systemtray/qml/CenterDisplayState.qml
 new file mode 100644
-index 0000000..9a099f3
+index 0000000..38cf66e
 --- /dev/null
 +++ b/applets/systemtray/qml/CenterDisplayState.qml
-@@ -0,0 +1,123 @@
+@@ -0,0 +1,119 @@
 +/*
 +    SPDX-FileCopyrightText: 2026 Kinea contributors
 +    SPDX-License-Identifier: LGPL-2.0-or-later
@@ -4428,18 +4511,14 @@ index 0000000..9a099f3
 +// hides them).
 +Item {
 +    id: displayState
-+    // The first screen whose brightness can be set.
++    // Screens whose brightness can be set: a model with displayName, label,
++    // brightness and maxBrightness per screen (the stock widget's).
 +    readonly property bool brightnessAvailable: brightnessControl.isBrightnessAvailable && displays.count > 0
-+    readonly property string displayName: displays.count > 0 ? displays.objectAt(0).displayName : ""
-+    readonly property real brightness: displays.count > 0 && displays.objectAt(0).maxBrightness > 0
-+        ? displays.objectAt(0).brightness / displays.objectAt(0).maxBrightness : 0
++    readonly property var brightnessDisplays: brightnessControl.isBrightnessAvailable ? brightnessControl.displays : null
++    readonly property int displayCount: displays.count
 +
-+    function setBrightness(fraction) {
-+        if (displays.count === 0) {
-+            return;
-+        }
-+        const display = displays.objectAt(0);
-+        brightnessControl.setBrightness(display.displayName, Math.round(Math.max(0, Math.min(1, fraction)) * display.maxBrightness));
++    function setBrightness(displayName, maxBrightness, fraction) {
++        brightnessControl.setBrightness(displayName, Math.round(Math.max(0, Math.min(1, fraction)) * maxBrightness));
 +    }
 +
 +    // Night light: on while it is enabled in System Settings and not paused here.
@@ -6560,10 +6639,10 @@ index 0000000..755d131
 +}
 diff --git a/applets/systemtray/qml/CenterNetworkState.qml b/applets/systemtray/qml/CenterNetworkState.qml
 new file mode 100644
-index 0000000..70b50cb
+index 0000000..2f419f1
 --- /dev/null
 +++ b/applets/systemtray/qml/CenterNetworkState.qml
-@@ -0,0 +1,59 @@
+@@ -0,0 +1,68 @@
 +/*
 +    SPDX-FileCopyrightText: 2026 Kinea contributors
 +    SPDX-License-Identifier: LGPL-2.0-or-later
@@ -6610,6 +6689,15 @@ index 0000000..70b50cb
 +        handler.enableWireless(on);
 +    }
 +
++    // Airplane mode, as the stock widget: offered with Wi-Fi or a modem; it
++    // turns Wi-Fi, mobile data and Bluetooth off, and back on as they were.
++    readonly property bool airplaneAvailable: availableDevices.modemDeviceAvailable || wifiAvailable
++    readonly property bool airplaneOn: PlasmaNM.Configuration.airplaneModeEnabled
++    function setAirplaneOn(on) {
++        handler.enableAirplaneMode(on);
++        PlasmaNM.Configuration.airplaneModeEnabled = on;
++    }
++
 +    PlasmaNM.EnabledConnections {
 +        id: enabledConnections
 +    }
@@ -6625,10 +6713,10 @@ index 0000000..70b50cb
 +}
 diff --git a/applets/systemtray/qml/CenterPowerPage.qml b/applets/systemtray/qml/CenterPowerPage.qml
 new file mode 100644
-index 0000000..a780871
+index 0000000..771ffdb
 --- /dev/null
 +++ b/applets/systemtray/qml/CenterPowerPage.qml
-@@ -0,0 +1,719 @@
+@@ -0,0 +1,771 @@
 +/*
 +    SPDX-FileCopyrightText: 2026 Kinea contributors
 +    SPDX-License-Identifier: LGPL-2.0-or-later
@@ -6936,6 +7024,22 @@ index 0000000..a780871
 +                        readonly property bool pluggedIn: !!model.PluggedIn
 +                        readonly property bool isPowerSupply: !!model.IsPowerSupply
 +                        readonly property int chargeState: model.ChargeState || 0
++                        // Batteries of devices (mouse, keyboard, headset…) show the
++                        // device, as the stock widget does (its BatteryIcon).
++                        readonly property string deviceIcon: {
++                            switch (model.Type) {
++                            case "Mouse": return "input-mouse-battery";
++                            case "Keyboard": return "input-keyboard-battery";
++                            case "Pda":
++                            case "Phone": return "phone-battery";
++                            case "Ups": return "battery-ups";
++                            case "GamingInput": return "input-gaming-battery";
++                            case "Bluetooth": return "preferences-system-bluetooth-battery";
++                            case "Headphone": return "audio-headphones-battery";
++                            case "Headset": return "audio-headset-battery";
++                            default: return "";
++                            }
++                        }
 +
 +                        Layout.fillWidth: true
 +                        Layout.topMargin: index === 0 ? Kirigami.Units.largeSpacing : 0
@@ -6976,8 +7080,11 @@ index 0000000..a780871
 +                                    Layout.preferredWidth: Kirigami.Units.iconSizes.smallMedium
 +                                    Layout.preferredHeight: Kirigami.Units.iconSizes.smallMedium
 +                                    source: {
++                                        if (battery.deviceIcon !== "") {
++                                            return battery.deviceIcon;
++                                        }
 +                                        const level = Math.max(0, Math.min(100, Math.round(battery.percent / 10) * 10));
-+                                        return "battery-" + String(level).padStart(3, "0") + (battery.charging ? "-charging" : "");
++                                        return "battery-" + String(level).padStart(3, "0") + (battery.charging && battery.isPowerSupply ? "-charging" : "");
 +                                    }
 +                                }
 +                                ColumnLayout {
@@ -6992,6 +7099,8 @@ index 0000000..a780871
 +                                    }
 +                                    Text {
 +                                        Layout.fillWidth: true
++                                        // As the stock widget: a device's battery only says a known state.
++                                        visible: battery.isPowerSupply || battery.chargeState !== BatteryControlModel.NoCharge
 +                                        text: battery.showsTime && battery.timeText !== "" ? battery.stateText + " · " + battery.timeText : battery.stateText
 +                                        font.pointSize: Kirigami.Theme.smallFont.pointSize
 +                                        color: Kirigami.Theme.textColor
@@ -7317,6 +7426,37 @@ index 0000000..a780871
 +                        }
 +                    }
 +                }
++                    }
++                }
++                // As the stock widget: closing the lid won't sleep while an
++                // external screen is connected.
++                RowLayout {
++                    id: lidNote
++                    Layout.fillWidth: true
++                    Layout.leftMargin: Kirigami.Units.smallSpacing
++                    Layout.topMargin: Kirigami.Units.smallSpacing
++                    CenterRise {
++                        target: lidNote
++                        order: 3
++                        when: page.shown
++                        onCreation: true
++                    }
++                    visible: inhibition.isLidPresent && !inhibition.triggersLidAction
++                    spacing: Kirigami.Units.largeSpacing
++                    Kirigami.Icon {
++                        Layout.preferredWidth: Kirigami.Units.iconSizes.small
++                        Layout.preferredHeight: Kirigami.Units.iconSizes.small
++                        Layout.alignment: Qt.AlignTop
++                        source: "computer-laptop"
++                    }
++                    Text {
++                        Layout.fillWidth: true
++                        text: i18ndc(page.domain, "Minimize the length of this string as much as possible", "Your laptop is configured not to sleep when closing the lid while an external monitor is connected.")
++                        font.pointSize: Kirigami.Theme.smallFont.pointSize
++                        color: Kirigami.Theme.textColor
++                        opacity: Colors.textOpacity(0.7, Kirigami.Theme.textColor, Kirigami.Theme.backgroundColor)
++                        wrapMode: Text.Wrap
++                        renderType: Text.NativeRendering
 +                    }
 +                }
 +            }
@@ -10218,10 +10358,10 @@ index 0000000..5b8c7c0
 +}
 diff --git a/applets/systemtray/qml/CenterWifiPage.qml b/applets/systemtray/qml/CenterWifiPage.qml
 new file mode 100644
-index 0000000..4858434
+index 0000000..f1e9ad2
 --- /dev/null
 +++ b/applets/systemtray/qml/CenterWifiPage.qml
-@@ -0,0 +1,1038 @@
+@@ -0,0 +1,1058 @@
 +/*
 +    SPDX-FileCopyrightText: 2026 Kinea contributors
 +    SPDX-License-Identifier: LGPL-2.0-or-later
@@ -10470,6 +10610,26 @@ index 0000000..4858434
 +                visible: page.wifiAvailable
 +                available: qrca.available && page.wifiOn
 +                onClicked: qrca.launch()
++            }
++            // Hotspot, as the stock widget's toolbar button: lit while it runs;
++            // dimmed, with the reason as its tooltip, when one can't be made.
++            CenterIconButton {
++                iconName: "network-wireless-hotspot"
++                label: i18nd(page.domain, "Hotspot")
++                toolTip: !page.wifiOn ? i18ndc(page.domain, "@info:tooltip", "Cannot create a hotspot because Wi-Fi is disabled.")
++                    : handler.hotspotActive ? i18ndc(page.domain, "@info:tooltip", "Disable Hotspot")
++                    : !handler.hotspotSupported ? i18ndc(page.domain, "@info:tooltip", "Cannot create a hotspot because all wireless radios are in use. Disconnect from the current Wi-Fi network or connect another wireless radio.")
++                    : i18ndc(page.domain, "@info:tooltip", "Create Hotspot")
++                visible: page.wifiAvailable
++                available: page.wifiOn && (handler.hotspotSupported || handler.hotspotActive)
++                checked: handler.hotspotActive
++                onClicked: {
++                    if (PlasmaNM.Configuration.hotspotConnectionPath) {
++                        handler.stopHotspot();
++                    } else {
++                        handler.createHotspot();
++                    }
++                }
 +            }
 +            CenterIconButton {
 +                iconName: "configure"
@@ -11390,10 +11550,10 @@ index 5ce7dca..6ee97bf 100644
              height: hiddenTasks.cellHeight
 diff --git a/applets/systemtray/qml/SystemCenterAppIcons.qml b/applets/systemtray/qml/SystemCenterAppIcons.qml
 new file mode 100644
-index 0000000..c831cb8
+index 0000000..3891bae
 --- /dev/null
 +++ b/applets/systemtray/qml/SystemCenterAppIcons.qml
-@@ -0,0 +1,51 @@
+@@ -0,0 +1,153 @@
 +/*
 +    SPDX-FileCopyrightText: 2026 Kinea contributors
 +    SPDX-License-Identifier: LGPL-2.0-or-later
@@ -11404,15 +11564,21 @@ index 0000000..c831cb8
 +
 +import org.kde.kirigami as Kirigami
 +import org.kde.plasma.core as PlasmaCore
++import org.kde.plasma.plasmoid
 +
 +// Kinea setting "System center" (Kinea.Settings.systemCenter): the small popup
-+// behind the arrow, a grid of the app icons only. The items are the tray's
-+// own (ItemLoader), shown as in the panel: icon only, with their tooltip,
-+// click, middle-click, scroll and context menu.
++// behind the arrow, a grid of the app icons and of the widgets the center has
++// no place for. App icons are the tray's own items (ItemLoader), shown as in
++// the panel: icon only, with their tooltip, click, middle-click, scroll and
++// context menu. Widgets get an icon of their own here (the tray's item for a
++// widget takes the widget into itself, and it already has one, hidden);
++// a click asks for the widget's stock popup.
 +Item {
 +    id: appIcons
 +
 +    property alias model: grid.model
++
++    signal widgetRequested(string pluginId)
 +
 +    readonly property int cellSize: Kirigami.Units.iconSizes.smallMedium + Kirigami.Units.largeSpacing * 2
 +    readonly property int columns: Math.max(1, Math.min(5, grid.count))
@@ -11437,11 +11603,107 @@ index 0000000..c831cb8
 +        keyNavigationEnabled: true
 +        activeFocusOnTab: true
 +
-+        delegate: ItemLoader {
++        // A focus scope, so the grid's current cell passes focus on to its item.
++        delegate: FocusScope {
++            id: cell
++
++            required property int index
++            required property var model
++
++            readonly property bool isWidget: model.itemType === "Plasmoid"
++
 +            width: appIcons.cellSize
 +            height: appIcons.cellSize
-+            // As in the panel (icon only), whatever the item's own status.
-+            effectiveStatus: PlasmaCore.Types.ActiveStatus
++
++            Loader {
++                anchors.fill: parent
++                active: !cell.isWidget
++                focus: active
++                sourceComponent: ItemLoader {
++                    index: cell.index
++                    model: cell.model
++                    // As in the panel (icon only), whatever the item's own status.
++                    effectiveStatus: PlasmaCore.Types.ActiveStatus
++                }
++            }
++            Loader {
++                anchors.fill: parent
++                active: cell.isWidget
++                focus: active
++                sourceComponent: widgetIcon
++            }
++
++            Component {
++                id: widgetIcon
++
++                Item {
++                    id: widget
++
++                    readonly property var applet: cell.model.applet
++                    readonly property bool down: mouse.containsPress
++
++                    activeFocusOnTab: true
++                    Accessible.name: applet?.plasmoid?.title ?? ""
++                    Accessible.description: applet?.toolTipSubText ?? ""
++                    Accessible.role: Accessible.Button
++                    Accessible.onPressAction: open()
++
++                    function open() {
++                        appIcons.widgetRequested(cell.model.itemId);
++                    }
++
++                    Keys.onPressed: event => {
++                        switch (event.key) {
++                        case Qt.Key_Space:
++                        case Qt.Key_Enter:
++                        case Qt.Key_Return:
++                        case Qt.Key_Select:
++                            open();
++                            event.accepted = true;
++                            break;
++                        }
++                    }
++
++                    HoverBackground {
++                        anchors.centerIn: parent
++                        cellAlong: widget.width
++                        cellAcross: widget.height
++                        z: -1
++                        hovered: mouse.containsMouse || widget.activeFocus
++                        pressed: widget.down
++                    }
++
++                    Kirigami.Icon {
++                        anchors.centerIn: parent
++                        width: root.itemSize
++                        height: root.itemSize
++                        source: widget.applet?.plasmoid?.icon ?? ""
++                        active: mouse.containsMouse
++                        scale: widget.down ? 0.8 : 1
++                        Behavior on scale {
++                            ScaleAnimator {
++                                duration: Kirigami.Units.longDuration
++                                easing.type: widget.down ? Easing.OutCubic : Easing.InCubic
++                            }
++                        }
++                    }
++
++                    PlasmaCore.ToolTipArea {
++                        anchors.fill: parent
++                        mainText: widget.applet?.toolTipMainText || (widget.applet?.plasmoid?.title ?? "")
++                        subText: widget.applet?.toolTipSubText ?? ""
++                        textFormat: widget.applet?.toolTipTextFormat ?? Text.AutoText
++                        location: Plasmoid.location
++
++                        MouseArea {
++                            id: mouse
++                            anchors.fill: parent
++                            hoverEnabled: true
++                            onClicked: widget.open()
++                        }
++                    }
++                }
++            }
 +        }
 +    }
 +}
@@ -13119,10 +13381,10 @@ index 0000000..87b371d
 +}
 diff --git a/applets/systemtray/qml/SystemCenterView.qml b/applets/systemtray/qml/SystemCenterView.qml
 new file mode 100644
-index 0000000..9997470
+index 0000000..2e5c1c0
 --- /dev/null
 +++ b/applets/systemtray/qml/SystemCenterView.qml
-@@ -0,0 +1,1359 @@
+@@ -0,0 +1,1400 @@
 +/*
 +    SPDX-FileCopyrightText: 2026 Kinea contributors
 +    SPDX-License-Identifier: LGPL-2.0-or-later
@@ -14010,6 +14272,8 @@ index 0000000..9997470
 +                    visible: !!view.bluetooth && view.bluetooth.present
 +                    title: i18nd("plasma_applet_org.kde.plasma.bluetooth", "Bluetooth")
 +                    subtitle: !view.bluetooth || !view.bluetooth.on ? ""
++                        : view.bluetooth.connectedDevice !== "" && view.bluetooth.connectedBattery >= 0
++                            ? view.bluetooth.connectedDevice + " · " + i18ndc("plasma_applet_org.kde.plasma.battery", "Placeholder is battery percentage", "%1%", view.bluetooth.connectedBattery)
 +                        : view.bluetooth.connectedDevice !== "" ? view.bluetooth.connectedDevice
 +                        : view.bluetooth.connectedCount > 1 ? i18ndcp("plasma_applet_org.kde.plasma.bluetooth", "Number of connected devices", "%1 connected device", "%1 connected devices", view.bluetooth.connectedCount)
 +                        : ""
@@ -14020,7 +14284,9 @@ index 0000000..9997470
 +                    onDetailsRequested: view.showPage("bluetooth")
 +                }
 +                // Power: the profile (a click cycles it) and the way to the power
-+                // page; on a laptop without profiles, the battery.
++                // page; on a laptop without profiles, the battery; with neither
++                // (a desktop PC), one part opening the page (sleep blocking,
++                // power settings), titled as the stock widget is there.
 +                CenterTile {
 +                    id: powerTile
 +                    opacity: view.entranceOf(3)
@@ -14029,17 +14295,21 @@ index 0000000..9997470
 +                    }
 +                    readonly property bool hasProfiles: !!view.power && view.power.available
 +                    readonly property bool hasBattery: !!view.battery && view.battery.present
++                    readonly property bool pageOnly: !hasProfiles && !hasBattery
 +                    Layout.fillWidth: true
-+                    visible: hasProfiles || hasBattery
-+                    title: hasProfiles ? i18nd("plasma_applet_org.kde.plasma.battery", "Power Profile") : i18nd("plasma_applet_org.kde.plasma.battery", "Power & Battery")
++                    visible: !!view.power
++                    title: hasProfiles ? i18nd("plasma_applet_org.kde.plasma.battery", "Power Profile")
++                        : hasBattery ? i18nd("plasma_applet_org.kde.plasma.battery", "Power & Battery")
++                        : i18nd("plasma_applet_org.kde.plasma.battery", "Power Management")
 +                    subtitle: hasProfiles ? view.power.label
 +                        : hasBattery ? i18ndc("plasma_applet_org.kde.plasma.battery", "Placeholder is battery percentage", "%1%", view.battery.percent) : ""
-+                    iconName: hasProfiles ? view.power.iconName : (hasBattery ? view.battery.iconName : "")
++                    iconName: hasProfiles ? view.power.iconName : (hasBattery ? view.battery.iconName : "speedometer")
 +                    checked: hasProfiles && view.power.activeProfile !== "" && view.power.activeProfile !== "balanced"
-+                    togglable: hasProfiles
++                    togglable: hasProfiles || pageOnly
 +                    optimistic: false
-+                    hasDetails: true
-+                    onToggled: view.power.cycle()
++                    hasDetails: !pageOnly
++                    opensPage: pageOnly
++                    onToggled: pageOnly ? view.showPage("power") : view.power.cycle()
 +                    onDetailsRequested: view.showPage("power")
 +                }
 +                CenterTile {
@@ -14087,6 +14357,21 @@ index 0000000..9997470
 +                    hasDetails: true
 +                    onToggled: view.keyboardLayout.next()
 +                    onDetailsRequested: view.showPage("keyboardlayout")
++                }
++                // Airplane mode, with Wi-Fi or a modem (as the stock widget's switch).
++                // Titled with the stock widget's own menu item: no catalog has a
++                // plain "Airplane mode".
++                CenterTile {
++                    opacity: view.entranceOf(6)
++                    transform: Translate {
++                        y: (1 - view.entranceOf(6)) * Kirigami.Units.gridUnit
++                    }
++                    Layout.fillWidth: true
++                    visible: !!view.network && view.network.airplaneAvailable
++                    title: i18nd("plasma_applet_org.kde.plasma.networkmanagement", "Enable Airplane Mode")
++                    iconName: view.network && view.network.airplaneOn ? "network-flightmode-on" : "network-flightmode-off"
++                    checked: !!view.network && view.network.airplaneOn
++                    onToggled: view.network.setAirplaneOn(!checked)
 +                }
 +                // Disks and devices, always (unlike the stock widget, which hides
 +                // itself without devices: the tile and its page say so).
@@ -14392,22 +14677,40 @@ index 0000000..9997470
 +                        onDetailsRequested: view.showPage("sound")
 +                    }
 +
-+                    CenterSlider {
-+                        id: brightnessSlider
-+                        Layout.fillWidth: true
-+                        visible: !!view.display && view.display.brightnessAvailable
-+                        label: i18ndc("plasma_applet_org.kde.plasma.brightness", "Display brightness", "Brightness")
-+                        iconName: "brightness-high-symbolic"
-+                        // The system's own scale, as its on-screen display shows it.
-+                        value: view.display ? view.display.brightness : 0
-+                        iconClickable: false
-+                        valueText: i18ndc("plasma_applet_org.kde.plasma.brightness", "Placeholder is brightness percentage", "%1%", Math.round(value * 100))
-+                        valueWidthText: i18ndc("plasma_applet_org.kde.plasma.brightness", "Placeholder is brightness percentage", "%1%", 100)
-+                        hasDetails: true
-+                        onMoved: value => view.display.setBrightness(value)
-+                        // KWin's brightness change slows the screen's frames for a moment.
-+                        tapDelay: Kirigami.Units.longDuration * 1.5
-+                        onDetailsRequested: view.showPage("brightness")
++                    // Brightness, a slider per screen; with more than one, each
++                    // has the screen's name above it (as on the brightness page).
++                    Repeater {
++                        model: view.display ? view.display.brightnessDisplays : null
++                        delegate: ColumnLayout {
++                            id: screen
++                            required property string displayName
++                            required property string label
++                            required property int brightness
++                            required property int maxBrightness
++                            readonly property bool named: !!view.display && view.display.displayCount > 1
++                            Layout.fillWidth: true
++                            spacing: Kirigami.Units.smallSpacing
++                            CenterCaption {
++                                visible: screen.named
++                                iconName: "video-display-brightness"
++                                text: screen.label
++                            }
++                            CenterSlider {
++                                Layout.fillWidth: true
++                                label: screen.named ? screen.label : i18ndc("plasma_applet_org.kde.plasma.brightness", "Display brightness", "Brightness")
++                                iconName: "brightness-high-symbolic"
++                                // The system's own scale, as its on-screen display shows it.
++                                value: screen.maxBrightness > 0 ? screen.brightness / screen.maxBrightness : 0
++                                iconClickable: false
++                                valueText: i18ndc("plasma_applet_org.kde.plasma.brightness", "Placeholder is brightness percentage", "%1%", Math.round(value * 100))
++                                valueWidthText: i18ndc("plasma_applet_org.kde.plasma.brightness", "Placeholder is brightness percentage", "%1%", 100)
++                                hasDetails: true
++                                onMoved: value => view.display.setBrightness(screen.displayName, screen.maxBrightness, value)
++                                // KWin's brightness change slows the screen's frames for a moment.
++                                tapDelay: Kirigami.Units.longDuration * 1.5
++                                onDetailsRequested: view.showPage("brightness")
++                            }
++                        }
 +                    }
 +                }
 +            }
@@ -14697,7 +15000,7 @@ index 0000000..d6ebf9b
 +    return cache[id];
 +}
 diff --git a/applets/systemtray/qml/main.qml b/applets/systemtray/qml/main.qml
-index cc73862..7de4ca9 100644
+index cc73862..ebed6eb 100644
 --- a/applets/systemtray/qml/main.qml
 +++ b/applets/systemtray/qml/main.qml
 @@ -16,6 +16,7 @@ import org.kde.kitemmodels as KItemModels
@@ -14735,7 +15038,7 @@ index cc73862..7de4ca9 100644
  
      LayoutMirroring.enabled: !vertical && ((Application.layoutDirection === Qt.RightToLeft) !== reverseLayout)
      LayoutMirroring.childrenInherit: true
-@@ -38,6 +55,259 @@ ContainmentItem {
+@@ -38,6 +55,313 @@ ContainmentItem {
      readonly property bool oneRowOrColumn: tasksGrid.rowsOrColumns === 1
  
      readonly property alias hiddenModel: hiddenModel
@@ -14763,6 +15066,9 @@ index cc73862..7de4ca9 100644
 +    // opens once that popup is gone: opened at the same time, it would lose
 +    // the activation to the closing popup and close at once.
 +    property string pendingCenterApplet: ""
++    // Opened from the center (its popup gets the back button), not from the
++    // arrow's popup.
++    property bool pendingCenterAppletFromCenter: true
 +    function openCenterApplet(pluginId: string, fromCenter: bool) {
 +        const applet = centerApplets[pluginId];
 +        if (!applet) {
@@ -14770,6 +15076,7 @@ index cc73862..7de4ca9 100644
 +        }
 +        if (centerPopupLoader.item && centerPopupLoader.item.visible) {
 +            pendingCenterApplet = pluginId;
++            pendingCenterAppletFromCenter = true;
 +            centerOpen = false;
 +            return;
 +        }
@@ -14782,6 +15089,17 @@ index cc73862..7de4ca9 100644
 +        openingCenterApplet = true;
 +        systemTrayState.setActiveApplet(applet);
 +        openingCenterApplet = false;
++    }
++    // A widget listed in the arrow's popup: its stock popup, once the arrow's
++    // popup is gone (as from the center).
++    function openWidgetFromAppIcons(pluginId: string) {
++        if (appIconsPopupLoader.item && appIconsPopupLoader.item.visible) {
++            pendingCenterApplet = pluginId;
++            pendingCenterAppletFromCenter = false;
++            appIconsOpen = false;
++            return;
++        }
++        openCenterApplet(pluginId, false);
 +    }
 +    // System center: widgets with a page of their own there open that page
 +    // when they open by themselves (e.g. Disks & Devices when a device is
@@ -14860,7 +15178,7 @@ index cc73862..7de4ca9 100644
 +            const pluginId = root.pendingCenterApplet;
 +            root.pendingCenterApplet = "";
 +            if (pluginId !== "") {
-+                root.openCenterApplet(pluginId, true);
++                root.openCenterApplet(pluginId, root.pendingCenterAppletFromCenter);
 +            }
 +        }
 +    }
@@ -14953,14 +15271,53 @@ index cc73862..7de4ca9 100644
 +        }
 +        Component.onCompleted: sourceModel = Plasmoid.systemTrayModel
 +    }
-+    // App icons that need attention (a dot on the system center's arrow).
++    // The widgets the system center covers (a tile, a page, a panel segment
++    // or a part of its own); the others are listed in the arrow's popup.
++    readonly property var centerWidgets: [
++        "org.kde.plasma.notifications",
++        "org.kde.plasma.networkmanagement",
++        "org.kde.plasma.volume",
++        "org.kde.plasma.bluetooth",
++        "org.kde.plasma.battery",
++        "org.kde.plasma.brightness",
++        "org.kde.plasma.mediacontroller",
++        "org.kde.plasma.devicenotifier",
++        "org.kde.kdeconnect",
++        "org.kde.plasma.printmanager",
++        "org.kde.plasma.clipboard",
++        "org.kde.kscreen",
++        "org.kde.plasma.cameraindicator",
++        "org.kde.plasma.keyboardindicator",
++        "org.kde.plasma.keyboardlayout",
++        "org.kde.plasma.vault",
++        "org.kde.kupapplet",
++    ]
++    // The arrow's popup: the app icons and the widgets without a place in
++    // the center (e.g. Weather), which open their stock popup.
++    KItemModels.KSortFilterProxyModel {
++        id: appIconsPopupModel
++        filterRoleName: "effectiveStatus"
++        filterRowCallback: (sourceRow, sourceParent) => {
++            const index = sourceModel.index(sourceRow, 0, sourceParent);
++            if (sourceModel.data(index, filterRole) === PlasmaCore.Types.HiddenStatus) {
++                return false;
++            }
++            if (sourceModel.data(index, KItemModels.KRoleNames.role("itemType")) !== "Plasmoid") {
++                return true;
++            }
++            return sourceModel.data(index, KItemModels.KRoleNames.role("hasApplet"))
++                && !root.centerWidgets.includes(sourceModel.data(index, KItemModels.KRoleNames.role("itemId")));
++        }
++        Component.onCompleted: sourceModel = Plasmoid.systemTrayModel
++    }
++    // Arrow popup items that need attention (a dot on the system center's arrow).
 +    KItemModels.KSortFilterProxyModel {
 +        id: attentionModel
 +        filterRoleName: "status"
 +        filterRowCallback: (sourceRow, sourceParent) => {
 +            return sourceModel.data(sourceModel.index(sourceRow, 0, sourceParent), filterRole) === PlasmaCore.Types.NeedsAttentionStatus;
 +        }
-+        sourceModel: appIconsModel
++        sourceModel: appIconsPopupModel
 +    }
 +    // The widgets in the tray, for the system center.
 +    KItemModels.KSortFilterProxyModel {
@@ -14995,7 +15352,7 @@ index cc73862..7de4ca9 100644
  
      Component.onCompleted: {
          // We need all the plasmoiditems to be there for correct working of shortcuts.
-@@ -51,6 +321,10 @@ ContainmentItem {
+@@ -51,6 +375,10 @@ ContainmentItem {
      Connections {
          target: Plasmoid
          function onActivated() {
@@ -15006,7 +15363,7 @@ index cc73862..7de4ca9 100644
              systemTrayState.expanded = !systemTrayState.expanded;
          }
      }
-@@ -86,7 +360,7 @@ ContainmentItem {
+@@ -86,7 +414,7 @@ ContainmentItem {
              required property int row
              target: applet
              function onExpandedChanged(expanded: bool) {
@@ -15015,7 +15372,7 @@ index cc73862..7de4ca9 100644
                      systemTrayState.setActiveApplet(applet, row)
                  }
              }
-@@ -102,7 +376,7 @@ ContainmentItem {
+@@ -102,7 +430,7 @@ ContainmentItem {
              required property int row
              target: applet
              function onExpandedChanged(expanded: bool) {
@@ -15024,7 +15381,7 @@ index cc73862..7de4ca9 100644
                      systemTrayState.setActiveApplet(applet, row)
                  }
              }
-@@ -126,7 +400,27 @@ ContainmentItem {
+@@ -126,7 +454,27 @@ ContainmentItem {
              parent: root
              // Kinea setting "No open-popup line" (Kinea.Settings.hideOpenPopupLine):
              // the item's own background (HoverBackground) shows it is open.
@@ -15043,7 +15400,7 @@ index cc73862..7de4ca9 100644
 +            centerPage: centerPopupLoader.item?.mainItem?.page ?? ""
 +            appIconsOpen: root.appIconsOpen
 +            notificationsOpen: root.notificationsOpen
-+            appIconCount: appIconsModel.count
++            appIconCount: appIconsPopupModel.count
 +            appNeedsAttention: attentionModel.count > 0
 +            notificationsInhibited: NotificationManager.Server.inhibited
 +            onCenterRequested: wasOpen => wasOpen ? (root.centerOpen = false) : root.openCenter()
@@ -15053,7 +15410,7 @@ index cc73862..7de4ca9 100644
          }
  
          DnD.DropArea {
-@@ -173,6 +467,7 @@ ContainmentItem {
+@@ -173,6 +521,7 @@ ContainmentItem {
          //Main Layout
          GridLayout {
              id: mainLayout
@@ -15061,7 +15418,7 @@ index cc73862..7de4ca9 100644
  
              rowSpacing: 0
              columnSpacing: 0
-@@ -279,6 +574,155 @@ ContainmentItem {
+@@ -279,6 +628,159 @@ ContainmentItem {
              onTriggered: systemTrayState.expanded = dialog.visible;
          }
  
@@ -15200,6 +15557,9 @@ index cc73862..7de4ca9 100644
 +                onVisibleChanged: {
 +                    if (!visible) {
 +                        appIconsSync.restart();
++                        if (root.pendingCenterApplet !== "") {
++                            pendingCenterAppletTimer.restart();
++                        }
 +                    } else {
 +                        appIconsPopup.requestActivate();
 +                        // For the keyboard (Escape, Tab).
@@ -15208,8 +15568,9 @@ index cc73862..7de4ca9 100644
 +                }
 +
 +                mainItem: SystemCenterAppIcons {
-+                    model: appIconsModel
++                    model: appIconsPopupModel
 +                    Keys.onEscapePressed: root.appIconsOpen = false
++                    onWidgetRequested: pluginId => root.openWidgetFromAppIcons(pluginId)
 +                }
 +            }
 +        }
