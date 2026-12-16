@@ -1,13 +1,29 @@
 # Kinea
 
-A livelier, smoother KDE Plasma.
+An add-on for KDE Plasma. It isn't a theme: it patches Plasma's own code and
+runs in its own login session, next to your normal Plasma.
 
-Kinea is a set of small patches on top of stock KDE Plasma: buttons and icons
-react when you press them, popups appear the moment you click and slide in
-from their panel, apps slide into the task manager, windows minimize and
-maximize with smoother curves, and a number of long-standing Plasma bugs are
-fixed. Every change can be switched on or off in the Kinea app, and presets
-cover the common choices (everything, bug fixes only, or nothing).
+## What it fixes
+
+- **Popups make you wait.** A widget's popup only appears once its content is
+  ready, and closing one can freeze Plasma for a moment (about 0.3 s for the
+  clock's calendar). With Kinea, the popup's frame appears the moment you
+  click and closes without the freeze.
+- **Clicks give no feedback.** Panel buttons like the app menu and the clock,
+  and tray icons, don't react to hover or press. Kinea highlights them on
+  hover and shrinks them slightly while pressed, as it does for task icons.
+- **Things change in a single frame.** Apps pop into the task manager, task
+  backgrounds switch at once, and panels that fit their content jump to
+  their new length. Kinea slides, fades and resizes them gradually.
+- **Popups and tooltips land in the wrong place.** Popups can cover your
+  other panels, tooltips on a floating panel stick to the screen edge, and
+  tooltips on a side panel sit next to the wrong spot. With a task manager
+  on each screen, windows don't always minimize into their icon.
+- **Animations stutter.** Plasma can save its cache in the middle of an
+  animation and redraws frames it already drew.
+
+Every change can be switched off in the Kinea app. The "Bugfixes and
+optimizations only" preset leaves Plasma's look and motion exactly as stock.
 
 > Kinea is an independent project. It is not made, endorsed or supported by
 > KDE e.V. or the KDE community. Please don't report problems you see in the
