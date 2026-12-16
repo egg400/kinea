@@ -1,4 +1,4 @@
-From 70537efa931eec39422e4ffe593dca5bbaa53da3 Mon Sep 17 00:00:00 2001
+From 8c8fb9500b2df1f2ecec13580723472fa7dd9bea Mon Sep 17 00:00:00 2001
 From: egg400 <156111195+egg400@users.noreply.github.com>
 Date: Thu, 10 Dec 2026 18:48:23 +0100
 Subject: [PATCH 12/12] kinea: system center mode for the system tray
@@ -107,7 +107,7 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
  .../systemtray/qml/ExpandedRepresentation.qml |    6 +-
  applets/systemtray/qml/HiddenItemsView.qml    |    4 +-
  .../systemtray/qml/SystemCenterAppIcons.qml   |  153 ++
- applets/systemtray/qml/SystemCenterBar.qml    |  523 +++++++
+ applets/systemtray/qml/SystemCenterBar.qml    |  534 +++++++
  .../qml/SystemCenterDynamicSegment.qml        |   70 +
  .../qml/SystemCenterNotifications.qml         | 1093 ++++++++++++++
  .../systemtray/qml/SystemCenterSegment.qml    |  105 ++
@@ -116,7 +116,7 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
  applets/systemtray/qml/main.qml               |  511 ++++++-
  applets/systemtray/systemtray.cpp             |   33 +
  applets/systemtray/systemtray.h               |   13 +
- 60 files changed, 15054 insertions(+), 8 deletions(-)
+ 60 files changed, 15065 insertions(+), 8 deletions(-)
  create mode 100644 applets/systemtray/centercamera.cpp
  create mode 100644 applets/systemtray/centercamera.h
  create mode 100644 applets/systemtray/centerlayoutproxy.cpp
@@ -11727,10 +11727,10 @@ index 0000000..3891bae
 +}
 diff --git a/applets/systemtray/qml/SystemCenterBar.qml b/applets/systemtray/qml/SystemCenterBar.qml
 new file mode 100644
-index 0000000..9f90bc8
+index 0000000..2c4d54f
 --- /dev/null
 +++ b/applets/systemtray/qml/SystemCenterBar.qml
-@@ -0,0 +1,523 @@
+@@ -0,0 +1,534 @@
 +/*
 +    SPDX-FileCopyrightText: 2026 Kinea contributors
 +    SPDX-License-Identifier: LGPL-2.0-or-later
@@ -11866,6 +11866,9 @@ index 0000000..9f90bc8
 +    // open. One place shows and hides them: the tooltip window is shared, and
 +    // hiding the old one after the new one showed hid the new one too.
 +    readonly property Item activeTip: {
++        if (tipsBlocked) {
++            return null;
++        }
 +        if (statusSegment.hoveredIcon) {
 +            return statusSegment.pressed || bar.centerOpen ? null : statusSegment.hoveredIcon.tip;
 +        }
@@ -11880,6 +11883,14 @@ index 0000000..9f90bc8
 +        }
 +        return null;
 +    }
++    // A click hides the tooltips until the pointer leaves the segments, as
++    // stock's; else the arrow's showed over the popup it had just opened.
++    readonly property bool anyPressed: statusSegment.pressed || appIconsSegment.pressed || keyboardLayoutSegment.pressed || notificationsSegment.pressed
++    readonly property bool anyHovered: statusSegment.hovered || appIconsSegment.hovered || keyboardSegment.hovered || keyboardLayoutSegment.hovered || notificationsSegment.hovered
++    property bool tipsBlocked: false
++    onAnyPressedChanged: if (anyPressed) tipsBlocked = true
++    onAnyHoveredChanged: if (!anyHovered) tipsBlocked = false
++
 +    // As stock: after the tooltip delay, at once while one is already shown.
 +    property Item shownTip: null
 +    onActiveTipChanged: {
