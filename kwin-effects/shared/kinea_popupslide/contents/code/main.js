@@ -16,6 +16,11 @@
       Distance=ScreenEdge: from fully off screen beyond the nearest screen
       edge, so popups at a panel's ends may slide in from the side.
 
+    A popup that has no panel next to it (Klipper's Meta+V popup at the
+    pointer, a desktop widget's popup) does not slide: it grows from 0.8 of
+    its size to full size while fading in, held at the pointer, and shrinks
+    back toward the pointer while fading out.
+
     Replaces KWin's built-in Sliding Popups effect for these popups: the
     overlay's panel and system tray popups ask for no slide (AppletPopup
     "animated: false"), so Sliding Popups leaves them alone.
@@ -31,6 +36,10 @@ var config = {
     // A dock counts as the popup's panel only this close to it (px); popups
     // sit right next to their panel (floating panels add a small margin).
     maxPanelGap: 48,
+    // Popups without a panel: their size when they start (and end), and
+    // their time, a share of the slide's.
+    popScale: 0.8,
+    popDuration: 0.8,
 };
 
 var popupSlideEffect = {
@@ -278,6 +287,63 @@ var popupSlideEffect = {
         });
     },
 
+    // A popup without a panel: grows from the pointer (opening) or shrinks
+    // into it (closing), fading. The point under the pointer (within the
+    // popup) stays where it is: KWin scales a window about its center, so
+    // the window also moves by that point's distance from the center times
+    // the scale change; both follow the same curve, so the point holds.
+    pop: function (window, opening) {
+        const geo = window.geometry;
+        if (geo.width <= 0 || geo.height <= 0) {
+            return null;
+        }
+        const cursor = effects.cursorPos;
+        const px = Math.max(geo.x, Math.min(geo.x + geo.width, cursor.x));
+        const py = Math.max(geo.y, Math.min(geo.y + geo.height, cursor.y));
+        const s = config.popScale;
+        const small = { value1: s, value2: s };
+        const full = { value1: 1, value2: 1 };
+        const zero = { value1: 0, value2: 0 };
+        const shift = {
+            value1: (px - (geo.x + geo.width / 2)) * (1 - s),
+            value2: (py - (geo.y + geo.height / 2)) * (1 - s),
+        };
+        window.setData(Effect.WindowForceBlurRole, true);
+        window.setData(Effect.WindowForceBackgroundContrastRole, true);
+        const fade = {
+            type: Effect.Opacity,
+            from: opening ? 0 : 1,
+            to: opening ? 1 : 0,
+            curve: opening ? QEasingCurve.OutCubic : QEasingCurve.OutQuint,
+        };
+        // Closing, the popup is gone while the shrink still shows: two fades,
+        // which KWin multiplies, so the opacity is (1 - t)^10 (about 0.11 at
+        // a fifth of the time, 0.03 at 30 %). A shorter fade can't be used:
+        // a finished part of the animation stops applying (scripts can't keep
+        // it at its target), so the popup would show again.
+        const fades = opening ? [fade] : [fade, Object.assign({}, fade)];
+        return animate({
+            window: window,
+            duration: Math.round(popupSlideEffect.duration * config.popDuration),
+            animations: [{
+                type: Effect.Scale,
+                from: opening ? small : full,
+                to: opening ? full : small,
+                curve: QEasingCurve.OutQuint,
+            }, {
+                type: Effect.Translation,
+                from: opening ? shift : zero,
+                to: opening ? zero : shift,
+                curve: QEasingCurve.OutQuint,
+            }].concat(fades),
+        });
+    },
+
+    // Slides the popup, or pops a popup that has no panel next to it.
+    animatePopup: function (window, opening) {
+        return window.popupSlideFloating ? popupSlideEffect.pop(window, opening) : popupSlideEffect.slide(window, opening);
+    },
+
     slotWindowAdded: function (window) {
         if (effects.hasActiveFullScreenEffect || !window.appletPopup || !window.visible) {
             return;
@@ -286,7 +352,9 @@ var popupSlideEffect = {
             return;
         }
         delete window.popupSlidePanel;
-        window.popupSlideIn = popupSlideEffect.slide(window, true);
+        // Decided when it opens, kept for its close.
+        window.popupSlideFloating = !popupSlideEffect.adjacentPanel(window, window.geometry);
+        window.popupSlideIn = popupSlideEffect.animatePopup(window, true);
     },
 
     slotWindowClosed: function (window) {
@@ -303,7 +371,7 @@ var popupSlideEffect = {
             cancel(window.popupSlideIn);
             delete window.popupSlideIn;
         }
-        window.popupSlideOut = popupSlideEffect.slide(window, false);
+        window.popupSlideOut = popupSlideEffect.animatePopup(window, false);
     },
 
     slotWindowDataChanged: function (window, role) {

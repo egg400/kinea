@@ -214,6 +214,11 @@ var features = [
         description: "Panel settings slide out from the panel instead of opening a separate window.",
     },
     {
+        id: "systemCenter", page: "experimental", kind: "feature", key: "SystemCenter", defaultOn: false,
+        title: "System center",
+        description: "The system tray becomes a few status icons that open quick settings. App icons move behind an arrow.",
+    },
+    {
         id: "smoothIconSizes", page: "experimental", kind: "feature", key: "SmoothIconSizes", defaultOn: false,
         title: "Smooth icon sizes",
         description: "Task manager icons scale with the panel's height instead of jumping between a few sizes.",

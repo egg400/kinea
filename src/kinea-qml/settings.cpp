@@ -49,6 +49,7 @@ constexpr Feature features[] = {
     {"editModeSidebar", false}, // X1: the widget explorer is a sidebar in the desktop window
     {"editModePanelSettings", false}, // X2: panel settings show in the desktop window
     {"smoothIconSizes", false}, // X3: task icons follow the panel's size continuously
+    {"systemCenter", false}, // X4: the system tray shows the system center (segments, center popup, app icons popup)
 };
 
 struct Number {
