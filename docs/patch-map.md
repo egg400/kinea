@@ -28,7 +28,7 @@ Defaults are what most users are comfortable with; the livelier variants stay av
 | B2 | Panel buttons (Kickoff, clock, …) get hover/press/open backgrounds and shrink while pressed | `plasma-desktop/0002`, `0011`, `0027`, `0029` | On | Since `0.1.0-18`: a neutral rounded rectangle in the panel's text colour (hover 8%, open 11%, pressed 14%; ~50 ms in, ~150 ms out), not the theme's `widgets/tasks` frame. `0029`: only filling the panel's length excludes an applet (media player, weather, kscreen fill its thickness); single-button full-representation applets (Show Desktop/Minimize All, Trash, Activity Manager, Icon, Keyboard Layout, Input Method, Dashboard) are included by name |
 | B3 | Tray icons get hover/press/open backgrounds; press feedback on the arrow | `plasma-workspace/0001`, `0010` | On | Same look as B2 (`HoverBackground.qml`); the arrow is "open" for the hidden-items popup and hidden items' popups |
 | B4 | Task frames fade between states and on hover | `plasma-desktop/0003`, `0007`, `0026` (shader mix) | On | `0026`: the two frames are mixed by a shader (`shaders/taskcrossfade.frag`), so translucent frames (Breeze) don't flicker; its texture sources are in-tree items in a Loader that loads only while a fade runs (shutdown crashes otherwise) |
-| B5 | Starting tasks pulse instead of showing a busy spinner | `plasma-desktop/0006` | On | Only the task manager's spinner; the cursor's launch feedback is untouched |
+| B5 | Starting tasks pulse instead of showing a busy spinner (the icon breathes between 105% and 95%, fading in and out of the breath) | `plasma-desktop/0006`, `0035` | On | Only the task manager's spinner; the cursor's launch feedback is untouched |
 
 ## Motion
 

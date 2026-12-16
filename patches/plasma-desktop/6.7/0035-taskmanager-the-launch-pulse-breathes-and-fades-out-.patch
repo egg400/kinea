@@ -1,0 +1,237 @@
+From e88dcced51586eb06c2fdec6def66e528f5eb5d5 Mon Sep 17 00:00:00 2001
+From: egg400 <156111195+egg400@users.noreply.github.com>
+Date: Wed, 16 Dec 2026 18:10:23 +0100
+Subject: [PATCH] taskmanager: the launch pulse breathes, and fades out instead
+ of snapping
+
+The launch pulse went between 110% and 90% with two InOutSine tweens to
+fixed targets (400 ms each), which looked mechanical, and stopped by
+tweening the scale straight back to 100% in 200 ms, which looked like a
+snap, mostly when the startup task's delegate was replaced by the
+window's.
+
+Now the icon breathes between 105% and 95% on a continuous phase (one
+breath is 7 x longDuration, 1.4 s by default), with a slightly uneven
+shape (sin t + 0.2 sin 2t: it grows a little quicker than it shrinks
+back). Its strength fades in when the pulse starts and out when the
+task is no longer starting, while the breath goes on, so the icon comes
+to rest at 100% without a jump. The phase and strength are handed over
+to the next delegate of the same app with the press scale. The pulse is
+a Scale transform on the icon, separate from the press shrink, so the
+two combine instead of stopping each other.
+
+The strength fades in within longDuration, so short launches show the
+breath too. While scaled, the icon is drawn through a smoothly sampled
+layer: drawn directly, a scale of a few percent only moved its edges in
+whole pixels, so the pulse stepped instead of flowing. At rest it is
+drawn directly as before.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ applets/taskmanager/qml/Task.qml | 135 +++++++++++++++++++++----------
+ 1 file changed, 94 insertions(+), 41 deletions(-)
+
+diff --git a/applets/taskmanager/qml/Task.qml b/applets/taskmanager/qml/Task.qml
+index 5f1e860..45989d8 100644
+--- a/applets/taskmanager/qml/Task.qml
++++ b/applets/taskmanager/qml/Task.qml
+@@ -635,15 +635,21 @@ PlasmaCore.ToolTipArea {
+ 
+     // Icon scale feedback (applies to iconBox: the icon and its badge).
+     // - Press: always shrinks fully to 85%, even for a quick click; it springs
+-    //   back once both the shrink has finished and the button is released.
+-    // - Launch: while the task is starting up (IsStartup), the icon pulses
+-    //   between 110% and 90% instead of showing a busy indicator, and eases
+-    //   back to 100% when it is no longer starting.
++    //   back once both the shrink has finished and the button is released
++    //   (iconBox.scale).
++    // - Launch: while the task is starting up (IsStartup), the icon breathes
++    //   between 105% and 95% instead of showing a busy indicator (a Scale
++    //   transform on iconBox, so it combines with the press shrink; iconBox
++    //   is drawn through a smooth layer meanwhile). The
++    //   breath runs on a continuous phase and its strength (pulseAmount) fades
++    //   in when it starts and out when the task is no longer starting, while
++    //   the breath goes on, so the icon comes to rest at 100% without a jump.
+     // - Hand-over: clicking a launcher replaces its delegate with a startup
+     //   one, which is replaced by a window one once the app has loaded. Each
+-    //   delegate leaves its icon scale in tasksRoot.iconScaleHandoff when it is
+-    //   destroyed, and a new delegate for the same app within a second
+-    //   continues from it, so the sequence looks like one icon.
++    //   delegate leaves its press scale and its breath (phase and strength) in
++    //   tasksRoot.iconScaleHandoff when it is destroyed, and a new delegate for
++    //   the same app within a second continues from them, so the sequence
++    //   looks like one icon.
+     NumberAnimation {
+         id: pressDownAnim
+         target: iconBox
+@@ -660,26 +666,8 @@ PlasmaCore.ToolTipArea {
+         to: 1
+         duration: Kirigami.Units.shortDuration
+         easing.type: Easing.OutCubic
+-        onFinished: task.updateLaunchPulse()
+-    }
+-    SequentialAnimation {
+-        id: launchPulse
+-        loops: Animation.Infinite
+-        NumberAnimation {
+-            target: iconBox
+-            property: "scale"
+-            to: 1.1
+-            duration: Kirigami.Units.longDuration * 2
+-            easing.type: Easing.InOutSine
+-        }
+-        NumberAnimation {
+-            target: iconBox
+-            property: "scale"
+-            to: 0.9
+-            duration: Kirigami.Units.longDuration * 2
+-            easing.type: Easing.InOutSine
+-        }
+     }
++    // A press scale handed over by the previous delegate, back to 100%.
+     NumberAnimation {
+         id: settleAnim
+         target: iconBox
+@@ -689,6 +677,44 @@ PlasmaCore.ToolTipArea {
+         easing.type: Easing.OutCubic
+     }
+ 
++    // One breath, in ms.
++    readonly property int pulsePeriod: Kirigami.Units.longDuration * 7
++    // Position in the breath (a whole number of breaths added keeps the same
++    // position), and how strongly it shows (0 = still, 1 = the full 5%).
++    property real pulsePhase: 0
++    property real pulseAmount: 0
++    // The breath's shape: sin θ + 0.2 sin 2θ, scaled to ±1. It grows a little
++    // quicker than it shrinks back (peak at a fifth of the breath, low point at
++    // four fifths), less even than a plain sine.
++    readonly property real pulseScale: {
++        const theta = 2 * Math.PI * pulsePhase;
++        return 1 + 0.05 * pulseAmount * (Math.sin(theta) + 0.2 * Math.sin(2 * theta)) / 1.0687;
++    }
++    NumberAnimation {
++        id: pulseClock
++        target: task
++        property: "pulsePhase"
++        loops: Animation.Infinite
++        duration: task.pulsePeriod
++        // from and to are set when it starts, to continue from the phase.
++    }
++    NumberAnimation {
++        id: pulseFade
++        target: task
++        property: "pulseAmount"
++        easing.type: Easing.InOutSine
++        onFinished: if (task.pulseAmount === 0) pulseClock.stop()
++    }
++    function runPulseClock(): void {
++        if (pulseClock.running) {
++            return;
++        }
++        const phase = pulsePhase - Math.floor(pulsePhase);
++        pulseClock.from = phase;
++        pulseClock.to = phase + 1;
++        pulseClock.start();
++    }
++
+     readonly property bool isStartup: model.IsStartup
+     onIsStartupChanged: updateLaunchPulse()
+     // Kinea setting "Launch pulse" (Kinea.Settings.launchPulse): off = the
+@@ -709,7 +735,6 @@ PlasmaCore.ToolTipArea {
+         iconPressed = true;
+         releaseAnim.stop();
+         settleAnim.stop();
+-        launchPulse.stop();
+         pressDownAnim.start();
+     }
+ 
+@@ -724,19 +749,27 @@ PlasmaCore.ToolTipArea {
+         releaseAnim.start();
+     }
+ 
++    // Starts the breath fading in while starting up, or fades it out.
+     function updateLaunchPulse(): void {
+-        if (pressDownAnim.running || releaseAnim.running || leftTapHandler.pressed) {
+-            return; // releaseAnim's onFinished calls this again
++        const pulsing = isStartup && Kirigami.Units.longDuration > 0 && launchPulseEnabled;
++        const target = pulsing ? 1 : 0;
++        if (pulseFade.running ? pulseFade.to === target : pulseAmount === target) {
++            return;
+         }
+-        if (isStartup && Kirigami.Units.longDuration > 0 && launchPulseEnabled) {
+-            if (!launchPulse.running) {
+-                settleAnim.stop();
+-                launchPulse.start();
+-            }
+-        } else if (launchPulse.running || iconBox.scale !== 1) {
+-            launchPulse.stop();
+-            settleAnim.start();
++        pulseFade.stop();
++        if (pulsing) {
++            runPulseClock();
++            // In quickly: many apps start within a second, and the breath
++            // should be at full strength by its first peak.
++            pulseFade.duration = Kirigami.Units.longDuration;
++            pulseFade.easing.type = Easing.OutSine;
++        } else {
++            // Out over most of a breath, slowing down to rest.
++            pulseFade.duration = Kirigami.Units.longDuration * 4;
++            pulseFade.easing.type = Easing.OutCubic;
+         }
++        pulseFade.to = target;
++        pulseFade.start();
+     }
+ 
+     TapHandler {
+@@ -1099,8 +1132,19 @@ PlasmaCore.ToolTipArea {
+                 && task.smartLauncherItem && task.smartLauncherItem.countVisible
+         source: "TaskBadgeOverlay.qml"
+ 
+-        // The scale (press feedback and launch pulse) is driven by the
+-        // animations next to leftTapHandler.
++        // The scale (press feedback) and this transform (launch pulse) are
++        // driven by the animations next to leftTapHandler.
++        // While it is scaled, the icon is drawn through a layer that is
++        // sampled smoothly: drawn directly, a few percent of scale only moves
++        // its edges in whole pixels, so the pulse steps instead of flowing.
++        layer.enabled: task.pulseAmount > 0 || scale !== 1
++        layer.smooth: true
++        transform: Scale {
++            origin.x: iconBox.width / 2
++            origin.y: iconBox.height / 2
++            xScale: task.pulseScale
++            yScale: task.pulseScale
++        }
+ 
+         function adjustMargin(isVertical: bool, size: real, margin: real): real {
+             if (!size) {
+@@ -1291,6 +1335,15 @@ PlasmaCore.ToolTipArea {
+         const handoff = tasksRoot.iconScaleHandoff[iconScaleKey];
+         if (handoff && Date.now() - handoff.time < 1000) {
+             iconBox.scale = handoff.scale;
++            if (handoff.scale !== 1) {
++                settleAnim.start();
++            }
++            if (handoff.pulseAmount > 0) {
++                // Where the breath would be by now, at the same strength.
++                pulsePhase = handoff.pulsePhase + (Date.now() - handoff.time) / pulsePeriod;
++                pulseAmount = handoff.pulseAmount;
++                runPulseClock();
++            }
+         }
+         delete tasksRoot.iconScaleHandoff[iconScaleKey];
+         Qt.callLater(updateLaunchPulse);
+@@ -1302,8 +1355,8 @@ PlasmaCore.ToolTipArea {
+         completed = true;
+     }
+     Component.onDestruction: {
+-        if (!inPopup && Math.abs(iconBox.scale - 1) > 0.01) {
+-            tasksRoot.iconScaleHandoff[iconScaleKey] = {scale: iconBox.scale, time: Date.now()};
++        if (!inPopup && (Math.abs(iconBox.scale - 1) > 0.01 || pulseAmount > 0)) {
++            tasksRoot.iconScaleHandoff[iconScaleKey] = {scale: iconBox.scale, pulsePhase: pulsePhase, pulseAmount: pulseAmount, time: Date.now()};
+         }
+         if (moveAnim.running) {
+             (task.parent as TaskList).animationsRunning -= 1;
+-- 
+2.55.0
+
