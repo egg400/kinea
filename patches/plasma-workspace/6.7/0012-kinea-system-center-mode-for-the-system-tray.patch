@@ -1,4 +1,4 @@
-From a09c19d867cdd49655ad9ff5c05c339e0f09d827 Mon Sep 17 00:00:00 2001
+From 70537efa931eec39422e4ffe593dca5bbaa53da3 Mon Sep 17 00:00:00 2001
 From: egg400 <156111195+egg400@users.noreply.github.com>
 Date: Thu, 10 Dec 2026 18:48:23 +0100
 Subject: [PATCH 12/12] kinea: system center mode for the system tray
@@ -61,23 +61,23 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
  applets/systemtray/centercamera.h             |   41 +
  applets/systemtray/centerlayoutproxy.cpp      |  239 +++
  applets/systemtray/centerlayoutproxy.h        |   51 +
- applets/systemtray/centerwifi.cpp             |  165 ++
+ applets/systemtray/centerwifi.cpp             |  165 +++
  applets/systemtray/centerwifi.h               |   50 +
  applets/systemtray/qml/CenterBackupPage.qml   |  274 ++++
  applets/systemtray/qml/CenterBackupState.qml  |   59 +
  applets/systemtray/qml/CenterBatteryState.qml |   20 +
- .../systemtray/qml/CenterBluetoothPage.qml    |  649 ++++++++
+ .../systemtray/qml/CenterBluetoothPage.qml    |  649 +++++++++
  .../systemtray/qml/CenterBluetoothState.qml   |   32 +
- .../systemtray/qml/CenterBrightnessPage.qml   |  415 +++++
+ .../systemtray/qml/CenterBrightnessPage.qml   |  415 ++++++
  applets/systemtray/qml/CenterCameraPage.qml   |  240 +++
  applets/systemtray/qml/CenterCameraState.qml  |   22 +
  applets/systemtray/qml/CenterCaption.qml      |   37 +
  .../systemtray/qml/CenterClipboardPage.qml    |  790 ++++++++++
  applets/systemtray/qml/CenterDeviceRow.qml    |  130 ++
- applets/systemtray/qml/CenterDevicesPage.qml  |  433 +++++
+ applets/systemtray/qml/CenterDevicesPage.qml  |  433 ++++++
  applets/systemtray/qml/CenterDialog.qml       |  157 ++
  applets/systemtray/qml/CenterDisplayPage.qml  |  186 +++
- applets/systemtray/qml/CenterDisplayState.qml |  119 ++
+ applets/systemtray/qml/CenterDisplayState.qml |  135 ++
  applets/systemtray/qml/CenterFadeText.qml     |   54 +
  applets/systemtray/qml/CenterIconButton.qml   |  133 ++
  .../systemtray/qml/CenterKdeConnectPage.qml   |  617 ++++++++
@@ -85,13 +85,13 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
  .../qml/CenterKeyboardLayoutPage.qml          |  190 +++
  .../qml/CenterKeyboardLayoutState.qml         |   37 +
  applets/systemtray/qml/CenterMediaArt.qml     |  124 ++
- applets/systemtray/qml/CenterMediaCard.qml    |  171 ++
- applets/systemtray/qml/CenterMediaPage.qml    |  343 ++++
+ applets/systemtray/qml/CenterMediaCard.qml    |  171 +++
+ applets/systemtray/qml/CenterMediaPage.qml    |  343 +++++
  applets/systemtray/qml/CenterMediaState.qml   |  239 +++
  applets/systemtray/qml/CenterNetworkState.qml |   68 +
- applets/systemtray/qml/CenterPowerPage.qml    |  771 +++++++++
+ applets/systemtray/qml/CenterPowerPage.qml    |  773 ++++++++++
  applets/systemtray/qml/CenterPowerState.qml   |   36 +
- applets/systemtray/qml/CenterPrintersPage.qml |  521 ++++++
+ applets/systemtray/qml/CenterPrintersPage.qml |  521 +++++++
  applets/systemtray/qml/CenterRise.qml         |   96 ++
  applets/systemtray/qml/CenterSectionLabel.qml |   26 +
  applets/systemtray/qml/CenterSlider.qml       |  366 +++++
@@ -99,24 +99,24 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
  applets/systemtray/qml/CenterSwitch.qml       |  145 ++
  applets/systemtray/qml/CenterTile.qml         |  305 ++++
  applets/systemtray/qml/CenterTintIcon.qml     |   54 +
- applets/systemtray/qml/CenterVaultsPage.qml   |  345 ++++
+ applets/systemtray/qml/CenterVaultsPage.qml   |  345 +++++
  applets/systemtray/qml/CenterVaultsState.qml  |   45 +
  .../systemtray/qml/CenterVolumeActions.qml    |   52 +
- applets/systemtray/qml/CenterWifiPage.qml     | 1058 +++++++++++++
- applets/systemtray/qml/CenterWifiQrCode.qml   |   82 +
+ applets/systemtray/qml/CenterWifiPage.qml     | 1058 ++++++++++++++
+ applets/systemtray/qml/CenterWifiQrCode.qml   |   82 ++
  .../systemtray/qml/ExpandedRepresentation.qml |    6 +-
  applets/systemtray/qml/HiddenItemsView.qml    |    4 +-
  .../systemtray/qml/SystemCenterAppIcons.qml   |  153 ++
- applets/systemtray/qml/SystemCenterBar.qml    |  405 +++++
- .../qml/SystemCenterDynamicSegment.qml        |   68 +
- .../qml/SystemCenterNotifications.qml         | 1089 +++++++++++++
- .../systemtray/qml/SystemCenterSegment.qml    |   86 +
- applets/systemtray/qml/SystemCenterView.qml   | 1400 +++++++++++++++++
+ applets/systemtray/qml/SystemCenterBar.qml    |  523 +++++++
+ .../qml/SystemCenterDynamicSegment.qml        |   70 +
+ .../qml/SystemCenterNotifications.qml         | 1093 ++++++++++++++
+ .../systemtray/qml/SystemCenterSegment.qml    |  105 ++
+ applets/systemtray/qml/SystemCenterView.qml   | 1289 +++++++++++++++++
  applets/systemtray/qml/centercolors.js        |  208 +++
- applets/systemtray/qml/main.qml               |  512 +++++-
+ applets/systemtray/qml/main.qml               |  511 ++++++-
  applets/systemtray/systemtray.cpp             |   33 +
  applets/systemtray/systemtray.h               |   13 +
- 60 files changed, 15005 insertions(+), 8 deletions(-)
+ 60 files changed, 15054 insertions(+), 8 deletions(-)
  create mode 100644 applets/systemtray/centercamera.cpp
  create mode 100644 applets/systemtray/centercamera.h
  create mode 100644 applets/systemtray/centerlayoutproxy.cpp
@@ -4491,10 +4491,10 @@ index 0000000..c4267db
 +}
 diff --git a/applets/systemtray/qml/CenterDisplayState.qml b/applets/systemtray/qml/CenterDisplayState.qml
 new file mode 100644
-index 0000000..38cf66e
+index 0000000..d9a98ad
 --- /dev/null
 +++ b/applets/systemtray/qml/CenterDisplayState.qml
-@@ -0,0 +1,119 @@
+@@ -0,0 +1,135 @@
 +/*
 +    SPDX-FileCopyrightText: 2026 Kinea contributors
 +    SPDX-License-Identifier: LGPL-2.0-or-later
@@ -4519,6 +4519,22 @@ index 0000000..38cf66e
 +
 +    function setBrightness(displayName, maxBrightness, fraction) {
 +        brightnessControl.setBrightness(displayName, Math.round(Math.max(0, Math.min(1, fraction)) * maxBrightness));
++    }
++
++    // One brightness for every screen, for the center's card: the first
++    // screen's (the stock widget lists the built-in screen first), and moving
++    // it sets every screen to the same fraction of its own range.
++    readonly property real allBrightness: {
++        const first = displays.count > 0 ? displays.objectAt(0) : null;
++        return first && first.maxBrightness > 0 ? first.brightness / first.maxBrightness : 0;
++    }
++    function setAllBrightness(fraction) {
++        for (let i = 0; i < displays.count; ++i) {
++            const screen = displays.objectAt(i);
++            if (screen) {
++                setBrightness(screen.displayName, screen.maxBrightness, fraction);
++            }
++        }
 +    }
 +
 +    // Night light: on while it is enabled in System Settings and not paused here.
@@ -6713,10 +6729,10 @@ index 0000000..2f419f1
 +}
 diff --git a/applets/systemtray/qml/CenterPowerPage.qml b/applets/systemtray/qml/CenterPowerPage.qml
 new file mode 100644
-index 0000000..771ffdb
+index 0000000..cfc9602
 --- /dev/null
 +++ b/applets/systemtray/qml/CenterPowerPage.qml
-@@ -0,0 +1,771 @@
+@@ -0,0 +1,773 @@
 +/*
 +    SPDX-FileCopyrightText: 2026 Kinea contributors
 +    SPDX-License-Identifier: LGPL-2.0-or-later
@@ -7329,6 +7345,7 @@ index 0000000..771ffdb
 +                    Layout.fillWidth: true
 +                    // Rises with the card it is joined to.
 +                    CenterRise {
++                        id: appsRise
 +                        target: appsCard
 +                        order: 3
 +                        when: page.shown
@@ -7337,8 +7354,9 @@ index 0000000..771ffdb
 +                    // 2 px apart from the card above.
 +                    Layout.topMargin: 2 - Kirigami.Units.smallSpacing
 +                    visible: inhibition.requestedInhibitions.length > 0
-+                    // Fades in as it appears.
-+                    onVisibleChanged: if (visible && Kirigami.Units.longDuration > 0) appsAppear.restart()
++                    // Fades in as it appears, once it has risen in with the page
++                    // (before, the rise shows it; this fade showed it at once).
++                    onVisibleChanged: if (visible && appsRise.played && !appsRise.running && Kirigami.Units.longDuration > 0) appsAppear.restart()
 +                    OpacityAnimator {
 +                        id: appsAppear
 +                        target: appsCard
@@ -11709,10 +11727,10 @@ index 0000000..3891bae
 +}
 diff --git a/applets/systemtray/qml/SystemCenterBar.qml b/applets/systemtray/qml/SystemCenterBar.qml
 new file mode 100644
-index 0000000..2a2f1d2
+index 0000000..9f90bc8
 --- /dev/null
 +++ b/applets/systemtray/qml/SystemCenterBar.qml
-@@ -0,0 +1,405 @@
+@@ -0,0 +1,523 @@
 +/*
 +    SPDX-FileCopyrightText: 2026 Kinea contributors
 +    SPDX-License-Identifier: LGPL-2.0-or-later
@@ -11770,9 +11788,15 @@ index 0000000..2a2f1d2
 +    readonly property alias volume: volumeLoader.item
 +
 +    readonly property real thickness: vertical ? width : height
-+    // Segments leave some of the panel's thickness free, at least 4 px a side.
-+    readonly property real segmentThickness: Math.max(Kirigami.Units.iconSizes.small + 4, Math.round(thickness - Math.max(8, thickness * 0.24)))
-+    readonly property int iconSize: Math.max(Kirigami.Units.iconSizes.small, Math.min(Kirigami.Units.iconSizes.medium, Math.round(segmentThickness * 0.62)))
++    // The widget's thickness is already inside the panel's margins: the
++    // segments fill it, but for a pixel a side. Icons grow with them, not
++    // rounded down to standard sizes.
++    readonly property real segmentThickness: Math.max(Kirigami.Units.iconSizes.small + 4, Math.round(thickness - 2))
++    readonly property int iconSize: Math.max(Kirigami.Units.iconSizes.small, Math.round(segmentThickness * 0.62))
++    // Clicks and hover reach past the segments to the panel's edges and
++    // across the gaps between them.
++    readonly property real crossReach: thickness
++    readonly property real alongReach: gap / 2
 +    readonly property real gap: 3
 +    readonly property real iconSpacing: Math.round(iconSize * 0.4)
 +
@@ -11837,6 +11861,74 @@ index 0000000..2a2f1d2
 +    readonly property var keyboardLayout: keyboardLayoutLoader.item
 +    readonly property bool showKeyboardLayout: !!keyboardLayout && keyboardLayout.multiple
 +
++    // The tooltip to show: the hovered segment's (the status segment's for the
++    // icon nearest the pointer), none while pressed or while its popup is
++    // open. One place shows and hides them: the tooltip window is shared, and
++    // hiding the old one after the new one showed hid the new one too.
++    readonly property Item activeTip: {
++        if (statusSegment.hoveredIcon) {
++            return statusSegment.pressed || bar.centerOpen ? null : statusSegment.hoveredIcon.tip;
++        }
++        if (appIconsSegment.hovered) {
++            return appIconsSegment.pressed ? null : appIconsTip;
++        }
++        if (keyboardSegment.hovered) {
++            return keyboardTip;
++        }
++        if (keyboardLayoutSegment.hovered) {
++            return keyboardLayoutSegment.pressed ? null : keyboardLayoutTip;
++        }
++        return null;
++    }
++    // As stock: after the tooltip delay, at once while one is already shown.
++    property Item shownTip: null
++    onActiveTipChanged: {
++        if (!activeTip) {
++            tipDelay.stop();
++            if (shownTip) {
++                shownTip.hideToolTip();
++                shownTip = null;
++            }
++        } else if (shownTip) {
++            activeTip.showToolTip();
++            shownTip = activeTip;
++        } else {
++            tipDelay.restart();
++        }
++    }
++    Timer {
++        id: tipDelay
++        interval: Kirigami.Units.toolTipDelay
++        onTriggered: {
++            if (bar.activeTip) {
++                bar.activeTip.showToolTip();
++                bar.shownTip = bar.activeTip;
++            }
++        }
++    }
++
++    // An icon of the status segment, with its widget's tooltip while the
++    // pointer is nearest to it (the segment's MouseArea takes the hover).
++    component StatusIcon: Kirigami.Icon {
++        id: statusIcon
++        property string appletId
++        readonly property var applet: bar.applets[appletId] ?? null
++        readonly property alias tip: tip
++        Layout.preferredWidth: bar.iconSize
++        Layout.preferredHeight: bar.iconSize
++        animated: true
++        roundToIconSize: false
++        PlasmaCore.ToolTipArea {
++            id: tip
++            anchors.fill: parent
++            mainText: statusIcon.applet?.toolTipMainText ?? ""
++            subText: statusIcon.applet?.toolTipSubText ?? ""
++            textFormat: statusIcon.applet?.toolTipTextFormat ?? 0
++            mainItem: statusIcon.applet?.toolTipItem ?? null
++            location: bar.location
++        }
++    }
++
 +    GridLayout {
 +        id: layout
 +        anchors.centerIn: parent
@@ -11848,6 +11940,8 @@ index 0000000..2a2f1d2
 +            id: cameraSegment
 +            shown: bar.camerasRunning > 0
 +            vertical: bar.vertical
++            crossReach: bar.crossReach
++            alongReach: bar.alongReach
 +            joinedAfter: true
 +            open: bar.centerOpen && bar.centerPage === "camera"
 +            thickness: bar.segmentThickness
@@ -11864,6 +11958,8 @@ index 0000000..2a2f1d2
 +            joinedBefore: cameraSegment.visible
 +            shown: bar.showPrinters
 +            vertical: bar.vertical
++            crossReach: bar.crossReach
++            alongReach: bar.alongReach
 +            joinedAfter: true
 +            open: bar.centerOpen && bar.centerPage === "printers"
 +            thickness: bar.segmentThickness
@@ -11880,6 +11976,8 @@ index 0000000..2a2f1d2
 +            joinedBefore: cameraSegment.visible || printersSegment.visible
 +            shown: bar.showVaults
 +            vertical: bar.vertical
++            crossReach: bar.crossReach
++            alongReach: bar.alongReach
 +            joinedAfter: true
 +            open: bar.centerOpen && bar.centerPage === "vaults"
 +            thickness: bar.segmentThickness
@@ -11895,6 +11993,8 @@ index 0000000..2a2f1d2
 +            joinedBefore: cameraSegment.visible || printersSegment.visible || vaultsSegment.visible
 +            shown: bar.showBackup
 +            vertical: bar.vertical
++            crossReach: bar.crossReach
++            alongReach: bar.alongReach
 +            joinedAfter: true
 +            open: bar.centerOpen && bar.centerPage === "backup"
 +            thickness: bar.segmentThickness
@@ -11911,6 +12011,8 @@ index 0000000..2a2f1d2
 +            joinedBefore: cameraSegment.visible || printersSegment.visible || vaultsSegment.visible || backupSegment.visible
 +            shown: bar.showKeyboard
 +            vertical: bar.vertical
++            crossReach: bar.crossReach
++            alongReach: bar.alongReach
 +            joinedAfter: true
 +            acceptedButtons: Qt.NoButton
 +            activeFocusOnTab: false
@@ -11920,7 +12022,6 @@ index 0000000..2a2f1d2
 +            iconName: bar.keyboardApplet?.plasmoid?.icon ?? "input-caps-on"
 +            Accessible.role: Accessible.StaticText
 +            Accessible.name: bar.keyboardApplet?.toolTipSubText ?? ""
-+            onHoveredChanged: hovered ? keyboardTip.showToolTip() : keyboardTip.hideToolTip()
 +            PlasmaCore.ToolTipArea {
 +                id: keyboardTip
 +                anchors.fill: parent
@@ -11935,6 +12036,8 @@ index 0000000..2a2f1d2
 +            joinedBefore: cameraSegment.visible || printersSegment.visible || vaultsSegment.visible || backupSegment.visible || keyboardSegment.visible
 +            shown: bar.showKeyboardLayout
 +            vertical: bar.vertical
++            crossReach: bar.crossReach
++            alongReach: bar.alongReach
 +            joinedAfter: true
 +            thickness: bar.segmentThickness
 +            iconSize: bar.iconSize
@@ -11943,7 +12046,6 @@ index 0000000..2a2f1d2
 +            Accessible.name: i18nd("kcm_keyboard", "Switch to Next Keyboard Layout")
 +            Accessible.description: bar.keyboardLayout?.longName ?? ""
 +            onClicked: bar.keyboardLayout.next()
-+            onHoveredChanged: hovered ? keyboardLayoutTip.showToolTip() : keyboardLayoutTip.hideToolTip()
 +            PlasmaCore.ToolTipArea {
 +                id: keyboardLayoutTip
 +                anchors.fill: parent
@@ -11957,9 +12059,11 @@ index 0000000..2a2f1d2
 +            visible: bar.notificationsGrow > 0.01
 +            joinedBefore: cameraSegment.visible || printersSegment.visible || vaultsSegment.visible || backupSegment.visible || keyboardSegment.visible || keyboardLayoutSegment.visible
 +            vertical: bar.vertical
++            crossReach: bar.crossReach
++            alongReach: bar.alongReach
 +            joinedAfter: true
 +            open: bar.notificationsOpen
-+            clip: true
++            clipContent: true
 +            opacity: bar.notificationsGrow
 +            Layout.preferredWidth: bar.vertical ? bar.segmentThickness : Math.round((notificationsRow.implicitWidth + bar.iconSpacing * 2) * bar.notificationsGrow)
 +            Layout.preferredHeight: bar.vertical ? Math.round((notificationsRow.implicitHeight + bar.iconSpacing * 2) * bar.notificationsGrow) : bar.segmentThickness
@@ -11981,6 +12085,7 @@ index 0000000..2a2f1d2
 +                    Layout.alignment: Qt.AlignCenter
 +                    source: bar.notificationsInhibited ? "notifications-disabled" : "notifications"
 +                    animated: true
++                    roundToIconSize: false
 +                }
 +                Text {
 +                    visible: bar.unreadCount > 0
@@ -11997,6 +12102,8 @@ index 0000000..2a2f1d2
 +        SystemCenterSegment {
 +            id: statusSegment
 +            vertical: bar.vertical
++            crossReach: bar.crossReach
++            alongReach: bar.alongReach
 +            joinedBefore: notificationsSegment.visible || keyboardLayoutSegment.visible || keyboardSegment.visible || backupSegment.visible || vaultsSegment.visible || printersSegment.visible || cameraSegment.visible
 +            joinedAfter: appIconsSegment.visible
 +            open: bar.centerOpen
@@ -12004,6 +12111,29 @@ index 0000000..2a2f1d2
 +            Layout.preferredWidth: bar.vertical ? bar.segmentThickness : statusRow.implicitWidth + bar.iconSpacing * 2
 +            Layout.preferredHeight: bar.vertical ? statusRow.implicitHeight + bar.iconSpacing * 2 : bar.segmentThickness
 +            Accessible.name: i18n("Status and Notifications")
++            // Its icons stay as they are while pressed.
++            pressShrink: false
++            // The icon nearest the pointer along the panel: its widget's
++            // tooltip shows, as on the stock icons.
++            readonly property Item hoveredIcon: {
++                if (!hovered) {
++                    return null;
++                }
++                let nearest = null;
++                let distance = Infinity;
++                for (const icon of [bluetoothIcon, volumeIcon, networkIcon, batteryIcon]) {
++                    if (!icon.visible) {
++                        continue;
++                    }
++                    const centre = icon.mapToItem(statusSegment, icon.width / 2, icon.height / 2);
++                    const d = Math.abs((bar.vertical ? centre.y : centre.x) - pointerAlong);
++                    if (d < distance) {
++                        nearest = icon;
++                        distance = d;
++                    }
++                }
++                return nearest;
++            }
 +
 +            property bool wasOpen: false
 +            onPressedAt: mouse => {
@@ -12030,33 +12160,29 @@ index 0000000..2a2f1d2
 +                rowSpacing: bar.iconSpacing
 +                columnSpacing: bar.iconSpacing
 +
-+                Kirigami.Icon {
++                StatusIcon {
++                    id: bluetoothIcon
++                    appletId: "org.kde.plasma.bluetooth"
 +                    visible: !!bar.applets["org.kde.plasma.bluetooth"] && !!bluetoothLoader.item && bluetoothLoader.item.present
-+                    Layout.preferredWidth: bar.iconSize
-+                    Layout.preferredHeight: bar.iconSize
 +                    source: bar.appletIcon("org.kde.plasma.bluetooth")
-+                    animated: true
 +                }
-+                Kirigami.Icon {
++                StatusIcon {
++                    id: volumeIcon
++                    appletId: "org.kde.plasma.volume"
 +                    visible: !!bar.applets["org.kde.plasma.volume"]
-+                    Layout.preferredWidth: bar.iconSize
-+                    Layout.preferredHeight: bar.iconSize
 +                    source: bar.appletIcon("org.kde.plasma.volume")
-+                    animated: true
 +                }
-+                Kirigami.Icon {
++                StatusIcon {
++                    id: networkIcon
++                    appletId: "org.kde.plasma.networkmanagement"
 +                    visible: !!bar.applets["org.kde.plasma.networkmanagement"]
-+                    Layout.preferredWidth: bar.iconSize
-+                    Layout.preferredHeight: bar.iconSize
 +                    source: bar.appletIcon("org.kde.plasma.networkmanagement")
-+                    animated: true
 +                }
-+                Kirigami.Icon {
++                StatusIcon {
++                    id: batteryIcon
++                    appletId: "org.kde.plasma.battery"
 +                    visible: !!batteryLoader.item && batteryLoader.item.present
-+                    Layout.preferredWidth: bar.iconSize
-+                    Layout.preferredHeight: bar.iconSize
 +                    source: batteryLoader.item ? batteryLoader.item.iconName : ""
-+                    animated: true
 +                }
 +            }
 +        }
@@ -12065,6 +12191,8 @@ index 0000000..2a2f1d2
 +            id: appIconsSegment
 +            visible: bar.appIconCount > 0
 +            vertical: bar.vertical
++            crossReach: bar.crossReach
++            alongReach: bar.alongReach
 +            joinedBefore: true
 +            open: bar.appIconsOpen
 +            Layout.preferredWidth: bar.vertical ? bar.segmentThickness : bar.iconSize + bar.iconSpacing
@@ -12074,11 +12202,19 @@ index 0000000..2a2f1d2
 +            property bool wasOpen: false
 +            onPressedAt: wasOpen = bar.appIconsOpen
 +            onClicked: mouse => bar.appIconsRequested(mouse ? wasOpen : bar.appIconsOpen)
++            // The stock arrow's tooltip.
++            PlasmaCore.ToolTipArea {
++                id: appIconsTip
++                anchors.fill: parent
++                subText: bar.appIconsOpen ? i18n("Close popup") : i18n("Show hidden icons")
++                location: bar.location
++            }
 +
 +            Kirigami.Icon {
 +                anchors.centerIn: parent
 +                width: Math.round(bar.iconSize * 0.8)
 +                height: width
++                roundToIconSize: false
 +                source: switch (bar.location) {
 +                    case PlasmaCore.Types.TopEdge: return "arrow-down";
 +                    case PlasmaCore.Types.LeftEdge: return "arrow-right";
@@ -12120,10 +12256,10 @@ index 0000000..2a2f1d2
 +}
 diff --git a/applets/systemtray/qml/SystemCenterDynamicSegment.qml b/applets/systemtray/qml/SystemCenterDynamicSegment.qml
 new file mode 100644
-index 0000000..2e368ff
+index 0000000..78c5433
 --- /dev/null
 +++ b/applets/systemtray/qml/SystemCenterDynamicSegment.qml
-@@ -0,0 +1,68 @@
+@@ -0,0 +1,70 @@
 +/*
 +    SPDX-FileCopyrightText: 2026 Kinea contributors
 +    SPDX-License-Identifier: LGPL-2.0-or-later
@@ -12161,7 +12297,7 @@ index 0000000..2e368ff
 +    }
 +
 +    visible: grow > 0.01
-+    clip: true
++    clipContent: true
 +    opacity: grow
 +    Layout.preferredWidth: vertical ? thickness : Math.round((row.implicitWidth + iconSpacing * 2) * grow)
 +    Layout.preferredHeight: vertical ? Math.round((row.implicitHeight + iconSpacing * 2) * grow) : thickness
@@ -12180,6 +12316,8 @@ index 0000000..2e368ff
 +            Layout.alignment: Qt.AlignCenter
 +            source: segment.iconName
 +            animated: true
++            // The bar's size, not rounded down to a standard icon size.
++            roundToIconSize: false
 +        }
 +        Text {
 +            visible: segment.countText !== ""
@@ -12194,10 +12332,10 @@ index 0000000..2e368ff
 +}
 diff --git a/applets/systemtray/qml/SystemCenterNotifications.qml b/applets/systemtray/qml/SystemCenterNotifications.qml
 new file mode 100644
-index 0000000..e4ce3a3
+index 0000000..c0ad7d0
 --- /dev/null
 +++ b/applets/systemtray/qml/SystemCenterNotifications.qml
-@@ -0,0 +1,1089 @@
+@@ -0,0 +1,1093 @@
 +/*
 +    SPDX-FileCopyrightText: 2026 Kinea contributors
 +    SPDX-License-Identifier: LGPL-2.0-or-later
@@ -12605,7 +12743,11 @@ index 0000000..e4ce3a3
 +            // cards below wait, then close the gap. Several at once (a group, clear
 +            // all): one after another. Plain NumberAnimations: the view sets these
 +            // items' x and y itself, Animators (render thread) snapped.
++            // Only while shown: cards added while the page is hidden wait for its
++            // rise (CenterRise); this fade showed them as the page slid in, and
++            // the rise then hid them again.
 +            add: Transition {
++                enabled: view.shown
 +                SequentialAnimation {
 +                    PropertyAction { property: "opacity"; value: 0 }
 +                    PauseAnimation { duration: Kirigami.Units.shortDuration }
@@ -13289,10 +13431,10 @@ index 0000000..e4ce3a3
 +}
 diff --git a/applets/systemtray/qml/SystemCenterSegment.qml b/applets/systemtray/qml/SystemCenterSegment.qml
 new file mode 100644
-index 0000000..87b371d
+index 0000000..4121b9f
 --- /dev/null
 +++ b/applets/systemtray/qml/SystemCenterSegment.qml
-@@ -0,0 +1,86 @@
+@@ -0,0 +1,105 @@
 +/*
 +    SPDX-FileCopyrightText: 2026 Kinea contributors
 +    SPDX-License-Identifier: LGPL-2.0-or-later
@@ -13317,6 +13459,18 @@ index 0000000..87b371d
 +
 +    property real outerRadius: 5
 +    property real innerRadius: 3
++
++    // The content shrinks slightly while pressed.
++    property bool pressShrink: true
++    // Clips the content (not the clicks), e.g. while the segment grows in.
++    property bool clipContent: false
++    // How far clicks and hover reach past the segment: across the panel (up
++    // to the panel's edges, so the free space around the segment is part of
++    // it) and along it (into the gaps between segments).
++    property real crossReach: 0
++    property real alongReach: 0
++    // The pointer's position along the panel, in the segment's coordinates.
++    readonly property real pointerAlong: vertical ? mouse.y + mouse.mouseY : mouse.x + mouse.mouseX
 +
 +    readonly property alias hovered: mouse.containsMouse
 +    readonly property alias pressed: mouse.pressed
@@ -13360,8 +13514,9 @@ index 0000000..87b371d
 +    Item {
 +        id: contentItem
 +        anchors.fill: parent
++        clip: segment.clipContent
 +        // Pressed: shrink slightly, on the render thread.
-+        scale: segment.pressed ? 0.94 : 1
++        scale: segment.pressShrink && segment.pressed ? 0.94 : 1
 +        Behavior on scale {
 +            ScaleAnimator {
 +                duration: Kirigami.Units.shortDuration
@@ -13372,7 +13527,13 @@ index 0000000..87b371d
 +
 +    MouseArea {
 +        id: mouse
-+        anchors.fill: parent
++        anchors {
++            fill: parent
++            leftMargin: -(segment.vertical ? segment.crossReach : segment.alongReach)
++            rightMargin: -(segment.vertical ? segment.crossReach : segment.alongReach)
++            topMargin: -(segment.vertical ? segment.alongReach : segment.crossReach)
++            bottomMargin: -(segment.vertical ? segment.alongReach : segment.crossReach)
++        }
 +        hoverEnabled: true
 +        onPressed: mouse => segment.pressedAt(mouse)
 +        onClicked: mouse => segment.clicked(mouse)
@@ -13381,10 +13542,10 @@ index 0000000..87b371d
 +}
 diff --git a/applets/systemtray/qml/SystemCenterView.qml b/applets/systemtray/qml/SystemCenterView.qml
 new file mode 100644
-index 0000000..2e5c1c0
+index 0000000..ac9da7f
 --- /dev/null
 +++ b/applets/systemtray/qml/SystemCenterView.qml
-@@ -0,0 +1,1400 @@
+@@ -0,0 +1,1289 @@
 +/*
 +    SPDX-FileCopyrightText: 2026 Kinea contributors
 +    SPDX-License-Identifier: LGPL-2.0-or-later
@@ -13439,9 +13600,6 @@ index 0000000..2e5c1c0
 +        page = "";
 +        showTimer.stop();
 +        shownPage = "";
-+        // Ready for the next opening (no frame of the finished center first).
-+        entranceAnimation.stop();
-+        entrance = Kirigami.Units.longDuration > 0 ? 0 : 1;
 +    }
 +    function showPage(name) {
 +        if (name === page) {
@@ -13515,8 +13673,6 @@ index 0000000..2e5c1c0
 +    function jumpToPage(name) {
 +        slide.stop();
 +        depth.stop();
-+        entranceAnimation.stop();
-+        entrance = 1;
 +        page = name;
 +        subpage = name;
 +        const loader = loaderFor(name);
@@ -13582,28 +13738,6 @@ index 0000000..2e5c1c0
 +    // The subpage stays shown while the strip moves.
 +    readonly property bool sliding: slide.running || depth.running
 +
-+    // On open, the parts of the center rise into place one after another:
-+    // entranceOf(n) is how far part n is in, 0..1 (a quintic curve).
-+    property real entrance: 1
-+    NumberAnimation {
-+        id: entranceAnimation
-+        target: view
-+        property: "entrance"
-+        from: 0
-+        to: 1
-+        duration: Kirigami.Units.longDuration * 2.4
-+    }
-+    // Called by main.qml as the popup shows (the view itself stays visible
-+    // while the popup is hidden).
-+    function opened() {
-+        if (page === "" && Kirigami.Units.longDuration > 0) {
-+            entranceAnimation.restart();
-+        }
-+    }
-+    function entranceOf(n) {
-+        const t = Math.max(0, Math.min(1, (entrance - n * 0.06) / 0.5));
-+        return 1 - Math.pow(1 - t, 5);
-+    }
 +    clip: true
 +
 +    // Loads the Wi-Fi page in the background the first time the center shows,
@@ -14229,10 +14363,6 @@ index 0000000..2e5c1c0
 +                uniformCellWidths: true
 +
 +                CenterTile {
-+                    opacity: view.entranceOf(0)
-+                    transform: Translate {
-+                        y: (1 - view.entranceOf(0)) * Kirigami.Units.gridUnit
-+                    }
 +                    Layout.fillWidth: true
 +                    // Networks: with Wi-Fi its switch and an arrow to the page,
 +                    // without it one part opening the page. The status and the icon
@@ -14264,10 +14394,6 @@ index 0000000..2e5c1c0
 +                    }
 +                }
 +                CenterTile {
-+                    opacity: view.entranceOf(2)
-+                    transform: Translate {
-+                        y: (1 - view.entranceOf(2)) * Kirigami.Units.gridUnit
-+                    }
 +                    Layout.fillWidth: true
 +                    visible: !!view.bluetooth && view.bluetooth.present
 +                    title: i18nd("plasma_applet_org.kde.plasma.bluetooth", "Bluetooth")
@@ -14289,10 +14415,6 @@ index 0000000..2e5c1c0
 +                // power settings), titled as the stock widget is there.
 +                CenterTile {
 +                    id: powerTile
-+                    opacity: view.entranceOf(3)
-+                    transform: Translate {
-+                        y: (1 - view.entranceOf(3)) * Kirigami.Units.gridUnit
-+                    }
 +                    readonly property bool hasProfiles: !!view.power && view.power.available
 +                    readonly property bool hasBattery: !!view.battery && view.battery.present
 +                    readonly property bool pageOnly: !hasProfiles && !hasBattery
@@ -14313,10 +14435,6 @@ index 0000000..2e5c1c0
 +                    onDetailsRequested: view.showPage("power")
 +                }
 +                CenterTile {
-+                    opacity: view.entranceOf(4)
-+                    transform: Translate {
-+                        y: (1 - view.entranceOf(4)) * Kirigami.Units.gridUnit
-+                    }
 +                    Layout.fillWidth: true
 +                    visible: !!view.display && view.display.nightLightAvailable
 +                    title: i18nd("plasma_applet_org.kde.plasma.brightness", "Night Light")
@@ -14328,10 +14446,6 @@ index 0000000..2e5c1c0
 +                    onDetailsRequested: view.showPage("brightness")
 +                }
 +                CenterTile {
-+                    opacity: view.entranceOf(5)
-+                    transform: Translate {
-+                        y: (1 - view.entranceOf(5)) * Kirigami.Units.gridUnit
-+                    }
 +                    Layout.fillWidth: true
 +                    visible: NotificationManager.Server.valid
 +                    title: i18nd("plasma_applet_org.kde.plasma.notifications", "Do not disturb")
@@ -14344,10 +14458,6 @@ index 0000000..2e5c1c0
 +                // The keyboard layout, with more than one: a click switches to
 +                // the next (as the stock widget), the arrow opens the list.
 +                CenterTile {
-+                    opacity: view.entranceOf(6)
-+                    transform: Translate {
-+                        y: (1 - view.entranceOf(6)) * Kirigami.Units.gridUnit
-+                    }
 +                    Layout.fillWidth: true
 +                    visible: !!view.keyboardLayout && view.keyboardLayout.multiple
 +                    title: view.titleFor("keyboardlayout")
@@ -14362,10 +14472,6 @@ index 0000000..2e5c1c0
 +                // Titled with the stock widget's own menu item: no catalog has a
 +                // plain "Airplane mode".
 +                CenterTile {
-+                    opacity: view.entranceOf(6)
-+                    transform: Translate {
-+                        y: (1 - view.entranceOf(6)) * Kirigami.Units.gridUnit
-+                    }
 +                    Layout.fillWidth: true
 +                    visible: !!view.network && view.network.airplaneAvailable
 +                    title: i18nd("plasma_applet_org.kde.plasma.networkmanagement", "Enable Airplane Mode")
@@ -14377,10 +14483,6 @@ index 0000000..2e5c1c0
 +                // itself without devices: the tile and its page say so).
 +                // Highlighted while one is in use.
 +                CenterTile {
-+                    opacity: view.entranceOf(6)
-+                    transform: Translate {
-+                        y: (1 - view.entranceOf(6)) * Kirigami.Units.gridUnit
-+                    }
 +                    Layout.fillWidth: true
 +                    visible: !!view.devices
 +                    title: view.devicesApplet?.plasmoid?.title ?? ""
@@ -14396,10 +14498,6 @@ index 0000000..2e5c1c0
 +                // KDE Connect, always (the stock widget only shows itself while a
 +                // device is connected); lit while one is.
 +                CenterTile {
-+                    opacity: view.entranceOf(7)
-+                    transform: Translate {
-+                        y: (1 - view.entranceOf(7)) * Kirigami.Units.gridUnit
-+                    }
 +                    Layout.fillWidth: true
 +                    visible: !!view.kdeconnect
 +                    title: view.titleFor("kdeconnect")
@@ -14417,10 +14515,6 @@ index 0000000..2e5c1c0
 +                // Printers, always (the stock widget hides itself without
 +                // printers; its text says so); lit while something prints.
 +                CenterTile {
-+                    opacity: view.entranceOf(7)
-+                    transform: Translate {
-+                        y: (1 - view.entranceOf(7)) * Kirigami.Units.gridUnit
-+                    }
 +                    Layout.fillWidth: true
 +                    visible: view.printersShown
 +                    title: view.titleFor("printers")
@@ -14433,10 +14527,6 @@ index 0000000..2e5c1c0
 +                }
 +                // The clipboard, always: what it holds; its page has the history.
 +                CenterTile {
-+                    opacity: view.entranceOf(7)
-+                    transform: Translate {
-+                        y: (1 - view.entranceOf(7)) * Kirigami.Units.gridUnit
-+                    }
 +                    Layout.fillWidth: true
 +                    visible: !!view.clipboardApplet
 +                    title: view.titleFor("clipboard")
@@ -14449,10 +14539,6 @@ index 0000000..2e5c1c0
 +                }
 +                // Display configuration, always: its page has the screen layouts.
 +                CenterTile {
-+                    opacity: view.entranceOf(7)
-+                    transform: Translate {
-+                        y: (1 - view.entranceOf(7)) * Kirigami.Units.gridUnit
-+                    }
 +                    Layout.fillWidth: true
 +                    visible: !!view.displayApplet
 +                    title: view.titleFor("display")
@@ -14466,10 +14552,6 @@ index 0000000..2e5c1c0
 +                // Vaults, always: lit while one is open (their names below);
 +                // its page unlocks, locks and creates them.
 +                CenterTile {
-+                    opacity: view.entranceOf(7)
-+                    transform: Translate {
-+                        y: (1 - view.entranceOf(7)) * Kirigami.Units.gridUnit
-+                    }
 +                    Layout.fillWidth: true
 +                    visible: !!view.vaultsApplet
 +                    title: view.titleFor("vaults")
@@ -14485,10 +14567,6 @@ index 0000000..2e5c1c0
 +                // Backups (Kup), always: Kup's status as the subtitle; lit
 +                // while it wants attention (when the stock icon shows).
 +                CenterTile {
-+                    opacity: view.entranceOf(7)
-+                    transform: Translate {
-+                        y: (1 - view.entranceOf(7)) * Kirigami.Units.gridUnit
-+                    }
 +                    Layout.fillWidth: true
 +                    visible: !!view.backupApplet
 +                    title: view.titleFor("backup")
@@ -14614,10 +14692,7 @@ index 0000000..2e5c1c0
 +                Layout.bottomMargin: view.rowSpacing * shownFraction - sliderColumnSpacing
 +                readonly property real sliderColumnSpacing: Kirigami.Units.smallSpacing
 +                clip: shownFraction < 1
-+                opacity: view.entranceOf(8) * shownFraction
-+                transform: Translate {
-+                    y: (1 - view.entranceOf(8)) * Kirigami.Units.gridUnit
-+                }
++                opacity: shownFraction
 +                CenterMediaCard {
 +                    id: mediaCard
 +                    anchors {
@@ -14637,10 +14712,6 @@ index 0000000..2e5c1c0
 +            // The sliders, in a card.
 +            Rectangle {
 +                Layout.fillWidth: true
-+                opacity: view.entranceOf(9)
-+                transform: Translate {
-+                    y: (1 - view.entranceOf(9)) * Kirigami.Units.gridUnit
-+                }
 +                // Not from the sliders' own visible: that follows this card's.
 +                visible: (!!view.volume && view.volume.available) || (!!view.display && view.display.brightnessAvailable)
 +                implicitHeight: sliderColumn.implicitHeight + Kirigami.Units.largeSpacing * 2
@@ -14677,40 +14748,23 @@ index 0000000..2e5c1c0
 +                        onDetailsRequested: view.showPage("sound")
 +                    }
 +
-+                    // Brightness, a slider per screen; with more than one, each
-+                    // has the screen's name above it (as on the brightness page).
-+                    Repeater {
-+                        model: view.display ? view.display.brightnessDisplays : null
-+                        delegate: ColumnLayout {
-+                            id: screen
-+                            required property string displayName
-+                            required property string label
-+                            required property int brightness
-+                            required property int maxBrightness
-+                            readonly property bool named: !!view.display && view.display.displayCount > 1
-+                            Layout.fillWidth: true
-+                            spacing: Kirigami.Units.smallSpacing
-+                            CenterCaption {
-+                                visible: screen.named
-+                                iconName: "video-display-brightness"
-+                                text: screen.label
-+                            }
-+                            CenterSlider {
-+                                Layout.fillWidth: true
-+                                label: screen.named ? screen.label : i18ndc("plasma_applet_org.kde.plasma.brightness", "Display brightness", "Brightness")
-+                                iconName: "brightness-high-symbolic"
-+                                // The system's own scale, as its on-screen display shows it.
-+                                value: screen.maxBrightness > 0 ? screen.brightness / screen.maxBrightness : 0
-+                                iconClickable: false
-+                                valueText: i18ndc("plasma_applet_org.kde.plasma.brightness", "Placeholder is brightness percentage", "%1%", Math.round(value * 100))
-+                                valueWidthText: i18ndc("plasma_applet_org.kde.plasma.brightness", "Placeholder is brightness percentage", "%1%", 100)
-+                                hasDetails: true
-+                                onMoved: value => view.display.setBrightness(screen.displayName, screen.maxBrightness, value)
-+                                // KWin's brightness change slows the screen's frames for a moment.
-+                                tapDelay: Kirigami.Units.longDuration * 1.5
-+                                onDetailsRequested: view.showPage("brightness")
-+                            }
-+                        }
++                    // Brightness: one slider for all screens (the brightness
++                    // page has one per screen).
++                    CenterSlider {
++                        Layout.fillWidth: true
++                        visible: !!view.display && view.display.brightnessAvailable
++                        label: i18ndc("plasma_applet_org.kde.plasma.brightness", "Display brightness", "Brightness")
++                        iconName: "brightness-high-symbolic"
++                        // The system's own scale, as its on-screen display shows it.
++                        value: view.display ? view.display.allBrightness : 0
++                        iconClickable: false
++                        valueText: i18ndc("plasma_applet_org.kde.plasma.brightness", "Placeholder is brightness percentage", "%1%", Math.round(value * 100))
++                        valueWidthText: i18ndc("plasma_applet_org.kde.plasma.brightness", "Placeholder is brightness percentage", "%1%", 100)
++                        hasDetails: true
++                        onMoved: value => view.display.setAllBrightness(value)
++                        // KWin's brightness change slows the screen's frames for a moment.
++                        tapDelay: Kirigami.Units.longDuration * 1.5
++                        onDetailsRequested: view.showPage("brightness")
 +                    }
 +                }
 +            }
@@ -14718,10 +14772,6 @@ index 0000000..2e5c1c0
 +            // The bar: the battery (opens the power page), System Settings.
 +            RowLayout {
 +                Layout.fillWidth: true
-+                opacity: view.entranceOf(10)
-+                transform: Translate {
-+                    y: (1 - view.entranceOf(10)) * Kirigami.Units.gridUnit
-+                }
 +                spacing: Kirigami.Units.smallSpacing
 +
 +                Item {
@@ -15000,7 +15050,7 @@ index 0000000..d6ebf9b
 +    return cache[id];
 +}
 diff --git a/applets/systemtray/qml/main.qml b/applets/systemtray/qml/main.qml
-index cc73862..ebed6eb 100644
+index cc73862..e3c96e9 100644
 --- a/applets/systemtray/qml/main.qml
 +++ b/applets/systemtray/qml/main.qml
 @@ -16,6 +16,7 @@ import org.kde.kitemmodels as KItemModels
@@ -15418,7 +15468,7 @@ index cc73862..ebed6eb 100644
  
              rowSpacing: 0
              columnSpacing: 0
-@@ -279,6 +628,159 @@ ContainmentItem {
+@@ -279,6 +628,158 @@ ContainmentItem {
              onTriggered: systemTrayState.expanded = dialog.visible;
          }
  
@@ -15461,7 +15511,6 @@ index cc73862..ebed6eb 100644
 +                            centerView.jumpToPage(root.pendingCenterPage);
 +                            root.pendingCenterPage = "";
 +                        }
-+                        centerView.opened();
 +                        centerPopup.requestActivate();
 +                        // For the keyboard (Escape, Tab).
 +                        centerPopup.mainItem.forceActiveFocus();

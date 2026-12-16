@@ -1,0 +1,36 @@
+From 41dcda3f9101407111efe8d40e81a9bda3fd6ad5 Mon Sep 17 00:00:00 2001
+From: egg400 <156111195+egg400@users.noreply.github.com>
+Date: Wed, 16 Dec 2026 19:01:42 +0100
+Subject: [PATCH] kinea: smooth icon sizes draw scaled-down icons smoothly
+
+With smooth icon sizes, an icon is drawn at a size its files have and
+scaled down on the GPU. Sampled directly (bilinear, no mipmaps), only
+some of its pixels reached the screen, so raster icons scaled well down
+looked sharper and more jagged than stock's smoothly scaled ones. While
+scaled down, the icon is now drawn through a mipmapped layer.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ applets/taskmanager/qml/Task.qml | 6 ++++++
+ 1 file changed, 6 insertions(+)
+
+diff --git a/applets/taskmanager/qml/Task.qml b/applets/taskmanager/qml/Task.qml
+index 45989d8..a3bde13 100644
+--- a/applets/taskmanager/qml/Task.qml
++++ b/applets/taskmanager/qml/Task.qml
+@@ -1196,6 +1196,12 @@ PlasmaCore.ToolTipArea {
+             x: smoothSize ? Math.round((parent.width - visualSize) / 2 * dpr) / dpr - width * (1 - scale) / 2 : 0
+             y: smoothSize ? Math.round((parent.height - visualSize) / 2 * dpr) / dpr - height * (1 - scale) / 2 : 0
+             roundToIconSize: !smoothSize
++            // Scaled down, the icon is drawn through a mipmapped layer: sampled
++            // directly, only some of its pixels make it to the screen, which
++            // looks sharper and more jagged than stock's smoothly scaled icons.
++            layer.enabled: smoothSize && scale < 1
++            layer.smooth: true
++            layer.mipmap: true
+ 
+             active: task.highlighted
+             enabled: true
+-- 
+2.55.0
+
