@@ -1,0 +1,47 @@
+From 2517f44e470c43223762c16d7f3a594185c208dd Mon Sep 17 00:00:00 2001
+From: egg400 <156111195+egg400@users.noreply.github.com>
+Date: Wed, 16 Dec 2026 17:44:32 +0100
+Subject: [PATCH] FrameSvgItem: key whole-frame textures by the frame's size
+
+Frames drawn as one texture (those with an overlay or composed over
+their border, e.g. Plasma buttons) were keyed by FrameSvg::size(), the
+SVG document's size, which is the same for every frame of the file. So
+frames of one look but different sizes shared a key: the first one
+rendered won, and wider ones got its texture stretched (blurred,
+stretched corners and borders on buttons).
+
+Key them by frameSize(), the size framePixmap() is rendered at, in full
+precision.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ src/declarativeimports/framesvgitem.cpp | 11 +++++++++--
+ 1 file changed, 9 insertions(+), 2 deletions(-)
+
+diff --git a/src/declarativeimports/framesvgitem.cpp b/src/declarativeimports/framesvgitem.cpp
+index f385778..f6e24a3 100644
+--- a/src/declarativeimports/framesvgitem.cpp
++++ b/src/declarativeimports/framesvgitem.cpp
+@@ -698,10 +698,17 @@ QSGNode *FrameSvgItem::updatePaintNode(QSGNode *oldNode, QQuickItem::UpdatePaint
+                 // Kinea setting "Fewer redraws" off: as in stock KSvg.
+                 textureNode->setTexture(s_cache->loadTexture(window(), m_frameSvg->framePixmap().toImage()));
+             } else {
+-                const QString what = QStringLiteral("frame:") + m_frameSvg->actualPrefix() + u':' + QString::number(int(m_frameSvg->enabledBorders()));
++                // Keyed by the frame's own size (frameSize(), what framePixmap()
++                // is rendered at, exactly), not size(): that is the SVG
++                // document's size, the same for every frame of the file, so
++                // frames of one look but different sizes got the first one's
++                // texture, stretched.
++                const QSizeF frameSize = m_frameSvg->frameSize();
++                const QString what = QStringLiteral("frame:") + m_frameSvg->actualPrefix() + u':' + QString::number(int(m_frameSvg->enabledBorders())) + u':'
++                    + QString::number(frameSize.width(), 'g', 17) + u'x' + QString::number(frameSize.height(), 'g', 17);
+                 textureNode->setTexture(s_cache->loadTexture(
+                     window(),
+-                    textureKey(m_frameSvg, what, m_frameSvg->size().toSize(), {}),
++                    textureKey(m_frameSvg, what, frameSize.toSize(), {}),
+                     [this]() {
+                         return m_frameSvg->framePixmap().toImage();
+                     },
+-- 
+2.55.0
+

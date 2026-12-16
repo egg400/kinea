@@ -11,13 +11,14 @@ Defaults are what most users are comfortable with; the livelier variants stay av
 | F1 | Popups show their frame at once, content fades in when ready (instant feedback) | `plasma-desktop/0009`, `plasma-workspace/0003` | On | Maybe (behaviour change) |
 | F2 | Hidden popups drop their transient parent instead of disabling content (calendar close 298 → 26 ms) | `plasma-desktop/0008` | On | Yes |
 | F3 | Clock calendar resets on show/hide only when it moved | `plasma-workspace/0002` | On | Yes |
-| F4 | Frame textures cached by content (fewer re-renders) | `kf6-ksvg/0001` | On | Yes |
+| F4 | Frame textures cached by content (fewer re-renders) | `kf6-ksvg/0001`, `0004` | On | Yes |
 | F5 | KSvg disk-cache saves held back while the user interacts | `kf6-ksvg/0002` | On | Maybe |
 | F6 | Tooltips keep the floating gap to a floating panel | `libplasma/0001` | On | Yes |
 | F10 | Tooltips of a side panel next to a full-width top/bottom panel line up with their icon (Plasma placed them from a guessed panel position, off by the other panel's thickness) | `libplasma/0003` | On | Yes |
 | F7 | Fit-content panels resize their window rarely (smooth length changes; makes the KWin fit-content race rarer) | `plasma-desktop/0012` | On | Maybe (side effect: invisible click strip past panel ends) |
 | F9 | Applet popups (and the system tray's) stay clear of every panel on their screen, not only their own | `plasma-desktop/0025`, `plasma-workspace/0009`, `Kinea.Popups` (kinea-qml `popups.cpp`) | On | Yes (stock already does it for the panel settings window) |
 | F11 | The tray's expander arrow turns and cross-fades with Animators (render thread), at the full frame rate while the GUI thread shows the popup (was 2–3 steps on the first open after a restart) | `plasma-workspace/0011` | On | Yes |
+| F12 | Frames drawn as one image (buttons and others composed over their border) keep their outer bottom and right edges at fractional scales (KSvg's framePixmap() lost the last device pixel row or column when a border's start rounded up; the plugin renders these images itself at fractional scales, whole scales and frames with an overlay unchanged). Not switchable | `kf6-ksvg/0005` | On | Yes (in KSvg's FrameSvgPrivate::paintBorder) |
 
 ## Feedback
 

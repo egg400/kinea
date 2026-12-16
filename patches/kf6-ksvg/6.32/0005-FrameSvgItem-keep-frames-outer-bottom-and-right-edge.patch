@@ -1,0 +1,239 @@
+From cb18c3bae2045b8ace5bbf4845e24116f97ee10c Mon Sep 17 00:00:00 2001
+From: egg400 <156111195+egg400@users.noreply.github.com>
+Date: Wed, 16 Dec 2026 17:59:46 +0100
+Subject: [PATCH] FrameSvgItem: keep frames' outer bottom and right edges at
+ fractional scales
+
+FrameSvg::framePixmap() rounds each tiled border's position to a whole
+device pixel and its size up, but tiles a pixmap of the border's full
+size into it. When the bottom border's top rounds up (a 5 px border at
+130 % is 6.5 device pixels; in a 30 px frame it starts at 32.5, drawn
+from 33), the target is a row shorter than the pixmap and its last row,
+the frame's outer edge, is never drawn; the same for the right border.
+Buttons and other frames drawn as one image lost their bottom line,
+depending on their size.
+
+That code is in the KSvg library; the plugin now builds these images
+itself at fractional scales, with the same steps through FrameSvg's
+public API, drawing the bottom and right border tiles from their far
+end so the outer edge stays. Whole scales and frames with an overlay
+still use framePixmap(). The setting-off path keeps the last images in
+a small cache, so they are not rendered on every repaint.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ src/declarativeimports/framesvgitem.cpp | 179 ++++++++++++++++++++++--
+ 1 file changed, 167 insertions(+), 12 deletions(-)
+
+diff --git a/src/declarativeimports/framesvgitem.cpp b/src/declarativeimports/framesvgitem.cpp
+index 0599d38..30af6a0 100644
+--- a/src/declarativeimports/framesvgitem.cpp
++++ b/src/declarativeimports/framesvgitem.cpp
+@@ -11,6 +11,8 @@
+ #include "kineasettings_p.h"
+ #include "managedtexturenode.h"
+ 
++#include <QCache>
++#include <QMutex>
+ #include <QQuickWindow>
+ #include <QSGGeometry>
+ #include <QSGTexture>
+@@ -46,6 +48,159 @@ static QString textureKey(const FrameSvg *svg, const QString &what, const QSize
+         + QString::number(ImageTexturesCache::generation());
+ }
+ 
++// Whole-frame images at fractional scales.
++//
++// FrameSvg::framePixmap() (KSvg's FrameSvgPrivate::generateFrameBackground)
++// rounds the position of each tiled border to a whole device pixel and rounds
++// its size up, but tiles a pixmap of the border's full size into it. When the
++// bottom border's top rounds up (a 5 px border at 130 % is 6.5 device pixels;
++// in a 30 px frame it starts at 32.5, drawn from 33), the target is a row
++// shorter than the pixmap and the pixmap's last row, the frame's outer edge,
++// is never drawn; the same for the right border and its last column. That code
++// is in the KSvg library, which Kinea does not replace, so the plugin builds
++// these images itself: the same steps through FrameSvg's public API, with the
++// bottom and right border tiles aligned to the frame's outer edge. Only at
++// fractional scales (whole ones round nothing) and for frames without an
++// overlay; otherwise it is framePixmap(), as before.
++static QImage renderFrameImage(FrameSvg *svg)
++{
++    const qreal dpr = svg->devicePixelRatio();
++    const QString prefix = svg->actualPrefix();
++    const bool overlay = !prefix.startsWith(QLatin1String("mask-")) && svg->hasElement(prefix % QLatin1String("overlay"));
++    const QSizeF size = svg->frameSize() * dpr;
++    if (qFuzzyCompare(dpr, std::round(dpr)) || overlay || !size.isValid() || size.isEmpty() || size.width() >= 100000 || size.height() >= 100000) {
++        return svg->framePixmap().toImage();
++    }
++
++    const FrameSvg::EnabledBorders borders = svg->enabledBorders();
++    const qreal leftWidth = (borders & FrameSvg::LeftBorder) ? svg->elementSize(prefix % QLatin1String("left")).width() : 0;
++    const qreal rightWidth = (borders & FrameSvg::RightBorder) ? svg->elementSize(prefix % QLatin1String("right")).width() : 0;
++    const qreal topHeight = (borders & FrameSvg::TopBorder) ? svg->elementSize(prefix % QLatin1String("top")).height() : 0;
++    const qreal bottomHeight = (borders & FrameSvg::BottomBorder) ? svg->elementSize(prefix % QLatin1String("bottom")).height() : 0;
++    const bool composeOverBorder =
++        svg->hasElement(prefix % QLatin1String("hint-compose-over-border")) && svg->hasElement(QLatin1String("mask-") % prefix % QLatin1String("center"));
++    const bool tileCenter = svg->hasElement(QStringLiteral("hint-tile-center")) || svg->hasElement(prefix % QLatin1String("hint-tile-center"));
++    const bool stretchBorders = svg->hasElement(QStringLiteral("hint-stretch-borders")) || svg->hasElement(prefix % QLatin1String("hint-stretch-borders"));
++
++    QPixmap image(QSize(std::ceil(size.width()), std::ceil(size.height())));
++    image.fill(Qt::transparent);
++    QPainter p(&image);
++    p.setCompositionMode(QPainter::CompositionMode_Source);
++    p.setRenderHint(QPainter::SmoothPixmapTransform);
++
++    // As FrameSvgPrivate::contentGeometry, in device pixels.
++    QRectF contentRect(QPointF(0, 0), QSizeF(size.width() - (leftWidth + rightWidth) * dpr, size.height() - (topHeight + bottomHeight) * dpr));
++    if ((borders & FrameSvg::LeftBorder) && svg->hasElement(prefix % QLatin1String("left"))) {
++        contentRect.translate(leftWidth * dpr, 0);
++    }
++    if ((borders & FrameSvg::TopBorder) && svg->hasElement(prefix % QLatin1String("top"))) {
++        contentRect.translate(0, topHeight * dpr);
++    }
++
++    // Center, as FrameSvgPrivate::paintCenter.
++    if (!contentRect.isEmpty()) {
++        const QString center = prefix % QLatin1String("center");
++        const QRectF target = composeOverBorder ? QRectF(QPointF(0, 0), size) : contentRect;
++        if (tileCenter) {
++            const QSizeF tileSize = svg->elementSize(center);
++            QPixmap tile(tileSize.toSize());
++            tile.fill(Qt::transparent);
++            QPainter tilePainter(&tile);
++            tilePainter.setCompositionMode(QPainter::CompositionMode_Source);
++            svg->paint(&tilePainter, QRectF(QPointF(0, 0), tileSize), center);
++            tilePainter.end();
++            p.drawTiledPixmap(target, tile);
++        } else {
++            svg->paint(&p, target, center);
++        }
++    }
++    if (composeOverBorder) {
++        const QPixmap mask = svg->alphaMask();
++        p.setCompositionMode(QPainter::CompositionMode_DestinationIn);
++        p.drawPixmap(QRectF(QPointF(0, 0), size), mask, QRectF(QPointF(0, 0), mask.size()));
++        p.setCompositionMode(QPainter::CompositionMode_SourceOver);
++    }
++
++    // Corners, as FrameSvgPrivate::paintCorner.
++    for (const auto corner : {FrameSvg::LeftBorder | FrameSvg::TopBorder,
++                              FrameSvg::RightBorder | FrameSvg::TopBorder,
++                              FrameSvg::LeftBorder | FrameSvg::BottomBorder,
++                              FrameSvg::RightBorder | FrameSvg::BottomBorder}) {
++        const QString element = prefix % FrameSvgHelpers::borderToElementId(corner);
++        if ((borders & corner) != corner || !svg->hasElement(element)) {
++            continue;
++        }
++        QRectF r = FrameSvgHelpers::sectionRect(corner, contentRect, size);
++        r.setTopLeft(r.topLeft().toPoint());
++        r.setSize(QSizeF(std::ceil(r.width()), std::ceil(r.height())));
++        svg->paint(&p, r.toRect(), element);
++    }
++
++    // Sides, as FrameSvgPrivate::paintBorder, but a tile taller (wider) than
++    // its target is drawn from its far end for the bottom (right) border, so
++    // the outer edge stays.
++    struct Side {
++        FrameSvg::EnabledBorders border;
++        QSizeF size;
++    };
++    const QString elementSizeOf[] = {prefix % QLatin1String("left"), prefix % QLatin1String("right"), prefix % QLatin1String("top"), prefix % QLatin1String("bottom")};
++    const Side sides[] = {
++        {FrameSvg::LeftBorder, QSizeF(leftWidth, svg->elementSize(elementSizeOf[0]).height()) * dpr},
++        {FrameSvg::RightBorder, QSizeF(rightWidth, svg->elementSize(elementSizeOf[1]).height()) * dpr},
++        {FrameSvg::TopBorder, QSizeF(svg->elementSize(elementSizeOf[2]).width(), topHeight) * dpr},
++        {FrameSvg::BottomBorder, QSizeF(svg->elementSize(elementSizeOf[3]).width(), bottomHeight) * dpr},
++    };
++    for (const Side &side : sides) {
++        const QString element = prefix % FrameSvgHelpers::borderToElementId(side.border);
++        if (!(borders & side.border) || !svg->hasElement(element) || side.size.isEmpty()) {
++            continue;
++        }
++        if (stretchBorders) {
++            svg->paint(&p, FrameSvgHelpers::sectionRect(side.border, contentRect, size), element);
++            continue;
++        }
++        const QSize tileSize(std::ceil(side.size.width()), std::ceil(side.size.height()));
++        QPixmap tile(tileSize);
++        tile.fill(Qt::transparent);
++        QPainter tilePainter(&tile);
++        tilePainter.setCompositionMode(QPainter::CompositionMode_Source);
++        svg->paint(&tilePainter, QRect(QPoint(0, 0), tileSize), element);
++        tilePainter.end();
++
++        QRectF r = FrameSvgHelpers::sectionRect(side.border, contentRect, size);
++        r.setTopLeft(r.topLeft().toPoint());
++        r.setSize(QSizeF(std::ceil(r.width()), std::ceil(r.height())));
++        QPointF offset(0, 0);
++        if (side.border == FrameSvg::RightBorder) {
++            offset.setX(std::max<qreal>(0, tileSize.width() - r.width()));
++        } else if (side.border == FrameSvg::BottomBorder) {
++            offset.setY(std::max<qreal>(0, tileSize.height() - r.height()));
++        }
++        p.drawTiledPixmap(r, tile, offset);
++    }
++    p.end();
++    return image.toImage();
++}
++
++// renderFrameImage() for the setting-off path, which asks for the image on
++// every repaint: the last images, by what they show, so they are rendered
++// once (and keep their cacheKey, so ImageTexturesCache reuses the texture).
++static QImage frameImage(FrameSvg *svg, const QString &key)
++{
++    static QMutex mutex; // updatePaintNode runs on each window's render thread
++    static QCache<QString, QImage> images(8 * 1024 * 1024);
++    {
++        QMutexLocker locker(&mutex);
++        if (const QImage *image = images.object(key)) {
++            return *image;
++        }
++    }
++    const QImage image = renderFrameImage(svg);
++    QMutexLocker locker(&mutex);
++    images.insert(key, new QImage(image), std::max<qsizetype>(1, image.sizeInBytes()));
++    return image;
++}
++
+ class FrameNode : public QSGNode
+ {
+ public:
+@@ -693,23 +848,23 @@ QSGNode *FrameSvgItem::updatePaintNode(QSGNode *oldNode, QQuickItem::UpdatePaint
+         textureNode->setFiltering(filtering);
+ 
+         if ((m_textureChanged || m_sizeChanged) || textureNode->texture()->textureSize() != m_frameSvg->size()) {
++            // Keyed by the frame's own size (frameSize(), what the image is
++            // rendered at, exactly), not size(): that is the SVG document's
++            // size, the same for every frame of the file, so frames of one look
++            // but different sizes got the first one's texture, stretched.
++            const QSizeF frameSize = m_frameSvg->frameSize();
++            const QString what = QStringLiteral("frame:") + m_frameSvg->actualPrefix() + u':' + QString::number(int(m_frameSvg->enabledBorders())) + u':'
++                + QString::number(frameSize.width(), 'g', 17) + u'x' + QString::number(frameSize.height(), 'g', 17);
++            const QString key = textureKey(m_frameSvg, what, frameSize.toSize(), {});
+             if (!KineaSettings::fewerRedraws()) {
+-                // Kinea setting "Fewer redraws" off: as in stock KSvg.
+-                textureNode->setTexture(ImageTexturesCache::instance()->loadTexture(window(), m_frameSvg->framePixmap().toImage()));
++                // Kinea setting "Fewer redraws" off: textures by image, as in stock KSvg.
++                textureNode->setTexture(ImageTexturesCache::instance()->loadTexture(window(), frameImage(m_frameSvg, key)));
+             } else {
+-                // Keyed by the frame's own size (frameSize(), what framePixmap()
+-                // is rendered at, exactly), not size(): that is the SVG
+-                // document's size, the same for every frame of the file, so
+-                // frames of one look but different sizes got the first one's
+-                // texture, stretched.
+-                const QSizeF frameSize = m_frameSvg->frameSize();
+-                const QString what = QStringLiteral("frame:") + m_frameSvg->actualPrefix() + u':' + QString::number(int(m_frameSvg->enabledBorders())) + u':'
+-                    + QString::number(frameSize.width(), 'g', 17) + u'x' + QString::number(frameSize.height(), 'g', 17);
+                 textureNode->setTexture(ImageTexturesCache::instance()->loadTexture(
+                     window(),
+-                    textureKey(m_frameSvg, what, frameSize.toSize(), {}),
++                    key,
+                     [this]() {
+-                        return m_frameSvg->framePixmap().toImage();
++                        return renderFrameImage(m_frameSvg);
+                     },
+                     {}));
+             }
+-- 
+2.55.0
+
