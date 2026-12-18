@@ -1,4 +1,4 @@
-From dc6fbf14a8cd3d02d868826215914c70450fad29 Mon Sep 17 00:00:00 2001
+From 5fcbdf0a15e028dd676bc0317ae33c4abc7460f5 Mon Sep 17 00:00:00 2001
 From: egg400 <156111195+egg400@users.noreply.github.com>
 Date: Thu, 10 Dec 2026 18:48:23 +0100
 Subject: [PATCH] kinea: system center mode for the system tray
@@ -109,14 +109,14 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
  .../systemtray/qml/SystemCenterAppIcons.qml   |  153 ++
  applets/systemtray/qml/SystemCenterBar.qml    |  534 +++++++
  .../qml/SystemCenterDynamicSegment.qml        |   70 +
- .../qml/SystemCenterNotifications.qml         | 1093 ++++++++++++++
+ .../qml/SystemCenterNotifications.qml         | 1125 ++++++++++++++
  .../systemtray/qml/SystemCenterSegment.qml    |  105 ++
  applets/systemtray/qml/SystemCenterView.qml   | 1289 +++++++++++++++++
  applets/systemtray/qml/centercolors.js        |  208 +++
  applets/systemtray/qml/main.qml               |  511 ++++++-
  applets/systemtray/systemtray.cpp             |   33 +
  applets/systemtray/systemtray.h               |   13 +
- 60 files changed, 15065 insertions(+), 8 deletions(-)
+ 60 files changed, 15097 insertions(+), 8 deletions(-)
  create mode 100644 applets/systemtray/centercamera.cpp
  create mode 100644 applets/systemtray/centercamera.h
  create mode 100644 applets/systemtray/centerlayoutproxy.cpp
@@ -12343,10 +12343,10 @@ index 0000000..78c5433
 +}
 diff --git a/applets/systemtray/qml/SystemCenterNotifications.qml b/applets/systemtray/qml/SystemCenterNotifications.qml
 new file mode 100644
-index 0000000..c0ad7d0
+index 0000000..52f9307
 --- /dev/null
 +++ b/applets/systemtray/qml/SystemCenterNotifications.qml
-@@ -0,0 +1,1093 @@
+@@ -0,0 +1,1125 @@
 +/*
 +    SPDX-FileCopyrightText: 2026 Kinea contributors
 +    SPDX-License-Identifier: LGPL-2.0-or-later
@@ -12489,6 +12489,20 @@ index 0000000..c0ad7d0
 +    CenterLayoutProxy {
 +        id: listModel
 +        model: history
++    }
++    // While hidden, the list applies the model's changes at once. A view
++    // otherwise keeps them until its next layout, which only comes once its
++    // window shows: everything that changed meanwhile (new notifications,
++    // re-sorted groups, cards that turned into headings) then played out as
++    // the page appeared, cards showing before their rise and moving about.
++    // The transitions are off while hidden, so these changes are instant.
++    Connections {
++        target: listModel
++        enabled: !view.shown
++        function onRowsInserted() { Qt.callLater(list.forceLayout); }
++        function onRowsRemoved() { Qt.callLater(list.forceLayout); }
++        function onRowsMoved() { Qt.callLater(list.forceLayout); }
++        function onModelReset() { Qt.callLater(list.forceLayout); }
 +    }
 +    property bool clearing: false
 +    SequentialAnimation {
@@ -12754,9 +12768,10 @@ index 0000000..c0ad7d0
 +            // cards below wait, then close the gap. Several at once (a group, clear
 +            // all): one after another. Plain NumberAnimations: the view sets these
 +            // items' x and y itself, Animators (render thread) snapped.
-+            // Only while shown: cards added while the page is hidden wait for its
-+            // rise (CenterRise); this fade showed them as the page slid in, and
-+            // the rise then hid them again.
++            // Only while shown, all of them: cards changed while the page is
++            // hidden wait for its rise (CenterRise). These set the cards' opacity
++            // (the move fade ends at 1), so a card re-sorted while hidden showed
++            // as the page slid in, and the rise then hid it again.
 +            add: Transition {
 +                enabled: view.shown
 +                SequentialAnimation {
@@ -12770,6 +12785,7 @@ index 0000000..c0ad7d0
 +            }
 +            remove: Transition {
 +                id: removeTransition
++                enabled: view.shown
 +                SequentialAnimation {
 +                    PauseAnimation {
 +                        // The attached properties are read through the transition's id.
@@ -12793,6 +12809,7 @@ index 0000000..c0ad7d0
 +            }
 +            removeDisplaced: Transition {
 +                id: removeDisplacedTransition
++                enabled: view.shown
 +                SequentialAnimation {
 +                    PauseAnimation {
 +                        // After the last card that goes has mostly left.
@@ -12806,6 +12823,7 @@ index 0000000..c0ad7d0
 +            // newest) fade out where they were and in at their new place, once
 +            // closed cards have mostly left; sliding, they crossed the others.
 +            move: Transition {
++                enabled: view.shown
 +                SequentialAnimation {
 +                    PauseAnimation { duration: Kirigami.Units.longDuration * 1.25 }
 +                    NumberAnimation { property: "opacity"; to: 0; duration: Kirigami.Units.shortDuration; easing.type: Easing.InQuad }
@@ -12816,6 +12834,7 @@ index 0000000..c0ad7d0
 +            }
 +            // Making room for re-sorted cards: once those have faded out.
 +            moveDisplaced: Transition {
++                enabled: view.shown
 +                SequentialAnimation {
 +                    PauseAnimation { duration: Kirigami.Units.longDuration * 1.25 + Kirigami.Units.shortDuration }
 +                    NumberAnimation { property: "y"; duration: Kirigami.Units.longDuration * 2; easing.type: Easing.OutQuint }
@@ -12823,6 +12842,7 @@ index 0000000..c0ad7d0
 +            }
 +            // Making room for a new card: at once (the new one waits for it).
 +            addDisplaced: Transition {
++                enabled: view.shown
 +                NumberAnimation { property: "y"; duration: Kirigami.Units.longDuration; easing.type: Easing.OutQuint }
 +            }
 +            // A closed card leaves the way it was swiped (else to the right).
@@ -12844,11 +12864,23 @@ index 0000000..c0ad7d0
 +                        keptModel = model;
 +                    }
 +                }
-+                // A row stays a group heading or a card for good (decided once):
-+                // while a group is closed, its heading's data changes before it
-+                // goes, and it turned into a card over the first one.
++                // Whether the row is a group heading or a card. The model turns
++                // rows into the other kind in place: a card becomes its group's
++                // heading when a second notification from its app arrives, and a
++                // heading becomes the last card left when the rest of its group
++                // goes. A closed group's heading also changes just before it is
++                // removed, and then must not turn into a card over the first one:
++                // so the switch waits a moment and only happens if the row is
++                // still there.
 +                property bool heading: !!model?.isGroup
 +                Component.onCompleted: heading = heading
++                readonly property bool liveIsGroup: !!model?.isGroup
++                onLiveIsGroupChanged: Qt.callLater(entry.updateKind)
++                function updateKind() {
++                    if (entry.model && entry.liveIsGroup !== entry.heading) {
++                        entry.heading = entry.liveIsGroup;
++                    }
++                }
 +                sourceComponent: heading ? groupHeader : notificationCard
 +                // Clear all: out to the side, one after another; back if it stays
 +                // (one that has not expired yet).

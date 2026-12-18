@@ -1,0 +1,68 @@
+From af0c16f6d90b6a210e16f97da8bd5753997a9980 Mon Sep 17 00:00:00 2001
+From: egg400 <156111195+egg400@users.noreply.github.com>
+Date: Fri, 18 Dec 2026 23:18:10 +0100
+Subject: [PATCH] kinea: no frame without a task background when a fade ends
+
+The crossfade's texture sources hide both frames while the shader draws
+them. When the fade ended, the Loader removed its item but deleted it only
+later, and until then the sources kept the frames hidden: a frame or two
+could show no task background at all, seen as a quick dark flash at the
+end of a fade (more often at high refresh rates, where the next frame comes
+sooner). The sources now stop hiding the frames before the Loader is
+switched off.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ applets/taskmanager/qml/Task.qml | 11 +++++++++--
+ 1 file changed, 9 insertions(+), 2 deletions(-)
+
+diff --git a/applets/taskmanager/qml/Task.qml b/applets/taskmanager/qml/Task.qml
+index f5ad34f..d65363e 100644
+--- a/applets/taskmanager/qml/Task.qml
++++ b/applets/taskmanager/qml/Task.qml
+@@ -847,6 +847,11 @@ PlasmaCore.ToolTipArea {
+         // A fade is running (or was just reversed); the frames are drawn by
+         // the shader in frameCrossfadeLoader.
+         property bool active: false
++        // The texture sources hide the frames. Cleared before active, so the
++        // frames show again in the same frame the shader goes: the Loader
++        // deletes its item later, and until then its sources would keep the
++        // frames hidden, leaving a frame or two with no background at all.
++        property bool hidesFrames: false
+         // 0: lowerFrame, 1: upperFrame
+         property real progress: 0
+     }
+@@ -865,12 +870,12 @@ PlasmaCore.ToolTipArea {
+             ShaderEffectSource {
+                 id: fromSource
+                 sourceItem: lowerFrame
+-                hideSource: true
++                hideSource: frameCrossfade.hidesFrames
+             }
+             ShaderEffectSource {
+                 id: toSource
+                 sourceItem: upperFrame
+-                hideSource: true
++                hideSource: frameCrossfade.hidesFrames
+             }
+             ShaderEffect {
+                 anchors.fill: parent
+@@ -890,6 +895,7 @@ PlasmaCore.ToolTipArea {
+         onFinished: {
+             lowerFrame.prefix = task.prefixCopy(frame.prefix);
+             lowerFrame.look = task.frameLook(frame.basePrefix, frame.isHovered);
++            frameCrossfade.hidesFrames = false;
+             frameCrossfade.active = false;
+             frameCrossfade.progress = 0;
+         }
+@@ -997,6 +1003,7 @@ PlasmaCore.ToolTipArea {
+                     frameFade.to = 1;
+                 }
+                 frameCrossfade.active = true;
++                frameCrossfade.hidesFrames = true;
+                 frameFade.duration = duration;
+                 frameFade.start();
+             } else if (!frameFade.running) {
+-- 
+2.55.0
+
