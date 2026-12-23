@@ -1,4 +1,4 @@
-From 5fcbdf0a15e028dd676bc0317ae33c4abc7460f5 Mon Sep 17 00:00:00 2001
+From 58c7e0ae496e859b4e2c9d89d4c5fbda0b660b1f Mon Sep 17 00:00:00 2001
 From: egg400 <156111195+egg400@users.noreply.github.com>
 Date: Thu, 10 Dec 2026 18:48:23 +0100
 Subject: [PATCH] kinea: system center mode for the system tray
@@ -59,8 +59,8 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
  applets/systemtray/CMakeLists.txt             |   51 +
  applets/systemtray/centercamera.cpp           |  138 ++
  applets/systemtray/centercamera.h             |   41 +
- applets/systemtray/centerlayoutproxy.cpp      |  239 +++
- applets/systemtray/centerlayoutproxy.h        |   51 +
+ applets/systemtray/centercards.cpp            |  640 ++++++++
+ applets/systemtray/centercards.h              |  137 ++
  applets/systemtray/centerwifi.cpp             |  165 +++
  applets/systemtray/centerwifi.h               |   50 +
  applets/systemtray/qml/CenterBackupPage.qml   |  274 ++++
@@ -109,18 +109,18 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
  .../systemtray/qml/SystemCenterAppIcons.qml   |  153 ++
  applets/systemtray/qml/SystemCenterBar.qml    |  534 +++++++
  .../qml/SystemCenterDynamicSegment.qml        |   70 +
- .../qml/SystemCenterNotifications.qml         | 1125 ++++++++++++++
+ .../qml/SystemCenterNotifications.qml         | 1285 ++++++++++++++++
  .../systemtray/qml/SystemCenterSegment.qml    |  105 ++
  applets/systemtray/qml/SystemCenterView.qml   | 1289 +++++++++++++++++
- applets/systemtray/qml/centercolors.js        |  208 +++
+ applets/systemtray/qml/centercolors.js        |  213 +++
  applets/systemtray/qml/main.qml               |  511 ++++++-
  applets/systemtray/systemtray.cpp             |   33 +
  applets/systemtray/systemtray.h               |   13 +
- 60 files changed, 15097 insertions(+), 8 deletions(-)
+ 60 files changed, 15749 insertions(+), 8 deletions(-)
  create mode 100644 applets/systemtray/centercamera.cpp
  create mode 100644 applets/systemtray/centercamera.h
- create mode 100644 applets/systemtray/centerlayoutproxy.cpp
- create mode 100644 applets/systemtray/centerlayoutproxy.h
+ create mode 100644 applets/systemtray/centercards.cpp
+ create mode 100644 applets/systemtray/centercards.h
  create mode 100644 applets/systemtray/centerwifi.cpp
  create mode 100644 applets/systemtray/centerwifi.h
  create mode 100644 applets/systemtray/qml/CenterBackupPage.qml
@@ -173,7 +173,7 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
  create mode 100644 applets/systemtray/qml/centercolors.js
 
 diff --git a/applets/systemtray/CMakeLists.txt b/applets/systemtray/CMakeLists.txt
-index ca14d71..a51e601 100644
+index ca14d71..23d9877 100644
 --- a/applets/systemtray/CMakeLists.txt
 +++ b/applets/systemtray/CMakeLists.txt
 @@ -57,6 +57,9 @@ set_property(TARGET systemtray_static PROPERTY POSITION_INDEPENDENT_CODE ON)
@@ -182,7 +182,7 @@ index ca14d71..a51e601 100644
          systemtray.cpp
 +        centerwifi.cpp
 +        centercamera.cpp
-+        centerlayoutproxy.cpp
++        centercards.cpp
      QML_SOURCES
          qml/AbstractItem.qml
          qml/BackgroundAppItem.qml
@@ -432,34 +432,78 @@ index 0000000..f7a13e3
 +    QProcess *m_process = nullptr;
 +    bool m_again = false;
 +};
-diff --git a/applets/systemtray/centerlayoutproxy.cpp b/applets/systemtray/centerlayoutproxy.cpp
+diff --git a/applets/systemtray/centercards.cpp b/applets/systemtray/centercards.cpp
 new file mode 100644
-index 0000000..3ff7dc7
+index 0000000..135bf5a
 --- /dev/null
-+++ b/applets/systemtray/centerlayoutproxy.cpp
-@@ -0,0 +1,239 @@
++++ b/applets/systemtray/centercards.cpp
+@@ -0,0 +1,640 @@
 +/*
 +    SPDX-FileCopyrightText: 2026 Kinea contributors
 +    SPDX-License-Identifier: LGPL-2.0-or-later
 +*/
 +
-+#include "centerlayoutproxy.h"
++#include "centercards.h"
++
++#include <QImage>
++#include <QSet>
 +
 +#include <algorithm>
 +
-+CenterLayoutProxy::CenterLayoutProxy(QObject *parent)
++using namespace Qt::StringLiterals;
++
++// What the page shows of a notification or a group: read when it changes and
++// kept, so a card that leaves still has it.
++static const QList<QByteArray> s_shownRoles{
++    "isGroup",
++    "isInGroup",
++    "groupChildrenCount",
++    "expandedGroupChildrenCount",
++    "isGroupExpanded",
++    "type",
++    "applicationName",
++    "applicationIconName",
++    "summary",
++    "body",
++    "image",
++    "iconName",
++    "urls",
++    "created",
++    "updated",
++    "expired",
++    "closable",
++    "resident",
++    "hasDefaultAction",
++    "actionNames",
++    "actionLabels",
++    "hasReplyAction",
++    "replyActionLabel",
++    "replyPlaceholderText",
++    "replySubmitButtonText",
++    "replySubmitButtonIconName",
++    "jobState",
++    "jobError",
++    "jobDetails",
++    "percentage",
++    "suspendable",
++    "killable",
++};
++
++CenterCards::CenterCards(QObject *parent)
 +    : QAbstractListModel(parent)
 +{
++    m_syncTimer.setSingleShot(true);
++    connect(&m_syncTimer, &QTimer::timeout, this, &CenterCards::sync);
 +}
 +
-+QAbstractItemModel *CenterLayoutProxy::model() const
++QAbstractItemModel *CenterCards::source() const
 +{
-+    return m_model;
++    return m_source;
 +}
 +
-+void CenterLayoutProxy::setModel(QAbstractItemModel *model)
++void CenterCards::setSource(QAbstractItemModel *source)
 +{
-+    if (model == m_model) {
++    if (source == m_source) {
 +        return;
 +    }
 +    for (const auto &connection : std::as_const(m_connections)) {
@@ -468,221 +512,578 @@ index 0000000..3ff7dc7
 +    m_connections.clear();
 +
 +    beginResetModel();
-+    m_model = model;
-+    rebuild();
++    m_source = source;
++    m_entries.clear();
++    m_order.clear();
++    m_folded.clear();
++    m_changedRows.clear();
++    m_sourceRoles.clear();
++    m_valueRoles.clear();
++    if (m_source) {
++        const QHash<int, QByteArray> names = m_source->roleNames();
++        for (auto it = names.cbegin(); it != names.cend(); ++it) {
++            m_sourceRoles.insert(it.value(), it.key());
++        }
++        for (const QByteArray &name : s_shownRoles) {
++            const int role = m_sourceRoles.value(name, -1);
++            if (role != -1) {
++                m_valueRoles << role;
++            }
++        }
++        m_jobRole = m_sourceRoles.value("jobDetails", -1);
++        m_imageRole = m_sourceRoles.value("image", -1);
++    }
 +    endResetModel();
 +
-+    if (m_model) {
-+        // Only top-level rows: the model is a flat list.
-+        m_connections << connect(m_model, &QAbstractItemModel::rowsAboutToBeInserted, this, [this](const QModelIndex &parent, int first, int last) {
-+            if (!parent.isValid()) {
-+                beginInsertRows(QModelIndex(), first, last);
++    if (m_source) {
++        // Which rows have something new to read; the rest is only looked at for
++        // what they are.
++        const auto changed = [this](int first, int last) {
++            for (int row = first; row <= last && !m_allChanged; ++row) {
++                m_changedRows << QPersistentModelIndex(m_source->index(row, 0));
 +            }
++            schedule();
++        };
++        m_connections << connect(m_source, &QAbstractItemModel::rowsInserted, this, [changed](const QModelIndex &, int first, int last) {
++            changed(first, last);
 +        });
-+        m_connections << connect(m_model, &QAbstractItemModel::rowsInserted, this, [this](const QModelIndex &parent, int first, int last) {
-+            if (parent.isValid()) {
-+                return;
-+            }
-+            for (int row = first; row <= last; ++row) {
-+                m_rows.insert(row, QPersistentModelIndex(m_model->index(row, 0)));
-+            }
-+            endInsertRows();
++        m_connections << connect(m_source, &QAbstractItemModel::dataChanged, this, [changed](const QModelIndex &topLeft, const QModelIndex &bottomRight) {
++            changed(topLeft.row(), bottomRight.row());
 +        });
-+        m_connections << connect(m_model, &QAbstractItemModel::rowsAboutToBeRemoved, this, [this](const QModelIndex &parent, int first, int last) {
-+            if (!parent.isValid()) {
-+                beginRemoveRows(QModelIndex(), first, last);
-+            }
-+        });
-+        m_connections << connect(m_model, &QAbstractItemModel::rowsRemoved, this, [this](const QModelIndex &parent, int first, int last) {
-+            if (parent.isValid()) {
-+                return;
-+            }
-+            m_rows.remove(first, last - first + 1);
-+            endRemoveRows();
-+        });
-+        m_connections << connect(m_model,
-+                                 &QAbstractItemModel::rowsAboutToBeMoved,
-+                                 this,
-+                                 [this](const QModelIndex &sourceParent, int first, int last, const QModelIndex &destinationParent, int destination) {
-+                                     if (!sourceParent.isValid() && !destinationParent.isValid()) {
-+                                         beginMoveRows(QModelIndex(), first, last, QModelIndex(), destination);
-+                                     }
-+                                 });
-+        m_connections << connect(m_model,
-+                                 &QAbstractItemModel::rowsMoved,
-+                                 this,
-+                                 [this](const QModelIndex &sourceParent, int first, int last, const QModelIndex &destinationParent, int destination) {
-+                                     if (sourceParent.isValid() || destinationParent.isValid()) {
-+                                         return;
-+                                     }
-+                                     const QList<QPersistentModelIndex> moved = m_rows.mid(first, last - first + 1);
-+                                     m_rows.remove(first, last - first + 1);
-+                                     const int to = destination > last ? destination - (last - first + 1) : destination;
-+                                     for (int i = 0; i < moved.size(); ++i) {
-+                                         m_rows.insert(to + i, moved.at(i));
-+                                     }
-+                                     endMoveRows();
-+                                 });
-+        m_connections << connect(m_model,
-+                                 &QAbstractItemModel::dataChanged,
-+                                 this,
-+                                 [this](const QModelIndex &topLeft, const QModelIndex &bottomRight, const QList<int> &roles) {
-+                                     if (!topLeft.parent().isValid()) {
-+                                         Q_EMIT dataChanged(index(topLeft.row(), 0), index(bottomRight.row(), 0), roles);
-+                                     }
-+                                 });
-+        m_connections << connect(m_model, &QAbstractItemModel::layoutChanged, this, &CenterLayoutProxy::onLayoutChanged);
-+        m_connections << connect(m_model, &QAbstractItemModel::modelAboutToBeReset, this, [this] {
-+            beginResetModel();
-+        });
-+        m_connections << connect(m_model, &QAbstractItemModel::modelReset, this, [this] {
-+            rebuild();
-+            endResetModel();
++        m_connections << connect(m_source, &QAbstractItemModel::rowsRemoved, this, &CenterCards::schedule);
++        m_connections << connect(m_source, &QAbstractItemModel::rowsMoved, this, &CenterCards::schedule);
++        m_connections << connect(m_source, &QAbstractItemModel::layoutChanged, this, &CenterCards::schedule);
++        m_connections << connect(m_source, &QAbstractItemModel::modelReset, this, [this] {
++            m_allChanged = true;
++            m_changedRows.clear();
++            schedule();
 +        });
 +        // Gone (at shutdown, with the views that show it): dropped without a
-+        // reset, which reached views already half torn down (a crash on exit).
-+        m_connections << connect(m_model, &QObject::destroyed, this, [this] {
++        // reset, which would reach views already half torn down.
++        m_connections << connect(m_source, &QObject::destroyed, this, [this] {
 +            m_connections.clear();
-+            m_model = nullptr;
-+            m_rows.clear();
++            m_source = nullptr;
++            m_changedRows.clear();
 +        });
++        m_allChanged = true;
++        sync();
 +    }
-+    Q_EMIT modelChanged();
++    Q_EMIT sourceChanged();
 +}
 +
-+void CenterLayoutProxy::rebuild()
++bool CenterCards::isAnimated() const
 +{
-+    m_rows.clear();
-+    if (!m_model) {
++    return m_animated;
++}
++
++void CenterCards::setAnimated(bool animated)
++{
++    if (animated == m_animated) {
 +        return;
 +    }
-+    const int count = m_model->rowCount();
-+    m_rows.reserve(count);
++    // Hiding: whatever was under way is done. Showing: what is still to be read
++    // was there before.
++    const bool pending = m_syncTimer.isActive();
++    m_animated = false;
++    settle();
++    if (pending) {
++        sync();
++    }
++    m_animated = animated;
++    Q_EMIT animatedChanged();
++}
++
++int CenterCards::count() const
++{
++    return m_order.size();
++}
++
++QList<CenterCards::SourceRow> CenterCards::readRows() const
++{
++    QList<SourceRow> rows;
++    if (!m_source) {
++        return rows;
++    }
++    const int nameRole = m_sourceRoles.value("applicationName", -1);
++    const int desktopEntryRole = m_sourceRoles.value("desktopEntry", -1);
++    const int originRole = m_sourceRoles.value("originName", -1);
++    const int groupRole = m_sourceRoles.value("isGroup", -1);
++    const int typeRole = m_sourceRoles.value("type", -1);
++    const int idRole = m_sourceRoles.value("notificationId", -1);
++
++    QHash<QString, QString> knownApps;
++    knownApps.reserve(m_entries.size());
++    for (const Entry &entry : m_entries) {
++        knownApps.insert(entry.key, entry.app);
++    }
++    // What the notifications model groups by.
++    const auto app = [=](const QModelIndex &index) {
++        return QString(index.data(nameRole).toString() + u'\n' + index.data(desktopEntryRole).toString() + u'\n' + index.data(originRole).toString());
++    };
++
++    const int count = m_source->rowCount();
++    rows.reserve(count);
++    QSet<QString> seen;
++    seen.reserve(count);
 +    for (int row = 0; row < count; ++row) {
-+        m_rows << QPersistentModelIndex(m_model->index(row, 0));
-+    }
-+}
-+
-+void CenterLayoutProxy::onLayoutChanged()
-+{
-+    // The persistent indexes now point at the rows' new places. Move as few
-+    // rows as possible there: the longest run already in order stays, the
-+    // others move (a group that sorts lower moves down; the rest does not
-+    // all move up past it).
-+    const int count = m_rows.size();
-+    QList<int> targets(count);
-+    QList<bool> seen(count, false);
-+    for (int i = 0; i < count; ++i) {
-+        const int target = m_rows.at(i).isValid() ? m_rows.at(i).row() : -1;
-+        if (target < 0 || target >= count || seen.at(target)) {
-+            // Not a reordering (should not happen in a layout change).
-+            beginResetModel();
-+            rebuild();
-+            endResetModel();
-+            return;
-+        }
-+        seen[target] = true;
-+        targets[i] = target;
-+    }
-+
-+    // Longest increasing run of targets (patience sorting).
-+    QList<int> tails; // index into targets of the smallest tail of each length
-+    QList<int> previous(count, -1);
-+    for (int i = 0; i < count; ++i) {
-+        int low = 0;
-+        int high = tails.size();
-+        while (low < high) {
-+            const int middle = (low + high) / 2;
-+            if (targets.at(tails.at(middle)) < targets.at(i)) {
-+                low = middle + 1;
-+            } else {
-+                high = middle;
-+            }
-+        }
-+        previous[i] = low > 0 ? tails.at(low - 1) : -1;
-+        if (low == tails.size()) {
-+            tails << i;
++        const QModelIndex index = m_source->index(row, 0);
++        SourceRow result;
++        if (index.data(groupRole).toBool()) {
++            result.app = app(index);
++            result.key = u"group "_s + result.app;
 +        } else {
-+            tails[low] = i;
++            // Notifications and jobs count their ids separately.
++            result.key = index.data(typeRole).toString() + u' ' + index.data(idRole).toString();
++            const auto known = knownApps.constFind(result.key);
++            result.app = known != knownApps.cend() ? *known : app(index);
 +        }
++        while (seen.contains(result.key)) {
++            result.key += u'+';
++        }
++        seen.insert(result.key);
++        rows << result;
 +    }
-+    QList<bool> settled(count, false);
-+    for (int i = tails.isEmpty() ? -1 : tails.last(); i >= 0; i = previous.at(i)) {
-+        settled[i] = true;
-+    }
++    return rows;
++}
 +
-+    // Rows still to move, by target: each goes right after the settled row
-+    // with the next lower target. Settled rows stay in order throughout.
-+    QList<int> moving;
-+    for (int i = 0; i < count; ++i) {
-+        if (!settled.at(i)) {
-+            moving << targets.at(i);
++QModelIndex CenterCards::sourceIndex(const QString &key) const
++{
++    const QList<SourceRow> rows = readRows();
++    for (int row = 0; row < rows.size(); ++row) {
++        if (rows.at(row).key == key) {
++            return m_source->index(row, 0);
 +        }
 +    }
-+    std::sort(moving.begin(), moving.end());
-+    QList<int> order = targets; // current order, as targets
-+    QList<bool> placed = settled;
-+    for (const int target : std::as_const(moving)) {
-+        const int from = order.indexOf(target);
-+        int after = -1;
-+        for (int k = 0; k < order.size(); ++k) {
-+            if (k != from && placed.at(k) && order.at(k) < target) {
-+                after = k;
++    return {};
++}
++
++void CenterCards::setGroupExpanded(const QString &key, bool expanded)
++{
++    const QModelIndex index = sourceIndex(key);
++    if (!index.isValid()) {
++        return;
++    }
++    // Changes from before keep their own kind.
++    if (m_syncTimer.isActive()) {
++        sync();
++    }
++    m_source->setData(index, expanded, m_sourceRoles.value("isGroupExpanded", -1));
++    m_regrouping = true;
++    sync();
++    m_regrouping = false;
++}
++
++void CenterCards::schedule()
++{
++    // Once the source is done: in between it goes through states that are not
++    // there to be shown.
++    if (m_animated) {
++        if (!m_syncTimer.isActive()) {
++            m_syncTimer.start(0);
++        }
++        return;
++    }
++    // Hidden: once nothing came for a while, as each time cards are built; but
++    // not put off forever. Showing the page reads what is left first.
++    if (!m_syncTimer.isActive()) {
++        m_waiting.start();
++    } else if (m_waiting.elapsed() > 5000) {
++        return;
++    }
++    m_syncTimer.start(700);
++}
++
++int CenterCards::entryIndex(const QString &key) const
++{
++    for (int i = 0; i < m_entries.size(); ++i) {
++        if (m_entries.at(i).key == key) {
++            return i;
++        }
++    }
++    return -1;
++}
++
++// Where an entry belongs: right after the nearest one before it in the source
++// that is in its place.
++int CenterCards::placeFor(const QString &key) const
++{
++    for (int i = m_order.indexOf(key) - 1; i >= 0; --i) {
++        const int before = entryIndex(m_order.at(i));
++        if (before != -1 && m_entries.at(before).state == State::Here) {
++            return before + 1;
++        }
++    }
++    return 0;
++}
++
++void CenterCards::setState(int index, State state)
++{
++    Entry &entry = m_entries[index];
++    if (entry.state == state) {
++        return;
++    }
++    entry.state = state;
++    const QModelIndex modelIndex = this->index(index, 0);
++    Q_EMIT dataChanged(modelIndex, modelIndex, {OpenRole, LeavingRole, SlidesRole, OrderRole, BatchRole});
++}
++
++// "to": where the first is among the others once they are taken out.
++void CenterCards::moveEntries(int from, int count, int to)
++{
++    if (from == to) {
++        return;
++    }
++    beginMoveRows(QModelIndex(), from, from + count - 1, QModelIndex(), to > from ? to + count : to);
++    const QList<Entry> moved = m_entries.mid(from, count);
++    m_entries.remove(from, count);
++    for (int i = 0; i < count; ++i) {
++        m_entries.insert(to + i, moved.at(i));
++    }
++    endMoveRows();
++}
++
++void CenterCards::readValues(Entry &entry, int row, QList<int> *changed) const
++{
++    const QModelIndex index = m_source->index(row, 0);
++    for (const int role : m_valueRoles) {
++        QVariant value = index.data(role);
++        if (role == m_jobRole) {
++            // Jobs can go before their card has: not kept as a bare pointer.
++            QObject *job = value.value<QObject *>();
++            if (entry.job != job) {
++                entry.job = job;
++                if (changed) {
++                    *changed << role;
++                }
++            }
++            continue;
++        }
++        const auto old = entry.values.constFind(role);
++        if (old != entry.values.constEnd()) {
++            if (*old == value) {
++                continue;
++            }
++            // A closed notification drops its image a moment before it goes.
++            if (role == m_imageRole && value.value<QImage>().isNull() && !old->value<QImage>().isNull()) {
++                continue;
 +            }
 +        }
-+        // Position in the list without the moved row.
-+        int to = after + 1;
-+        if (after > from) {
-+            to = after;
++        entry.values.insert(role, value);
++        if (changed) {
++            *changed << role;
 +        }
-+        const int destination = to > from ? to + 1 : to;
-+        if (destination != from && destination != from + 1) {
-+            beginMoveRows(QModelIndex(), from, from, QModelIndex(), destination);
-+            m_rows.move(from, to);
-+            endMoveRows();
-+            order.move(from, to);
-+            placed.move(from, to);
-+        }
-+        placed[to] = true;
-+    }
-+
-+    // Rows that stayed may still show other data (e.g. a group's count).
-+    if (count > 0) {
-+        Q_EMIT dataChanged(index(0, 0), index(count - 1, 0));
 +    }
 +}
 +
-+int CenterLayoutProxy::rowCount(const QModelIndex &parent) const
++void CenterCards::refresh(const QHash<QString, int> &rows)
 +{
-+    return parent.isValid() ? 0 : m_rows.size();
++    QSet<int> changedRows;
++    if (!m_allChanged) {
++        for (const QPersistentModelIndex &index : std::as_const(m_changedRows)) {
++            if (index.isValid()) {
++                changedRows.insert(index.row());
++            }
++        }
++    }
++    for (int i = 0; i < m_entries.size(); ++i) {
++        const int row = rows.value(m_entries.at(i).key, -1);
++        if (row == -1 || (!m_allChanged && !changedRows.contains(row))) {
++            continue;
++        }
++        QList<int> changed;
++        readValues(m_entries[i], row, &changed);
++        if (!changed.isEmpty()) {
++            const QModelIndex modelIndex = index(i, 0);
++            Q_EMIT dataChanged(modelIndex, modelIndex, changed);
++        }
++    }
++    m_allChanged = false;
++    m_changedRows.clear();
 +}
 +
-+QVariant CenterLayoutProxy::data(const QModelIndex &index, int role) const
++// Ends what is under way: entries that were leaving go, the others are where
++// they belong.
++void CenterCards::settle()
++{
++    m_folded.clear();
++    for (int i = m_entries.size() - 1; i >= 0; --i) {
++        if (m_entries.at(i).state == State::Leaving) {
++            beginRemoveRows(QModelIndex(), i, i);
++            m_entries.removeAt(i);
++            endRemoveRows();
++        }
++    }
++    for (int i = 0; i < m_order.size(); ++i) {
++        if (i < m_entries.size() && m_entries.at(i).key == m_order.at(i)) {
++            continue;
++        }
++        const int from = entryIndex(m_order.at(i));
++        if (from == -1) {
++            continue;
++        }
++        // Those that follow it in both go with it (a group).
++        int count = 1;
++        while (from + count < m_entries.size() && i + count < m_order.size() && m_entries.at(from + count).key == m_order.at(i + count)) {
++            ++count;
++        }
++        moveEntries(from, count, i);
++    }
++    for (int i = 0; i < m_entries.size(); ++i) {
++        setState(i, State::Here);
++    }
++}
++
++// The entries to leave where they are when the order changes: those already in
++// order, as many as possible. Entries of apps that did not gain or lose a
++// notification count more: a group that got a new one goes to the top, rather
++// than the others going below it.
++QSet<QString> CenterCards::staying(const QHash<QString, int> &rows, const QSet<QString> &touchedApps) const
++{
++    struct Item {
++        QString key;
++        int target;
++        int weight;
++        int best;
++        int previous;
++    };
++    QList<Item> items;
++    for (const Entry &entry : m_entries) {
++        const auto row = rows.constFind(entry.key);
++        if (row == rows.constEnd()) {
++            continue;
++        }
++        // Already on its way: rather that one than another.
++        const int weight = entry.state == State::Moving ? 1 : (touchedApps.contains(entry.app) ? 2 : 6);
++        items << Item{entry.key, *row, weight, weight, -1};
++    }
++    int last = -1;
++    for (int i = 0; i < items.size(); ++i) {
++        for (int j = 0; j < i; ++j) {
++            if (items.at(j).target < items.at(i).target && items.at(j).best + items.at(i).weight > items.at(i).best) {
++                items[i].best = items.at(j).best + items.at(i).weight;
++                items[i].previous = j;
++            }
++        }
++        if (last == -1 || items.at(i).best > items.at(last).best) {
++            last = i;
++        }
++    }
++    QSet<QString> result;
++    for (int i = last; i != -1; i = items.at(i).previous) {
++        result.insert(items.at(i).key);
++    }
++    return result;
++}
++
++void CenterCards::sync()
++{
++    m_syncTimer.stop();
++    if (!m_source) {
++        return;
++    }
++    const QList<SourceRow> sourceRows = readRows();
++    QHash<QString, int> rows;
++    QSet<QString> apps;
++    QStringList order;
++    rows.reserve(sourceRows.size());
++    order.reserve(sourceRows.size());
++    for (int row = 0; row < sourceRows.size(); ++row) {
++        rows.insert(sourceRows.at(row).key, row);
++        apps.insert(sourceRows.at(row).app);
++        order << sourceRows.at(row).key;
++    }
++    const int oldCount = m_order.size();
++
++    if (order != m_order) {
++        QSet<QString> touchedApps;
++        QList<int> gone;
++        QSet<QString> known;
++        for (int i = 0; i < m_entries.size(); ++i) {
++            const Entry &entry = m_entries.at(i);
++            known.insert(entry.key);
++            if (!rows.contains(entry.key) && entry.state != State::Leaving) {
++                gone << i;
++                touchedApps.insert(entry.app);
++            }
++        }
++        for (const SourceRow &row : sourceRows) {
++            if (!known.contains(row.key)) {
++                touchedApps.insert(row.app);
++            }
++        }
++        m_order = order;
++
++        if (m_animated) {
++            // Closed ones go out to the side, one after another. Not when a
++            // group shows fewer, nor its heading when one notification is left.
++            int batch = 0;
++            for (const int i : std::as_const(gone)) {
++                Entry &entry = m_entries[i];
++                const bool heading = entry.values.value(m_sourceRoles.value("isGroup", -1)).toBool();
++                entry.slides = !m_regrouping && !(heading && apps.contains(entry.app));
++                entry.order = batch;
++                batch += entry.slides ? 1 : 0;
++            }
++            for (const int i : std::as_const(gone)) {
++                m_entries[i].batch = batch;
++                setState(i, State::Leaving);
++            }
++            const QSet<QString> stay = staying(rows, touchedApps);
++            for (int i = 0; i < m_entries.size(); ++i) {
++                Entry &entry = m_entries[i];
++                if (!rows.contains(entry.key)) {
++                    continue;
++                }
++                if (stay.contains(entry.key)) {
++                    // Also one that was leaving and came back.
++                    setState(i, State::Here);
++                } else if (entry.state != State::Moving) {
++                    entry.batch = batch;
++                    setState(i, State::Moving);
++                }
++            }
++        } else {
++            for (int i = gone.size() - 1; i >= 0; --i) {
++                beginRemoveRows(QModelIndex(), gone.at(i), gone.at(i));
++                m_entries.removeAt(gone.at(i));
++                endRemoveRows();
++            }
++        }
++
++        // New ones, in the source's order: each finds the one before it there.
++        for (int row = 0; row < sourceRows.size(); ++row) {
++            if (known.contains(sourceRows.at(row).key)) {
++                continue;
++            }
++            Entry entry;
++            entry.key = sourceRows.at(row).key;
++            entry.app = sourceRows.at(row).app;
++            entry.fresh = m_animated;
++            readValues(entry, row, nullptr);
++            const int place = placeFor(entry.key);
++            beginInsertRows(QModelIndex(), place, place);
++            m_entries.insert(place, entry);
++            endInsertRows();
++        }
++
++        if (!m_animated) {
++            settle();
++        }
++    }
++
++    refresh(rows);
++    if (oldCount != m_order.size()) {
++        Q_EMIT countChanged();
++    }
++}
++
++void CenterCards::folded(const QString &key)
++{
++    m_folded << key;
++    if (!m_foldedScheduled) {
++        m_foldedScheduled = true;
++        // Not while the view's own code runs: a row that goes takes its item
++        // with it. Also those that end together are placed together.
++        QMetaObject::invokeMethod(this, &CenterCards::processFolded, Qt::QueuedConnection);
++    }
++}
++
++void CenterCards::processFolded()
++{
++    m_foldedScheduled = false;
++    QStringList keys;
++    keys.swap(m_folded);
++    // In the source's order, so each finds the one before it in its place.
++    std::sort(keys.begin(), keys.end(), [this](const QString &a, const QString &b) {
++        return m_order.indexOf(a) < m_order.indexOf(b);
++    });
++    for (int k = 0; k < keys.size(); ++k) {
++        const int i = entryIndex(keys.at(k));
++        if (i == -1) {
++            continue;
++        }
++        if (m_entries.at(i).state == State::Leaving) {
++            beginRemoveRows(QModelIndex(), i, i);
++            m_entries.removeAt(i);
++            endRemoveRows();
++        } else if (m_entries.at(i).state == State::Moving) {
++            // Those that follow it here and in the source go with it (a group).
++            const int order = m_order.indexOf(keys.at(k));
++            int count = 1;
++            while (k + 1 < keys.size() && i + count < m_entries.size() && order + count < m_order.size() && keys.at(k + 1) == m_order.at(order + count)
++                   && m_entries.at(i + count).key == keys.at(k + 1) && m_entries.at(i + count).state == State::Moving) {
++                ++count;
++                ++k;
++            }
++            int place = placeFor(m_entries.at(i).key);
++            if (place > i) {
++                place -= count;
++            }
++            moveEntries(i, count, place);
++            for (int moved = place; moved < place + count; ++moved) {
++                setState(moved, State::Here);
++            }
++        }
++    }
++}
++
++int CenterCards::rowCount(const QModelIndex &parent) const
++{
++    return parent.isValid() ? 0 : m_entries.size();
++}
++
++QVariant CenterCards::data(const QModelIndex &index, int role) const
 +{
 +    if (!checkIndex(index, CheckIndexOption::IndexIsValid | CheckIndexOption::ParentIsInvalid)) {
 +        return {};
 +    }
-+    return m_rows.at(index.row()).data(role);
-+}
-+
-+bool CenterLayoutProxy::setData(const QModelIndex &index, const QVariant &value, int role)
-+{
-+    if (!m_model || !checkIndex(index, CheckIndexOption::IndexIsValid | CheckIndexOption::ParentIsInvalid)) {
-+        return false;
++    const Entry &entry = m_entries.at(index.row());
++    switch (role) {
++    case KeyRole:
++        return entry.key;
++    case OpenRole:
++        return entry.state == State::Here;
++    case LeavingRole:
++        return entry.state == State::Leaving;
++    case SlidesRole:
++        return entry.slides;
++    case OrderRole:
++        return entry.order;
++    case BatchRole:
++        return entry.batch;
++    case FreshRole:
++        return entry.fresh;
 +    }
-+    return m_model->setData(m_rows.at(index.row()), value, role);
++    if (role == m_jobRole) {
++        return QVariant::fromValue(entry.job.data());
++    }
++    return entry.values.value(role);
 +}
 +
-+QHash<int, QByteArray> CenterLayoutProxy::roleNames() const
++QHash<int, QByteArray> CenterCards::roleNames() const
 +{
-+    return m_model ? m_model->roleNames() : QAbstractListModel::roleNames();
++    QHash<int, QByteArray> names{
++        {KeyRole, "entryKey"},
++        {OpenRole, "open"},
++        {LeavingRole, "leaving"},
++        {SlidesRole, "slides"},
++        {OrderRole, "leaveOrder"},
++        {BatchRole, "leaveBatch"},
++        {FreshRole, "fresh"},
++    };
++    for (const int role : m_valueRoles) {
++        names.insert(role, m_sourceRoles.key(role));
++    }
++    return names;
 +}
-diff --git a/applets/systemtray/centerlayoutproxy.h b/applets/systemtray/centerlayoutproxy.h
++
++#include "moc_centercards.cpp"
+diff --git a/applets/systemtray/centercards.h b/applets/systemtray/centercards.h
 new file mode 100644
-index 0000000..c4b1a9e
+index 0000000..c6e5599
 --- /dev/null
-+++ b/applets/systemtray/centerlayoutproxy.h
-@@ -0,0 +1,51 @@
++++ b/applets/systemtray/centercards.h
+@@ -0,0 +1,137 @@
 +/*
 +    SPDX-FileCopyrightText: 2026 Kinea contributors
 +    SPDX-License-Identifier: LGPL-2.0-or-later
@@ -691,48 +1092,134 @@ index 0000000..c4b1a9e
 +#pragma once
 +
 +#include <QAbstractListModel>
++#include <QElapsedTimer>
 +#include <QPersistentModelIndex>
++#include <QPointer>
++#include <QTimer>
 +#include <qqmlregistration.h>
 +
-+// A flat list model mirrored row by row, in the same order, except that its
-+// layout changes (re-sorts) become row moves.
++// The notifications page's entries (cards and group headings), kept by what
++// they are instead of by row.
 +//
-+// The notifications model flattens a tree (KDescendantsProxyModel), which
-+// reports every re-sort as a layout change without a hint; QML views take that
-+// as a reset (every delegate rebuilt, running remove animations cut off), and
-+// even with a sort hint they only refresh rows in place (a card shows another
-+// notification's content). Moves let the view keep each delegate with its
-+// notification and animate it.
++// The notifications model has no lasting rows: closing one of two grouped
++// notifications removes both and turns the group's heading into the one that is
++// left, a second notification from an app does the reverse, and re-sorts come
++// as layout changes without a hint. Followed row by row, a card that stays goes
++// and comes back in another place.
 +//
-+// Rows are the source's rows (same numbers) whenever no signal is being
-+// handled, so calls by row on the source model stay valid.
-+class CenterLayoutProxy : public QAbstractListModel
++// So this model does not follow the signals. After any change (once per turn of
++// the event loop, however many signals came) it reads the source's rows again
++// and compares them by key: a notification's id, a group's app. An entry that
++// is still there stays the same entry.
++//
++// While animated, entries that go or change places are first folded away by the
++// view, where they are:
++//  - gone from the source: "leaving", with the data it last had, until the view
++//    calls folded(); then its row is removed;
++//  - elsewhere in the order: not open until folded(), then put in its new place
++//    and opened again. The fewest entries move.
++// The view only ever folds and unfolds entries where they are.
++//
++// Rows are not the source's rows: act on a notification through sourceIndex().
++class CenterCards : public QAbstractListModel
 +{
 +    Q_OBJECT
 +    QML_ELEMENT
-+    Q_PROPERTY(QAbstractItemModel *model READ model WRITE setModel NOTIFY modelChanged)
++    Q_PROPERTY(QAbstractItemModel *source READ source WRITE setSource NOTIFY sourceChanged)
++    // Off (the page is hidden): changes apply at once.
++    Q_PROPERTY(bool animated READ isAnimated WRITE setAnimated NOTIFY animatedChanged)
++    // Entries in the source (without those leaving).
++    Q_PROPERTY(int count READ count NOTIFY countChanged)
 +
 +public:
-+    explicit CenterLayoutProxy(QObject *parent = nullptr);
++    explicit CenterCards(QObject *parent = nullptr);
 +
-+    QAbstractItemModel *model() const;
-+    void setModel(QAbstractItemModel *model);
++    QAbstractItemModel *source() const;
++    void setSource(QAbstractItemModel *source);
++
++    bool isAnimated() const;
++    void setAnimated(bool animated);
++
++    int count() const;
++
++    // The source's row an entry is at now; invalid when it is gone.
++    Q_INVOKABLE QModelIndex sourceIndex(const QString &key) const;
++    // Shows all of a group's notifications, or only the newest.
++    Q_INVOKABLE void setGroupExpanded(const QString &key, bool expanded);
++    // The view has folded an entry that was not open.
++    Q_INVOKABLE void folded(const QString &key);
 +
 +    int rowCount(const QModelIndex &parent = QModelIndex()) const override;
 +    QVariant data(const QModelIndex &index, int role = Qt::DisplayRole) const override;
-+    bool setData(const QModelIndex &index, const QVariant &value, int role = Qt::EditRole) override;
 +    QHash<int, QByteArray> roleNames() const override;
 +
 +Q_SIGNALS:
-+    void modelChanged();
++    void sourceChanged();
++    void animatedChanged();
++    void countChanged();
 +
 +private:
-+    void rebuild();
-+    void onLayoutChanged();
++    // Its own roles, after the source's.
++    enum Role {
++        KeyRole = 0x7000, // entryKey
++        OpenRole, // shown in its place; false: to be folded
++        LeavingRole, // gone from the source
++        SlidesRole, // closed: goes out to the side (else it only fades)
++        OrderRole, // leaving: its place among those that slide out with it
++        BatchRole, // folding: how many slide out in the same go, to wait for
++        FreshRole, // came while animated: starts folded
++    };
++    enum class State {
++        Here,
++        Moving,
++        Leaving,
++    };
++    struct Entry {
++        QString key;
++        QString app; // the same for a heading and its cards
++        State state = State::Here;
++        bool slides = false;
++        bool fresh = false;
++        int order = 0;
++        int batch = 0;
++        QHash<int, QVariant> values; // by the source's role
++        QPointer<QObject> job;
++    };
++    struct SourceRow {
++        QString key;
++        QString app;
++    };
 +
-+    QAbstractItemModel *m_model = nullptr;
-+    QList<QPersistentModelIndex> m_rows;
++    void schedule();
++    void sync();
++    QList<SourceRow> readRows() const;
++    void readValues(Entry &entry, int row, QList<int> *changed) const;
++    void refresh(const QHash<QString, int> &rows);
++    void settle();
++    QSet<QString> staying(const QHash<QString, int> &rows, const QSet<QString> &touchedApps) const;
++    int entryIndex(const QString &key) const;
++    int placeFor(const QString &key) const;
++    void setState(int index, State state);
++    void moveEntries(int from, int count, int to);
++    void processFolded();
++
++    QAbstractItemModel *m_source = nullptr;
 +    QList<QMetaObject::Connection> m_connections;
++    QHash<QByteArray, int> m_sourceRoles;
++    QList<int> m_valueRoles;
++    int m_jobRole = -1;
++    int m_imageRole = -1;
++
++    QList<Entry> m_entries;
++    QStringList m_order; // the source's keys, in its order, at the last sync
++    QStringList m_folded; // reported by the view, not handled yet
++    QList<QPersistentModelIndex> m_changedRows; // since the last sync
++    QTimer m_syncTimer;
++    QElapsedTimer m_waiting; // since the first change not read yet
++    bool m_allChanged = false;
++    bool m_foldedScheduled = false;
++    bool m_animated = false;
++    bool m_regrouping = false;
 +};
 diff --git a/applets/systemtray/centerwifi.cpp b/applets/systemtray/centerwifi.cpp
 new file mode 100644
@@ -12343,10 +12830,10 @@ index 0000000..78c5433
 +}
 diff --git a/applets/systemtray/qml/SystemCenterNotifications.qml b/applets/systemtray/qml/SystemCenterNotifications.qml
 new file mode 100644
-index 0000000..52f9307
+index 0000000..de24b6f
 --- /dev/null
 +++ b/applets/systemtray/qml/SystemCenterNotifications.qml
-@@ -0,0 +1,1125 @@
+@@ -0,0 +1,1285 @@
 +/*
 +    SPDX-FileCopyrightText: 2026 Kinea contributors
 +    SPDX-License-Identifier: LGPL-2.0-or-later
@@ -12390,7 +12877,8 @@ index 0000000..52f9307
 +        } else {
 +            closeWhenEmpty = false;
 +            history.lastRead = undefined; // reset to now: all read
-+            list.positionViewAtBeginning();
++            list.contentY = 0;
++            list.currentKey = "";
 +        }
 +    }
 +
@@ -12475,6 +12963,13 @@ index 0000000..52f9307
 +        blacklistedNotifyRcNames: settings.historyBlacklistedServices
 +        urgencies: NotificationManager.Notifications.CriticalUrgency | NotificationManager.Notifications.NormalUrgency
 +            | (settings.lowPriorityHistory ? NotificationManager.Notifications.LowUrgency : 0)
++    }
++    // What the page shows: the history's entries, each kept as long as its
++    // notification (or group) is there, and until it has gone out once it is not.
++    CenterCards {
++        id: cards
++        source: history
++        animated: view.shown
 +        onCountChanged: {
 +            if (view.closeWhenEmpty && count === 0) {
 +                view.closeWhenEmpty = false;
@@ -12483,55 +12978,10 @@ index 0000000..52f9307
 +            }
 +        }
 +    }
-+    // The list's model: the history with its re-sorts as row moves
-+    // (centerlayoutproxy.h), so closing a card animates instead of rebuilding
-+    // the list. Same rows as history.
-+    CenterLayoutProxy {
-+        id: listModel
-+        model: history
-+    }
-+    // While hidden, the list applies the model's changes at once. A view
-+    // otherwise keeps them until its next layout, which only comes once its
-+    // window shows: everything that changed meanwhile (new notifications,
-+    // re-sorted groups, cards that turned into headings) then played out as
-+    // the page appeared, cards showing before their rise and moving about.
-+    // The transitions are off while hidden, so these changes are instant.
-+    Connections {
-+        target: listModel
-+        enabled: !view.shown
-+        function onRowsInserted() { Qt.callLater(list.forceLayout); }
-+        function onRowsRemoved() { Qt.callLater(list.forceLayout); }
-+        function onRowsMoved() { Qt.callLater(list.forceLayout); }
-+        function onModelReset() { Qt.callLater(list.forceLayout); }
-+    }
-+    property bool clearing: false
-+    SequentialAnimation {
-+        id: clearAnimation
-+        // Each card leaves on its own (see the delegate), one after another.
-+        ScriptAction {
-+            script: view.clearing = true
-+        }
-+        PauseAnimation {
-+            duration: Kirigami.Units.longDuration + Math.min(10, list.count) * 35
-+        }
-+        ScriptAction {
-+            script: history.clear(NotificationManager.Notifications.ClearExpired)
-+        }
-+        // The model empties a little later; the cards that stay come back then.
-+        PauseAnimation {
-+            duration: 400
-+        }
-+        ScriptAction {
-+            script: view.clearing = false
-+        }
-+    }
 +    Timer {
 +        id: closeAfterClear
-+        interval: Kirigami.Units.longDuration > 0 ? Kirigami.Units.longDuration * 2 : 0
++        interval: list.goingOut(repeater.count)
 +        onTriggered: view.embedded ? view.back() : view.closeRequested()
-+    }
-+    function setGroupExpanded(row, expanded) {
-+        history.setData(history.index(row, 0), expanded, NotificationManager.Notifications.IsGroupExpandedRole);
 +    }
 +
 +    ColumnLayout {
@@ -12573,8 +13023,7 @@ index 0000000..52f9307
 +                    // As the stock widget: closes once nothing is left (the
 +                    // count updates after the clear).
 +                    view.closeWhenEmpty = true;
-+                    // The model resets at once: the cards slide out first.
-+                    clearAnimation.restart();
++                    history.clear(NotificationManager.Notifications.ClearExpired);
 +                }
 +            }
 +            CenterIconButton {
@@ -12716,13 +13165,14 @@ index 0000000..52f9307
 +            }
 +        }
 +
-+        // Nothing to show, or the list: cross-faded in one place.
++        // The notifications, or that there are none.
 +        Item {
 +            Layout.fillWidth: true
 +            Layout.fillHeight: true
 +        Text {
 +            anchors.fill: parent
-+            opacity: list.count === 0 ? 1 : 0
++            // Once the last cards have gone out; away at once for new ones.
++            opacity: cards.count === 0 && repeater.count === 0 ? 1 : 0
 +            visible: opacity > 0
 +            Behavior on opacity {
 +                OpacityAnimator {
@@ -12740,177 +13190,362 @@ index 0000000..52f9307
 +        }
 +
 +        // The notifications, newest first, grouped by app.
-+        ListView {
++        //
++        // A plain column: each entry is as far down as the ones above it are
++        // high, always. Nothing else places entries, so they can not overlap,
++        // whatever changes while others are still on their way. All movement
++        // comes from an entry's own height: it unfolds where it belongs, folds
++        // away where it was, and the ones below follow.
++        Flickable {
 +            id: list
 +            anchors.fill: parent
-+            opacity: count > 0 ? 1 : 0
-+            visible: opacity > 0
-+            Behavior on opacity {
-+                OpacityAnimator {
-+                    duration: Kirigami.Units.longDuration
-+                    easing.type: Easing.OutQuint
-+                }
-+            }
 +            clip: true
 +            boundsBehavior: Flickable.StopAtBounds
-+            spacing: Kirigami.Units.smallSpacing
-+            model: listModel
-+            activeFocusOnTab: true
-+            keyNavigationEnabled: true
-+            currentIndex: -1
++            flickableDirection: Flickable.VerticalFlick
++            contentWidth: width
++            contentHeight: Math.max(0, entries.height - gap)
 +            PlasmaComponents3.ScrollBar.vertical: PlasmaComponents3.ScrollBar {
 +                id: scrollBar
 +            }
++            readonly property real gap: Kirigami.Units.smallSpacing
 +            readonly property real cardWidth: width - (contentHeight > height ? scrollBar.width + Kirigami.Units.smallSpacing : 0)
++            // Which screenful is shown (entries are built a little ahead).
++            readonly property int page: Math.floor(contentY / Math.max(1, height))
 +
-+            // New cards fade in once the others made room. A closed card goes out
-+            // to the side (the way it was swiped, else to the right) and fades; the
-+            // cards below wait, then close the gap. Several at once (a group, clear
-+            // all): one after another. Plain NumberAnimations: the view sets these
-+            // items' x and y itself, Animators (render thread) snapped.
-+            // Only while shown, all of them: cards changed while the page is
-+            // hidden wait for its rise (CenterRise). These set the cards' opacity
-+            // (the move fade ends at 1), so a card re-sorted while hidden showed
-+            // as the page slid in, and the rise then hid it again.
-+            add: Transition {
-+                enabled: view.shown
-+                SequentialAnimation {
-+                    PropertyAction { property: "opacity"; value: 0 }
-+                    PauseAnimation { duration: Kirigami.Units.shortDuration }
-+                    ParallelAnimation {
-+                        OpacityAnimator { from: 0; to: 1; duration: Kirigami.Units.longDuration; easing.type: Easing.OutQuint }
-+                        ScaleAnimator { from: 0.94; to: 1; duration: Kirigami.Units.longDuration; easing.type: Easing.OutQuint }
-+                    }
-+                }
-+            }
-+            remove: Transition {
-+                id: removeTransition
-+                enabled: view.shown
-+                SequentialAnimation {
-+                    PauseAnimation {
-+                        // The attached properties are read through the transition's id.
-+                        duration: Math.max(0, Math.min(10, removeTransition.ViewTransition.targetIndexes.indexOf(removeTransition.ViewTransition.index))) * 40
-+                    }
-+                    ParallelAnimation {
-+                        NumberAnimation {
-+                            property: "x"
-+                            to: list.exitX(removeTransition.ViewTransition.item)
-+                            duration: Kirigami.Units.longDuration * 1.5
-+                            easing.type: Easing.OutCubic
-+                        }
-+                        NumberAnimation {
-+                            property: "opacity"
-+                            to: 0
-+                            duration: Kirigami.Units.longDuration * 1.5
-+                            easing.type: Easing.OutQuad
-+                        }
-+                    }
-+                }
-+            }
-+            removeDisplaced: Transition {
-+                id: removeDisplacedTransition
-+                enabled: view.shown
-+                SequentialAnimation {
-+                    PauseAnimation {
-+                        // After the last card that goes has mostly left.
-+                        duration: Kirigami.Units.longDuration * 1.25
-+                            + Math.min(10, Math.max(0, removeDisplacedTransition.ViewTransition.targetIndexes.length - 1)) * 40
-+                    }
-+                    NumberAnimation { property: "y"; duration: Kirigami.Units.longDuration * 2; easing.type: Easing.OutQuint }
-+                }
-+            }
-+            // Re-sorted cards (a group taking a new notification or losing its
-+            // newest) fade out where they were and in at their new place, once
-+            // closed cards have mostly left; sliding, they crossed the others.
-+            move: Transition {
-+                enabled: view.shown
-+                SequentialAnimation {
-+                    PauseAnimation { duration: Kirigami.Units.longDuration * 1.25 }
-+                    NumberAnimation { property: "opacity"; to: 0; duration: Kirigami.Units.shortDuration; easing.type: Easing.InQuad }
-+                    NumberAnimation { property: "y"; duration: 0 }
-+                    PauseAnimation { duration: Kirigami.Units.longDuration }
-+                    NumberAnimation { property: "opacity"; to: 1; duration: Kirigami.Units.longDuration * 1.5; easing.type: Easing.OutQuad }
-+                }
-+            }
-+            // Making room for re-sorted cards: once those have faded out.
-+            moveDisplaced: Transition {
-+                enabled: view.shown
-+                SequentialAnimation {
-+                    PauseAnimation { duration: Kirigami.Units.longDuration * 1.25 + Kirigami.Units.shortDuration }
-+                    NumberAnimation { property: "y"; duration: Kirigami.Units.longDuration * 2; easing.type: Easing.OutQuint }
-+                }
-+            }
-+            // Making room for a new card: at once (the new one waits for it).
-+            addDisplaced: Transition {
-+                enabled: view.shown
-+                NumberAnimation { property: "y"; duration: Kirigami.Units.longDuration; easing.type: Easing.OutQuint }
-+            }
-+            // A closed card leaves the way it was swiped (else to the right).
-+            function exitX(entry) {
-+                const swiped = entry && entry.item ? entry.item.swipeX || 0 : 0;
-+                return (swiped < 0 ? -1 : 1) * width * 0.5;
++            // Several that are closed at once (a group, clear all) go out one
++            // after another, this far apart.
++            readonly property int stagger: Kirigami.Units.longDuration > 0 ? 40 : 0
++            // Until as many have gone out.
++            function goingOut(entryCount) {
++                return Kirigami.Units.longDuration * 1.5 + Math.min(10, Math.max(0, entryCount - 1)) * stagger;
 +            }
 +
-+            delegate: Loader {
-+                id: entry
-+                required property int index
-+                required property var model
-+                width: ListView.view.cardWidth
-+                // A removed entry stays during its exit animation without its
-+                // data (model is null then): it keeps what it was.
-+                property var keptModel: model
-+                onModelChanged: {
-+                    if (model) {
-+                        keptModel = model;
++            // Their room goes together, as the last of them has mostly gone.
++            function foldStart(entryCount) {
++                return goingOut(entryCount) - Kirigami.Units.longDuration * 0.25;
++            }
++
++            // Entries are built while near the part that is shown (the history can
++            // be long); while hidden, where nothing is placed, the first ones.
++            // Asked once they are placed, so each knows where it is.
++            function updateBuilt() {
++                for (let i = 0; i < repeater.count; ++i) {
++                    repeater.itemAt(i)?.updateBuilt();
++                }
++            }
++            onPageChanged: Qt.callLater(updateBuilt)
++            onHeightChanged: Qt.callLater(updateBuilt)
++            Connections {
++                target: cards
++                function onAnimatedChanged() {
++                    Qt.callLater(list.updateBuilt);
++                }
++                function onRowsInserted() {
++                    Qt.callLater(list.updateBuilt);
++                }
++                function onRowsRemoved() {
++                    Qt.callLater(list.updateBuilt);
++                }
++            }
++
++            // Whether an entry is, or comes to be, where it can be seen.
++            function sees(entry) {
++                let top = 0;
++                for (let i = 0; i < entry.index && top < contentY + height; ++i) {
++                    const before = repeater.itemAt(i);
++                    if (before?.phase === "here") {
++                        top += before.cardHeight + gap;
 +                    }
 +                }
-+                // Whether the row is a group heading or a card. The model turns
-+                // rows into the other kind in place: a card becomes its group's
-+                // heading when a second notification from its app arrives, and a
-+                // heading becomes the last card left when the rest of its group
-+                // goes. A closed group's heading also changes just before it is
-+                // removed, and then must not turn into a card over the first one:
-+                // so the switch waits a moment and only happens if the row is
-+                // still there.
-+                property bool heading: !!model?.isGroup
-+                Component.onCompleted: heading = heading
-+                readonly property bool liveIsGroup: !!model?.isGroup
-+                onLiveIsGroupChanged: Qt.callLater(entry.updateKind)
-+                function updateKind() {
-+                    if (entry.model && entry.liveIsGroup !== entry.heading) {
-+                        entry.heading = entry.liveIsGroup;
++                return top < contentY + height && top + entry.cardHeight > contentY
++                    || entry.y > 0 && entry.y < contentY + height && entry.y + entry.height > contentY;
++            }
++
++            // The keyboard: up and down through the entries, Return for what a
++            // click does, Delete closes.
++            property string currentKey
++            activeFocusOnTab: repeater.count > 0
++            onActiveFocusChanged: {
++                if (activeFocus && !currentEntry()) {
++                    step(1);
++                }
++            }
++            function currentIndex() {
++                for (let i = 0; i < repeater.count; ++i) {
++                    if (repeater.itemAt(i)?.key === currentKey) {
++                        return i;
 +                    }
 +                }
-+                sourceComponent: heading ? groupHeader : notificationCard
-+                // Clear all: out to the side, one after another; back if it stays
-+                // (one that has not expired yet).
-+                SequentialAnimation {
-+                    id: leave
-+                    PauseAnimation {
-+                        duration: Math.max(0, Math.min(entry.index, 10)) * 35
-+                    }
-+                    ParallelAnimation {
-+                        XAnimator { target: entry; to: entry.width / 3; duration: Kirigami.Units.longDuration; easing.type: Easing.InQuad }
-+                        OpacityAnimator { target: entry; to: 0; duration: Kirigami.Units.longDuration; easing.type: Easing.InQuad }
++                return -1;
++            }
++            function currentEntry() {
++                return repeater.itemAt(currentIndex());
++            }
++            function step(by) {
++                for (let i = currentIndex() + by; i >= 0 && i < repeater.count; i += by) {
++                    const next = repeater.itemAt(i);
++                    if (next?.phase === "here") {
++                        currentKey = next.key;
++                        if (next.y < contentY) {
++                            contentY = next.y;
++                        } else if (next.y + next.height - gap > contentY + height) {
++                            contentY = next.y + next.height - gap - height;
++                        }
++                        return true;
 +                    }
 +                }
-+                Connections {
-+                    target: view
-+                    function onClearingChanged() {
-+                        if (view.clearing && Kirigami.Units.longDuration > 0) {
-+                            leave.restart();
-+                        } else if (!view.clearing) {
-+                            leave.stop();
-+                            entry.x = 0;
-+                            entry.opacity = 1;
++                return false;
++            }
++            Keys.onPressed: event => {
++                // Not from a button or a reply inside a card.
++                if (!list.activeFocus) {
++                    return;
++                }
++                if (event.key === Qt.Key_Down) {
++                    step(1);
++                } else if (event.key === Qt.Key_Up) {
++                    step(-1);
++                } else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
++                    currentEntry()?.shownItem?.activate();
++                } else if (event.key === Qt.Key_Delete) {
++                    currentEntry()?.shownItem?.close();
++                } else {
++                    return;
++                }
++                event.accepted = true;
++            }
++
++            Column {
++                id: entries
++                width: list.cardWidth
++                onPositioningComplete: Qt.callLater(list.updateBuilt)
++
++                Repeater {
++                    id: repeater
++                    model: cards
++
++                    delegate: Item {
++                        id: entry
++                        required property int index
++                        required property var model
++                        // The notification's or group's own, whatever its row.
++                        property string key
++                        property bool heading: false
++                        readonly property Item shownItem: content.item
++                        // "here"; "leaving": closed, or its group shows fewer;
++                        // "moving": goes to another place. The last two fold
++                        // it and tell the model, which takes it from there.
++                        readonly property string phase: model ? (model.open ? "here" : model.leaving ? "leaving" : "moving") : ""
++                        onPhaseChanged: if (ready) run()
++                        property bool ready: false
++
++                        Component.onCompleted: {
++                            key = model.entryKey;
++                            heading = model.isGroup;
++                            rises = !cards.animated;
++                            built = index < 12 || (model.fresh && list.sees(entry));
++                            if (model.fresh && cards.animated) {
++                                openness = 0;
++                                content.opacity = 0;
++                                content.scale = 0.94;
++                            }
++                            lastHeight = height;
++                            ready = true;
++                            run();
++                        }
++
++                        // Its card or heading: see list.updateBuilt(). Without, its
++                        // height is what it was, at first a guess.
++                        property bool built: false
++                        // Built while the page was hidden.
++                        property bool rises: false
++                        function updateBuilt() {
++                            const near = index < 12 || (cards.animated && y > 0 && y > (list.page - 1.5) * list.height && y < (list.page + 2.5) * list.height);
++                            // Not one that is still under way, or in use.
++                            if (built === near || phase !== "here" || openness < 1 || (built && shownItem?.inUse)) {
++                                return;
++                            }
++                            steady = false;
++                            // A rise that was cut off can leave these part way.
++                            stage.opacity = 1;
++                            stage.scale = 1;
++                            rises = !cards.animated;
++                            built = near;
++                        }
++
++                        // How much of its room it takes: 0 folded, 1 all.
++                        property real openness: 1
++                        property real natural: Kirigami.Units.gridUnit * (heading ? 1.8 : 3.4)
++                        readonly property real cardHeight: Math.max(0, natural + catchUp)
++                        width: list.cardWidth
++                        height: (cardHeight + list.gap) * openness
++                        clip: openness < 1
++
++                        // When what it shows gets higher or lower (details, a
++                        // reply, the app's name once it is alone), it follows
++                        // smoothly: what is still missing goes to 0.
++                        property real catchUp: 0
++                        property real lastNatural: 0
++                        property bool steady: false
++                        onNaturalChanged: {
++                            if (steady && cards.animated && motion.item) {
++                                catchUp += lastNatural - natural;
++                                motion.item.catchUpEnd.restart();
++                            }
++                            lastNatural = natural;
++                        }
++                        // Not while it is still being laid out: as it is built, and as
++                        // the page shows (what changed while hidden is laid out then).
++                        Timer {
++                            interval: 100
++                            running: entry.built && cards.animated && !entry.steady
++                            onTriggered: entry.steady = true
++                        }
++
++                        // Changes above the part that is shown do not move it.
++                        property real lastHeight: 0
++                        onHeightChanged: {
++                            if (!ready) {
++                                return;
++                            }
++                            const more = height - lastHeight;
++                            const placed = index === 0 || y > 0;
++                            if (cards.animated && placed && list.contentY > 0 && y + lastHeight <= list.contentY && !list.moving) {
++                                list.contentY = Math.max(0, list.contentY + more);
++                            }
++                            lastHeight = height;
++                        }
++
++                        function run() {
++                            const moves = motion.item;
++                            moves?.arrive.stop();
++                            moves?.leave.stop();
++                            moves?.move.stop();
++                            // At once while hidden, and where it can not be seen.
++                            if (!cards.animated || !moves || !list.sees(entry)) {
++                                steady = false;
++                                moves?.catchUpEnd.stop();
++                                catchUp = 0;
++                                openness = phase === "here" ? 1 : 0;
++                                content.x = 0;
++                                content.opacity = openness;
++                                content.scale = 1;
++                                if (phase !== "here") {
++                                    cards.folded(key);
++                                }
++                            } else if (phase === "here") {
++                                if (openness < 1 || content.opacity < 1 || content.x !== 0) {
++                                    shownItem?.swipeBack?.();
++                                    moves.arrive.start();
++                                }
++                            } else if (phase === "leaving") {
++                                if (list.currentKey === key && !list.step(1)) {
++                                    list.step(-1);
++                                }
++                                // The way it was swiped, else to the right.
++                                exitX = !model.slides ? 0 : ((shownItem?.swipeX ?? 0) < 0 ? -1 : 1) * width * 0.5;
++                                turn = Math.min(10, model.leaveOrder) * list.stagger;
++                                foldAfter = model.leaveBatch > 0 ? list.foldStart(model.leaveBatch) : Kirigami.Units.shortDuration;
++                                moves.leave.start();
++                            } else if (phase === "moving") {
++                                foldAfter = model.leaveBatch > 0 ? list.foldStart(model.leaveBatch) : 0;
++                                moves.move.start();
++                            }
++                        }
++                        Connections {
++                            target: cards
++                            function onAnimatedChanged() {
++                                if (!cards.animated) {
++                                    entry.run();
++                                }
++                            }
++                        }
++                        property real exitX: 0
++                        property int turn: 0
++                        property int foldAfter: 0
++
++                        // Its animations, only while it is built.
++                        Loader {
++                            id: motion
++                            active: entry.built
++                            sourceComponent: Item {
++                                readonly property NumberAnimation catchUpEnd: NumberAnimation {
++                                    target: entry
++                                    property: "catchUp"
++                                    to: 0
++                                    duration: Kirigami.Units.longDuration * 1.5
++                                    easing.type: Easing.OutQuint
++                                }
++                                // Room first, then the card. From wherever it was.
++                                readonly property ParallelAnimation arrive: ParallelAnimation {
++                                    NumberAnimation { target: entry; property: "openness"; to: 1; duration: Kirigami.Units.longDuration * 1.25; easing.type: Easing.OutQuint }
++                                    NumberAnimation { target: content; property: "x"; to: 0; duration: Kirigami.Units.longDuration; easing.type: Easing.OutQuint }
++                                    SequentialAnimation {
++                                        PauseAnimation { duration: Kirigami.Units.shortDuration }
++                                        ParallelAnimation {
++                                            NumberAnimation { target: content; property: "opacity"; to: 1; duration: Kirigami.Units.longDuration * 1.25; easing.type: Easing.OutQuad }
++                                            NumberAnimation { target: content; property: "scale"; to: 1; duration: Kirigami.Units.longDuration * 1.25; easing.type: Easing.OutQuint }
++                                        }
++                                    }
++                                }
++                                // The card first, then its room.
++                                readonly property SequentialAnimation leave: SequentialAnimation {
++                                    ParallelAnimation {
++                                        SequentialAnimation {
++                                            PauseAnimation { duration: entry.turn }
++                                            ParallelAnimation {
++                                                NumberAnimation { target: content; property: "x"; to: entry.exitX; duration: Kirigami.Units.longDuration * 1.5; easing.type: Easing.OutCubic }
++                                                NumberAnimation { target: content; property: "opacity"; to: 0; duration: Kirigami.Units.longDuration * (entry.exitX !== 0 ? 1.5 : 0.75); easing.type: Easing.OutQuad }
++                                            }
++                                        }
++                                        SequentialAnimation {
++                                            PauseAnimation { duration: entry.foldAfter }
++                                            NumberAnimation { target: entry; property: "openness"; to: 0; duration: Kirigami.Units.longDuration * 1.5; easing.type: Easing.OutQuint }
++                                        }
++                                    }
++                                    ScriptAction { script: cards.folded(entry.key) }
++                                }
++                                // Out where it was; the model then puts it in its new
++                                // place, where it arrives.
++                                readonly property SequentialAnimation move: SequentialAnimation {
++                                    PauseAnimation { duration: entry.foldAfter }
++                                    ParallelAnimation {
++                                        NumberAnimation { target: content; property: "opacity"; to: 0; duration: Kirigami.Units.shortDuration; easing.type: Easing.InQuad }
++                                        NumberAnimation { target: entry; property: "openness"; to: 0; duration: Kirigami.Units.longDuration; easing.type: Easing.OutCubic }
++                                    }
++                                    ScriptAction { script: cards.folded(entry.key) }
++                                }
++
++                                // The first cards rise into view one after another as the
++                                // page shows; not those that come or are scrolled to
++                                // while it is. On its own item: the other animations have
++                                // the content's opacity and scale.
++                                CenterRise {
++                                    target: entry.rises ? stage : null
++                                    order: Math.max(0, Math.min(entry.index, 8))
++                                    when: view.shown
++                                }
++                            }
++                        }
++                        Item {
++                            id: stage
++                            width: parent.width
++                            height: entry.cardHeight
++                            Loader {
++                                id: content
++                                width: parent.width
++                                height: parent.height
++                                active: entry.built
++                                sourceComponent: entry.heading ? groupHeader : notificationCard
++                                // Set, not bound: a layout can still change its
++                                // height while it is asked for it.
++                                onImplicitHeightChanged: if (item) entry.natural = implicitHeight
++                                // For what it shows.
++                                readonly property var notification: entry.model
++                                readonly property string key: entry.key
++                            }
 +                        }
 +                    }
-+                }
-+                // The first cards rise into view one after another as it shows.
-+                CenterRise {
-+                    target: entry
-+                    order: Math.max(0, Math.min(entry.index, 8))
-+                    when: view.shown
 +                }
 +            }
 +        }
@@ -12922,12 +13557,18 @@ index 0000000..52f9307
 +        id: groupHeader
 +
 +        RowLayout {
-+            readonly property int index: parent ? parent.index : -1
-+            // Read once: a removed entry's data is gone (null) during its exit animation.
-+            readonly property var model: {
-+                const m = parent ? parent.keptModel : null;
-+                return m ? m : ({});
++            id: header
++            readonly property string key: parent?.key ?? ""
++            readonly property var model: parent?.notification ?? ({})
++            function activate() {
++                if (more.visible) {
++                    cards.setGroupExpanded(key, !model?.isGroupExpanded);
++                }
 +            }
++            function close() {
++                history.close(cards.sourceIndex(key));
++            }
++            readonly property bool focused: list.activeFocus && list.currentKey === key
 +            spacing: Kirigami.Units.smallSpacing
 +            Kirigami.Icon {
 +                Layout.leftMargin: Kirigami.Units.smallSpacing
@@ -12939,23 +13580,24 @@ index 0000000..52f9307
 +                Layout.fillWidth: true
 +                text: model?.applicationName || ""
 +                font.weight: Font.DemiBold
-+                color: Kirigami.Theme.textColor
++                color: header.focused ? Colors.readable(Kirigami.Theme.focusColor, Kirigami.Theme.backgroundColor, true) : Kirigami.Theme.textColor
 +                elide: Text.ElideRight
 +                renderType: Text.NativeRendering
 +            }
 +            PlasmaComponents3.ToolButton {
++                id: more
 +                visible: model?.groupChildrenCount > model?.expandedGroupChildrenCount || !!model?.isGroupExpanded
 +                icon.name: model?.isGroupExpanded ? "arrow-up" : "arrow-down"
 +                text: model?.isGroupExpanded ? i18nd(view.domain, "Show Fewer")
 +                    : i18ndc(view.domain, "Expand to show n more notifications", "Show %1 More", model?.groupChildrenCount - model?.expandedGroupChildrenCount)
 +                font.pointSize: Kirigami.Theme.smallFont.pointSize
-+                onClicked: view.setGroupExpanded(index, !model?.isGroupExpanded)
++                onClicked: header.activate()
 +            }
 +            CenterIconButton {
 +                visible: model?.closable !== false
 +                iconName: "window-close-symbolic"
 +                label: i18nd(view.domain, "Close Group")
-+                onClicked: history.close(history.index(index, 0))
++                onClicked: header.close()
 +            }
 +        }
 +    }
@@ -12967,59 +13609,78 @@ index 0000000..52f9307
 +        Item {
 +            id: card
 +
-+            readonly property int index: parent ? parent.index : -1
-+            // Read once: a removed entry's data is gone (null) during its exit animation.
-+            readonly property var model: {
-+                const m = parent ? parent.keptModel : null;
-+                return m ? m : ({});
-+            }
++            readonly property string key: parent?.key ?? ""
++            readonly property var model: parent?.notification ?? ({})
 +
-+            readonly property var modelIndex: history.index(index, 0)
 +            readonly property bool isJob: model?.type === NotificationManager.Notifications.JobType
-+            readonly property bool inGroup: !!model?.isInGroup
++            // Under a group's heading. Once it is the only one left it gets its
++            // app's name back (and higher) as the closed one's room goes, so the
++            // cards below only move up.
++            readonly property bool grouped: !!model?.isInGroup
++            property bool inGroup: grouped
++            onGroupedChanged: {
++                if (grouped || !cards.animated) {
++                    ungroup.stop();
++                    inGroup = grouped;
++                } else {
++                    ungroup.restart();
++                }
++            }
++            Timer {
++                id: ungroup
++                interval: list.foldStart(1)
++                onTriggered: card.inGroup = card.grouped
++            }
++            Component.onCompleted: inGroup = grouped
 +            readonly property bool clickable: !isJob && !!model?.hasDefaultAction && !model?.expired
 +            readonly property bool closable: model?.closable !== false
 +            // The notification's image or icon (not the app's icon again), as the stock widget.
-+            // Only ever replaced, not emptied: a closed card loses its image while
-+            // it leaves (the image role goes before the rest of its data).
-+            readonly property var liveIconSource: model?.image || (model?.iconName && model?.iconName !== model?.applicationIconName ? model?.iconName : "")
-+            property var iconSource: liveIconSource
-+            onLiveIconSourceChanged: if (liveIconSource) iconSource = liveIconSource
++            readonly property var iconSource: model?.image || (model?.iconName && model?.iconName !== model?.applicationIconName ? model?.iconName : "")
 +            readonly property var actionNames: model?.expired || isJob ? [] : (model?.actionNames || [])
 +            readonly property var actionLabels: model?.actionLabels || []
-+            readonly property var liveUrls: model?.urls || []
-+            property var urls: liveUrls
-+            onLiveUrlsChanged: if (liveUrls.length > 0) urls = liveUrls
++            readonly property var urls: model?.urls || []
 +            property bool bodyExpanded: false
++            readonly property bool inUse: bodyExpanded || replying || swipe.active
 +            readonly property string ageText: isJob && model?.jobState !== NotificationManager.Notifications.JobStateStopped ? ""
 +                : view.ageText(model?.updated && !isNaN(model?.updated.getTime()) ? model?.updated : model?.created)
 +            property bool replying: false
 +            // How far it is swiped (its way out when closed).
 +            readonly property real swipeX: face.x
++            function swipeBack() {
++                face.x = 0;
++            }
++            readonly property bool focused: list.activeFocus && list.currentKey === key
 +
 +            implicitHeight: content.implicitHeight + Kirigami.Units.largeSpacing * 2
 +
++            // Its row in the history, for its actions: looked up as they are
++            // used, so they never reach another notification.
++            function historyIndex() {
++                return cards.sourceIndex(key);
++            }
 +            function activate() {
 +                if (!clickable) {
 +                    return;
 +                }
-+                history.invokeDefaultAction(modelIndex, model?.resident ? NotificationManager.Notifications.None : NotificationManager.Notifications.Close);
++                history.invokeDefaultAction(historyIndex(), behavior());
 +                view.closeRequested();
 +            }
 +            function behavior() {
 +                return model?.resident ? NotificationManager.Notifications.None : NotificationManager.Notifications.Close;
 +            }
-+
-+            Keys.onReturnPressed: card.activate()
-+            Keys.onEnterPressed: card.activate()
-+            Keys.onDeletePressed: if (card.closable) history.close(card.modelIndex)
++            function close() {
++                if (closable) {
++                    history.close(historyIndex());
++                }
++            }
 +
 +            // Everything moves with a swipe; let go past a third of the width to close.
 +            Item {
 +                id: face
 +                width: card.width
 +                height: card.height
-+                opacity: 1 - Math.min(0.7, Math.abs(x) / card.width)
++                clip: height < card.implicitHeight - 0.5
++                opacity: 1 - Math.min(0.7, Math.abs(x) / Math.max(1, card.width))
 +
 +                Behavior on x {
 +                    enabled: !swipe.active
@@ -13039,7 +13700,7 @@ index 0000000..52f9307
 +                    onActiveChanged: {
 +                        if (!active) {
 +                            if (Math.abs(face.x) > card.width / 3) {
-+                                history.close(card.modelIndex);
++                                card.close();
 +                            } else {
 +                                face.x = 0;
 +                            }
@@ -13053,9 +13714,8 @@ index 0000000..52f9307
 +                    color: Qt.alpha(Kirigami.Theme.textColor, cardMouse.pressed && card.clickable ? 0.14 : (cardMouse.containsMouse ? 0.09 : 0.08))
 +                    // Focused: the focus color; else a thin edge, so cards stay apart
 +                    // from the see-through popup.
-+                    readonly property bool focused: card.parent && card.parent.ListView.isCurrentItem && list.activeFocus
-+                    border.width: focused ? 2 : 1
-+                    border.color: focused ? Colors.readable(Kirigami.Theme.focusColor, Kirigami.Theme.backgroundColor, true) : Qt.alpha(Kirigami.Theme.textColor, 0.08)
++                    border.width: card.focused ? 2 : 1
++                    border.color: card.focused ? Colors.readable(Kirigami.Theme.focusColor, Kirigami.Theme.backgroundColor, true) : Qt.alpha(Kirigami.Theme.textColor, 0.08)
 +                }
 +                MouseArea {
 +                    id: cardMouse
@@ -13105,8 +13765,8 @@ index 0000000..52f9307
 +                        }
 +                        CloseButton {
 +                            visible: card.closable
-+                            hot: cardMouse.containsMouse || card.activeFocus
-+                            onClicked: history.close(card.modelIndex)
++                            hot: cardMouse.containsMouse || card.focused
++                            onClicked: card.close()
 +                        }
 +                    }
 +
@@ -13143,26 +13803,14 @@ index 0000000..52f9307
 +                                }
 +                                CloseButton {
 +                                    visible: card.inGroup && card.closable
-+                                    hot: cardMouse.containsMouse || card.activeFocus
-+                                    onClicked: history.close(card.modelIndex)
++                                    hot: cardMouse.containsMouse || card.focused
++                                    onClicked: card.close()
 +                                }
 +                            }
-+                            // Grows and shrinks with the text (Details).
-+                            Item {
-+                                Layout.fillWidth: true
-+                                visible: bodyText.text !== ""
-+                                clip: true
-+                                property real shownHeight: bodyText.implicitHeight
-+                                Behavior on shownHeight {
-+                                    NumberAnimation {
-+                                        duration: Kirigami.Units.longDuration * 1.5
-+                                        easing.type: Easing.OutQuint
-+                                    }
-+                                }
-+                                implicitHeight: shownHeight
 +                            Text {
 +                                id: bodyText
-+                                width: parent.width
++                                Layout.fillWidth: true
++                                visible: text !== ""
 +                                // Notifications: already sanitized by the notification server.
 +                                // Jobs: what is being done (e.g. which file).
 +                                text: card.isJob ? (card.model?.jobDetails ? card.model?.jobDetails.text || "" : "") : (card.model?.body || "")
@@ -13176,7 +13824,6 @@ index 0000000..52f9307
 +                                elide: Text.ElideRight
 +                                renderType: Text.NativeRendering
 +                                onLinkActivated: link => Qt.openUrlExternally(link)
-+                            }
 +                            }
 +                            // Expand a long body.
 +                            CenterIconButton {
@@ -13234,13 +13881,13 @@ index 0000000..52f9307
 +                                readonly property bool paused: card.model?.jobState === NotificationManager.Notifications.JobStateSuspended
 +                                iconName: paused ? "media-playback-start-symbolic" : "media-playback-pause-symbolic"
 +                                label: paused ? i18ndc(view.domain, "Resume paused job", "Resume") : i18ndc(view.domain, "Pause running job", "Pause")
-+                                onClicked: paused ? history.resumeJob(card.modelIndex) : history.suspendJob(card.modelIndex)
++                                onClicked: paused ? history.resumeJob(card.historyIndex()) : history.suspendJob(card.historyIndex())
 +                            }
 +                            CenterIconButton {
 +                                visible: !!card.model?.killable
 +                                iconName: "media-playback-stop-symbolic"
 +                                label: i18ndc(view.domain, "Cancel running job", "Cancel")
-+                                onClicked: history.killJob(card.modelIndex)
++                                onClicked: history.killJob(card.historyIndex())
 +                            }
 +                        }
 +                        // Copied of total, speed, time left (stock strings).
@@ -13393,7 +14040,7 @@ index 0000000..52f9307
 +                                required property string modelData
 +                                text: card.actionLabels[index] || ""
 +                                onClicked: {
-+                                    history.invokeAction(card.modelIndex, modelData, card.behavior());
++                                    history.invokeAction(card.historyIndex(), modelData, card.behavior());
 +                                    view.closeRequested();
 +                                }
 +                            }
@@ -13430,7 +14077,7 @@ index 0000000..52f9307
 +                                if (replyField.text === "") {
 +                                    return;
 +                                }
-+                                history.reply(card.modelIndex, replyField.text, card.behavior());
++                                history.reply(card.historyIndex(), replyField.text, card.behavior());
 +                                replyField.text = "";
 +                                card.replying = false;
 +                            }
@@ -14880,10 +15527,10 @@ index 0000000..ac9da7f
 +}
 diff --git a/applets/systemtray/qml/centercolors.js b/applets/systemtray/qml/centercolors.js
 new file mode 100644
-index 0000000..d6ebf9b
+index 0000000..176680e
 --- /dev/null
 +++ b/applets/systemtray/qml/centercolors.js
-@@ -0,0 +1,208 @@
+@@ -0,0 +1,213 @@
 +/*
 +    SPDX-FileCopyrightText: 2026 Kinea contributors
 +    SPDX-License-Identifier: LGPL-2.0-or-later
@@ -14929,6 +15576,11 @@ index 0000000..d6ebf9b
 +}
 +function toColor(v, alpha) {
 +    return Qt.rgba(v[0], v[1], v[2], alpha === undefined ? 1 : alpha);
++}
++// For the cache: a color that comes from a theme object is a reference to it,
++// which is of no use once that object is gone.
++function copy(c) {
++    return Qt.rgba(c.r, c.g, c.b, c.a);
 +}
 +
 +function linear(x) {
@@ -15012,7 +15664,7 @@ index 0000000..d6ebf9b
 +    }
 +    const result = found[pick]
 +        ? {fill: toColor(found[pick].color), ink: toColor(inks[pick])}
-+        : {fill: highlight, ink: toColor(inks[0])};
++        : {fill: copy(highlight), ink: toColor(inks[0])};
 +    cache[id] = result;
 +    return result;
 +}
@@ -15053,7 +15705,7 @@ index 0000000..d6ebf9b
 +        const target = shape ? SHAPE_CONTRAST : TEXT_CONTRAST;
 +        const bgs = backgrounds(rgb(bg));
 +        const found = shiftLightness(rgb(color), c => bgs.every(b => contrast(c, b) >= target));
-+        cache[id] = found ? toColor(found.color) : color;
++        cache[id] = found ? toColor(found.color) : copy(color);
 +    }
 +    return cache[id];
 +}
