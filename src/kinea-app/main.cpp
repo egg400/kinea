@@ -27,7 +27,7 @@ int main(int argc, char *argv[])
     KAboutData about(QStringLiteral("kinea"),
                      i18n("Kinea"),
                      QStringLiteral(KINEA_PACKAGE_VERSION),
-                     i18n("A livelier, smoother KDE Plasma"),
+                     i18n("An add-on for KDE Plasma"),
                      KAboutLicense::GPL_V2);
     about.setLicense(KAboutLicense::GPL_V2, KAboutLicense::OrLaterVersions);
     about.setDesktopFileName(QStringLiteral("org.eggnos.Kinea"));

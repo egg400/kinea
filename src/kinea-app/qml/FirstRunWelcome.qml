@@ -21,7 +21,7 @@ FormCard.FormCardPage {
     }
 
     Kirigami.Heading {
-        text: i18n("A livelier, smoother Plasma")
+        text: i18n("An add-on for KDE Plasma")
         level: 1
         horizontalAlignment: Text.AlignHCenter
         wrapMode: Text.Wrap

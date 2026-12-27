@@ -192,7 +192,7 @@ FormCard.FormCardPage {
         Layout.bottomMargin: Kirigami.Units.largeSpacing
         FormCard.FormTextDelegate {
             text: i18n("Kinea %1", Backend.version)
-            description: i18n("A livelier, smoother KDE Plasma. Free software under the GNU GPL, version 2 or later.")
+            description: i18n("An add-on for KDE Plasma. Free software under the GNU GPL, version 2 or later.")
         }
     }
 }
