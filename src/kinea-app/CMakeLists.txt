@@ -44,6 +44,11 @@ qt_add_qml_module(kinea
         qml/StyleChoice.qml
 )
 
+# QML as bytecode only, without generated C++: that code calls Qt's private
+# API, which ties the app to one Qt minor version. The app has to start with
+# any Qt 6, so it can say why Kinea is paused after a Qt update.
+set_target_properties(kinea PROPERTIES QT_QMLCACHEGEN_ARGUMENTS "--only-bytecode")
+
 # The package version with its revision (e.g. 1.0.0-1), shown in the app and in
 # bug report info; scripts/build-kinea-app.sh passes it.
 set(KINEA_PACKAGE_VERSION "${PROJECT_VERSION}" CACHE STRING "Kinea package version")

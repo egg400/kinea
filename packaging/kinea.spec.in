@@ -22,8 +22,9 @@ Recommends:     libnotify
 Requires(post): coreutils curl
 
 # Library dependencies are found automatically, except the exact-version
-# dependencies on Qt's private API: they would block stock Qt updates. The
-# version guard (/opt/kinea/stamp) covers them instead.
+# dependencies on Qt's private API: they would block stock Qt updates. Only
+# the plugins have them, and the version guard (/opt/kinea/stamp) keeps those
+# from being loaded with another Qt version.
 %global __requires_exclude ^lib.*\\(Qt_[0-9.]+_PRIVATE_API\\)
 # The plugins and the app are already stripped; there is nothing to debug.
 %global debug_package %{nil}

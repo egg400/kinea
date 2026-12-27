@@ -27,6 +27,12 @@ podman exec -e PACKAGE_VERSION="$PACKAGE_VERSION" "$CONTAINER" sh -c '
     cmake --build /build/kinea-app-build -j${KINEA_BUILD_JOBS:-6}
 '
 
+# The app has to start after a Qt update too (to say why Kinea is paused).
+if objdump -p "$BUILD/kinea-app-build/kinea" | grep -q 'PRIVATE_API'; then
+    echo "The Kinea app uses Qt's private API, so it would only start with this Qt version." >&2
+    exit 1
+fi
+
 mkdir -p "$BUILD/out/bin"
 cp "$BUILD/kinea-app-build/kinea" "$BUILD/out/bin/kinea"
 objcopy --strip-debug --strip-unneeded "$BUILD/out/bin/kinea"
