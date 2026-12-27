@@ -24,7 +24,7 @@ FormCard.FormCardPage {
     // Copies the bug report details (Backend adds versions and the session)
     // with every setting's state.
     function copyBugReportInfo() {
-        const settings = Catalog.features.map(f => {
+        const settings = Catalog.availableFeatures(Backend).map(f => {
             let line = f.id + ": " + (Catalog.isOn(Backend, f) ? "on" : "off");
             for (const o of (f.options || [])) {
                 line += ", " + o.key + "=" + Catalog.optionValue(Backend, f, o);
@@ -88,7 +88,7 @@ FormCard.FormCardPage {
                 id: pageDelegate
                 required property var modelData
                 required property int index
-                readonly property var pageFeatures: Catalog.featuresIn(modelData.id)
+                readonly property var pageFeatures: Catalog.featuresIn(Backend, modelData.id)
                 readonly property int onCount: {
                     Backend.revision;
                     return pageFeatures.filter(f => Catalog.isOn(Backend, f)).length;

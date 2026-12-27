@@ -1,6 +1,6 @@
 # Kinea patch map
 
-One row per user-facing **feature** (what a settings toggle would switch); each feature names the patches and overlay files behind it. Patch paths are under `patches/<package>/<series>/`: every series of a package (e.g. `plasma-desktop/6.7` and `6.8`) has the same patches under the same numbers. KWin effects are under `kwin-effects/<KWin series>/` (`kinea_popupslide` under `kwin-effects/shared/`).
+One row per user-facing **feature** (what a settings toggle would switch); each feature names the patches and overlay files behind it. Patch paths are under `patches/<package>/<series>/`: every series of a package (e.g. `plasma-desktop/6.7` and `6.8`) has the same patches under the same numbers (one that a newer version no longer needs is left out, its number stays unused). KWin effects are under `kwin-effects/<KWin series>/` (`kinea_popupslide` under `kwin-effects/shared/`).
 
 Defaults are what most users are comfortable with; the livelier variants stay available as options.
 
@@ -12,7 +12,7 @@ Defaults are what most users are comfortable with; the livelier variants stay av
 | F2 | Hidden popups drop their transient parent instead of disabling content (calendar close 298 → 26 ms) | `plasma-desktop/0008` | On | Yes |
 | F3 | Clock calendar resets on show/hide only when it moved | `plasma-workspace/0002` | On | Yes |
 | F4 | Frame textures cached by content (fewer re-renders) | `kf6-ksvg/0001`, `0004` | On | Yes |
-| F5 | KSvg disk-cache saves held back while the user interacts | `kf6-ksvg/0002` | On | Maybe |
+| F5 | KSvg disk-cache saves held back while the user interacts | `kf6-ksvg/0002` (6.29 only) | On; not there from KDE Frameworks 6.33 | No: KSvg 6.33 keeps its cache in memory and saves nothing |
 | F6 | Tooltips keep the floating gap to a floating panel | `libplasma/0001` | On | Yes |
 | F10 | Tooltips of a side panel next to a full-width top/bottom panel line up with their icon (Plasma placed them from a guessed panel position, off by the other panel's thickness) | `libplasma/0003` | On | Yes |
 | F7 | Fit-content panels resize their window rarely (smooth length changes; makes the KWin fit-content race rarer) | `plasma-desktop/0012` | On | Maybe (side effect: invisible click strip past panel ends) |
@@ -81,7 +81,7 @@ Two kinds: **build order** (a patch is written on top of another, so the series 
 | `0011` on `0002` | Resizes the hover background |
 | `0009`, `0010` on `0008` | Same file, `CompactApplet.qml` |
 | `0013` on `0006` | Same delegate (`Task.qml`), icon handoff |
-| `kf6-ksvg/0002` on `0001` | Same plugin |
+| `kf6-ksvg/0002` on `0001` | Same plugin (6.29 only) |
 
 ## Settings keys (`~/.config/kinearc`, `[Features]`, default `true` except T1, X1, X2, X3 and X4)
 
@@ -91,7 +91,7 @@ Two kinds: **build order** (a patch is written on top of another, so the series 
 | F2 | `FasterPopupClosing` | `plasma-desktop/0021` | stock QTBUG-146992 workaround (content disabled while hidden) |
 | F3 | `CalendarKeepsPlace` | `plasma-workspace/0007` | calendar resets on every show/hide |
 | F4 | `FewerRedraws` | `kf6-ksvg/0003` (C++, `kineasettings.cpp`) | textures loaded by image, as in stock KSvg |
-| F5 | `DeferThemeCacheSaves` | `kf6-ksvg/0003` | disk cache saves never held back |
+| F5 | `DeferThemeCacheSaves` | `kf6-ksvg/0003` (6.29 only) | disk cache saves never held back; no such setting from KDE Frameworks 6.33 (`themeCacheOnDisk` in the app) |
 | F6 | `FloatingTooltips` | `libplasma/0002` (C++, `kineasettings.cpp`) | tooltips attached to the panel |
 | F10 | `SidePanelTooltips` | `libplasma/0003` (C++, `kineasettings.cpp`) | tooltips placed from Plasma's guess of the panel's position, as in stock |
 | F7 | `SmoothPanelResizing` | `plasma-desktop/0019` (shell package) | window resized with the content, no spare room |

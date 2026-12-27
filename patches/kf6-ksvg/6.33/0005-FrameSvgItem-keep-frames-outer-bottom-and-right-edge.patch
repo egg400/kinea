@@ -1,4 +1,4 @@
-From cb18c3bae2045b8ace5bbf4845e24116f97ee10c Mon Sep 17 00:00:00 2001
+From 9087e8f1278765311b1847aa8e5f3c5aee59a4cc Mon Sep 17 00:00:00 2001
 From: egg400 <156111195+egg400@users.noreply.github.com>
 Date: Wed, 16 Dec 2026 17:59:46 +0100
 Subject: [PATCH] FrameSvgItem: keep frames' outer bottom and right edges at

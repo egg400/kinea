@@ -11,6 +11,8 @@
 //   (kwinrc [Plugins]); they must switch together (QML asks KWin for its stock
 //   slide when off, and Kinea's effect must not slide the popups as well).
 // - "effectMotion": a KWin effect's KineaMotion option (false = stock).
+// Settings with needs are only there while that Backend property is true; go
+// through availableFeatures() instead of features.
 // Options (shown while their feature is on) are kwinrc [Effect-<effect>] keys.
 // Texts are user-facing; keep them in line with the Kinea docs.
 
@@ -200,6 +202,7 @@ var features = [
         id: "deferThemeCacheSaves", page: "performance", fix: true, kind: "feature", key: "DeferThemeCacheSaves",
         title: "No stutter during animations",
         description: "Plasma saves its cache while you aren't using it.",
+        needs: "themeCacheOnDisk",
     },
 
     // Experimental
@@ -276,8 +279,12 @@ function isOptIn(f) {
     return f.defaultOn === false;
 }
 
-function featuresIn(page, section) {
-    return features.filter(f => f.page === page && (section === undefined || f.section === section));
+function availableFeatures(backend) {
+    return features.filter(f => !f.needs || backend[f.needs]);
+}
+
+function featuresIn(backend, page, section) {
+    return availableFeatures(backend).filter(f => f.page === page && (section === undefined || f.section === section));
 }
 
 function isOn(backend, f) {
@@ -337,7 +344,7 @@ function presetIncludes(presetId, f) {
 }
 
 function applyPreset(backend, presetId) {
-    for (const f of features.filter(f => !isOptIn(f))) {
+    for (const f of availableFeatures(backend).filter(f => !isOptIn(f))) {
         setOn(backend, f, presetIncludes(presetId, f));
         if (presetId === "everything") {
             for (const o of (f.options || [])) {
@@ -350,7 +357,7 @@ function applyPreset(backend, presetId) {
 // The preset the current settings match, or "" (custom).
 function currentPreset(backend) {
     for (const p of presets) {
-        if (features.every(f => isOptIn(f) || isOn(backend, f) === presetIncludes(p.id, f))) {
+        if (availableFeatures(backend).every(f => isOptIn(f) || isOn(backend, f) === presetIncludes(p.id, f))) {
             return p.id;
         }
     }

@@ -10,6 +10,7 @@
 #include <KOSRelease>
 #include <KPluginMetaData>
 #include <KSharedConfig>
+#include <kcoreaddons_version.h>
 
 #include <QClipboard>
 #include <QDBusConnection>
@@ -84,6 +85,13 @@ bool KineaBackend::firstRunDone() const
 QString KineaBackend::version() const
 {
     return QStringLiteral(KINEA_PACKAGE_VERSION);
+}
+
+bool KineaBackend::themeCacheOnDisk() const
+{
+    // The Frameworks are released together, and Kinea only runs on the versions
+    // it was built for: KCoreAddons' version at build time is KSvg's.
+    return KCOREADDONS_VERSION < QT_VERSION_CHECK(6, 33, 0);
 }
 
 QString KineaBackend::plasmaStyle() const

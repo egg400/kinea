@@ -1,4 +1,4 @@
-From 843614bac8e1a87f6a30fb84d51cbec60503b589 Mon Sep 17 00:00:00 2001
+From 93a7290f3d110ca03d26d52b61ee0bc357871bcc Mon Sep 17 00:00:00 2001
 From: egg400 <156111195+egg400@users.noreply.github.com>
 Date: Wed, 16 Dec 2026 17:44:32 +0100
 Subject: [PATCH] FrameSvgItem: key whole-frame textures by the frame's size

@@ -48,7 +48,7 @@ FormCard.FormCardPage {
                 Layout.topMargin: sectionDelegate.modelData.title === "" ? Kirigami.Units.largeSpacing : 0
                 Layout.bottomMargin: sectionDelegate.index === page.sections.length - 1 ? Kirigami.Units.largeSpacing : 0
                 Repeater {
-                    model: Catalog.featuresIn(page.pageInfo.id, sectionDelegate.modelData.id)
+                    model: Catalog.featuresIn(Backend, page.pageInfo.id, sectionDelegate.modelData.id)
                     delegate: FeatureDelegate {
                         required property var modelData
                         feature: modelData

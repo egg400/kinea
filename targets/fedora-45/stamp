@@ -12,11 +12,11 @@
 #                 so it must match the installed KSvg exactly
 # libplasma:      the patched org.kde.plasma.core QML plugin uses libplasma's
 #                 private API, so it must match the installed libplasma exactly
-plasma-desktop 6.8.4-1.fc45
-kde-settings-plasma 44.0-1.fc45
-plasma-workspace 6.8.4-1.fc45
-plasma-workspace-libs 6.8.4-1.fc45
-kwin-common 6.8.4-1.fc45
-qt6-qtdeclarative 6.11.2-3.fc45
-kf6-ksvg 6.32.0-1.fc45
-libplasma 6.8.4-1.fc45
+plasma-desktop 6.8.4-2.fc45
+kde-settings-plasma 44.1-1.fc45
+plasma-workspace 6.8.4-2.fc45
+plasma-workspace-libs 6.8.4-2.fc45
+kwin-common 6.8.4-3.fc45
+qt6-qtdeclarative 6.12.1-1.fc45
+kf6-ksvg 6.33.0-1.fc45
+libplasma 6.8.4-2.fc45

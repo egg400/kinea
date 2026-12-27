@@ -73,7 +73,9 @@ package versions the version guard checks).
 
 Every series of a package has the same patches under the same numbers, so a
 change usually goes into each series (for example `plasma-desktop/6.7` and
-`6.8`); port it to the others in their targets' source trees.
+`6.8`); port it to the others in their targets' source trees. A patch that a
+newer version no longer needs is left out of that series, and its number stays
+unused there.
 
 For a new Plasma version, update the versions in the target's `sources` and
 `stamp` (and its series, for a new major version: copy the newest series to
