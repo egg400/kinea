@@ -1,3 +1,21 @@
+kinea (1.3.1-1~ubuntu26.10) stonking; urgency=medium
+
+  * Fedora 45: built for Qt 6.12.1, KDE Frameworks 6.33 and Fedora's rebuilt
+    Plasma 6.8.4 packages; without the setting "No stutter during
+    animations" there, since KSvg 6.33 keeps its cache in memory.
+  * Kinea app: starts with any Qt 6 version, so it can say why Kinea is
+    paused after a Qt update (on Fedora it didn't start then).
+  * Minimize: the window no longer shows again for a frame or two at its
+    icon. Restore: see-through windows keep their blur until they land.
+  * Task frames no longer flash at the end of a fade.
+  * System center: rebuilt notifications list (cards no longer overlap,
+    dismissing one notification keeps the rest of its group, unread ones no
+    longer show before they slide in); pages scroll like the rest of
+    Plasma; a small touchpad swipe on the volume or brightness slider no
+    longer jumps to the end.
+
+ -- Kinea <egg@eggnos.org>  Mon, 28 Dec 2026 00:10:21 +0100
+
 kinea (1.3.0-1~ubuntu26.10) stonking; urgency=medium
 
   * New Experimental setting "System center" (off by default): the system
