@@ -37,7 +37,7 @@ Defaults are what most users are comfortable with; the livelier variants stay av
 | M1 | Applet popups slide in and out (OutQuint both ways: fast start, slow end), no fade, clipped under the panel; popups with no panel next to them (Klipper's Meta+V popup at the pointer, desktop widgets' popups) grow from 0.8 and fade in at the pointer, and shrink and fade back into it | `plasma-desktop/0010`, `plasma-workspace/0004`, effect `kinea_popupslide` | On, **from just beyond the panel** | "From the screen edge" |
 | M2 | Menus and tooltips fade in with OutCubic instead of linear | effect `fadingpopups` (same id as stock) | On | |
 | M3 | Unpinned tasks open/close animated (room grows, icon slides in from the screen edge) | `plasma-desktop/0013` | On | Looks smooth only with F7 |
-| M4 | Minimize toward the task icon / restore (OutQuint) | effect `squash` (same id as stock) | On, **no overshoot** | "Small bounce when restoring" |
+| M4 | Minimize toward the task icon / restore (OutQuint) | effect `squash` (same id as stock); the parts of a minimize start together and take equally long, so KWin ends them in the same frame (a fade that ends first shows the window again at its icon) | On, **no overshoot** | "Small bounce when restoring" |
 | M5 | Maximize/restore stretch with OutQuint | effect `maximize` (same id as stock) | On, **350 ms** | "Slower" (500 ms) |
 
 ## Visual tweaks

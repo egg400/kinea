@@ -39,15 +39,21 @@
 // animationEnded. (animationEnded's animation id is always 0 for scripted
 // effects.) The deformation bumps are delayed, which is one more reason they
 // are off.
+//
+// Third pitfall: KWin removes every animation in the frame it ends in, and
+// draws the window without it from then on. If the fade of a minimize ended
+// before the travel, the window would show again at its icon, fully opaque,
+// until the travel ended too. A delay and a shorter duration that add up to
+// the travel's duration do not prevent that: a delay counts real time, a
+// running animation counts painted frames (whole milliseconds, 16 at most per
+// frame), so the two can end a frame or more apart. Therefore all parts of the
+// minimize start together and take equally long, which makes KWin end them in
+// the same frame; how the fade progresses is up to its curve alone (fadeOut).
 
 const config = {
     // Bubble deformations (thinner while travelling, squish, wobble); off,
     // see the top of this file.
     deform: false,
-    fadeStart: 0.10,        // minimize: fade-out starts at this part of the travel and
-                            // lasts until it ends (OutCubic: ~98% faded at 75%). It must
-                            // not end earlier: a finished animation is removed, which
-                            // would show the window again until the travel ends.
     // restore: the travel back is split into two Translations that add up:
     // most of the distance with OutQuint over restoreDuration (fast grow and
     // arrival), and a small share with OutBack over settleDuration, which
@@ -197,6 +203,21 @@ var squashEffect = {
         return config.deform ? list : [];
     },
 
+    // The fade on the way to the icon: InOutSine three times, which KWin
+    // multiplies. The window is still nearly opaque at 10% of the time, half
+    // faded at 30% and practically gone at 70%. "duration" and "delay" are
+    // those of the travel, never others (third pitfall at the top).
+    fadeOut: function (duration, delay) {
+        const fade = {
+            type: Effect.Opacity,
+            curve: QEasingCurve.InOutSine,
+            to: 0.0, // from: 1 (default)
+            duration: duration,
+            delay: delay,
+        };
+        return [fade, fade, fade];
+    },
+
     // Geometry of the travel between the window and its icon.
     path: function (window) {
         const iconRect = window.iconGeometry;
@@ -244,6 +265,7 @@ var squashEffect = {
             cancel(window.bubbleAnimations);
             delete window.bubbleAnimations;
         }
+        delete window.runningParts;
     },
 
     slotWindowMinimized: function (window) {
@@ -282,17 +304,9 @@ var squashEffect = {
                     duration: d,
                     delay: delay,
                 },
-                {
-                    // fade out during the flight; practically gone well before
-                    // the end, but only finished together with the travel
-                    type: Effect.Opacity,
-                    curve: QEasingCurve.OutCubic,
-                    to: 0.0, // from: 1 (default); no "from" because of the delay
-                    duration: d * (1 - config.fadeStart),
-                    delay: delay + d * config.fadeStart,
-                },
-            ]),
+            ], squashEffect.fadeOut(d, delay)),
         }));
+        window.runningParts = window.bubbleAnimations.length;
     },
 
     slotWindowUnminimized: function (window) {
@@ -358,6 +372,7 @@ var squashEffect = {
                 squashEffect.bump(squashEffect.deform(p.vertical, config.wobble2, config.wobble2 * 0.7), animationTime(150), settle + animationTime(160)),
             ])),
         }));
+        window.runningParts = window.bubbleAnimations.length;
     },
 
     slotWindowAdded: function (window) {
@@ -382,7 +397,16 @@ var squashEffect = {
         });
     },
 
+    // Called for every part of an animation that ends. KWin only blurs behind
+    // a window that is still moving while the role is set, so the role stays
+    // until the last part has ended: the fade of a restore is over well before
+    // the window has arrived.
     restoreForceBlurState: function (window) {
+        if (window.runningParts > 1) {
+            window.runningParts--;
+            return;
+        }
+        delete window.runningParts;
         window.setData(Effect.WindowForceBlurRole, null);
     },
 
