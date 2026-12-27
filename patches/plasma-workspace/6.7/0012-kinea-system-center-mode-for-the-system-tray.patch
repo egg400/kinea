@@ -1,4 +1,4 @@
-From 796e88cf9b9dd53e3dbb894b24508b38beb6e08c Mon Sep 17 00:00:00 2001
+From c00d4a6f1bb3f19fd37c758fe529739145cba6e3 Mon Sep 17 00:00:00 2001
 From: egg400 <156111195+egg400@users.noreply.github.com>
 Date: Thu, 10 Dec 2026 18:48:23 +0100
 Subject: [PATCH] kinea: system center mode for the system tray
@@ -56,67 +56,68 @@ popups). Strings reuse the stock widgets' translations.
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ---
- applets/systemtray/CMakeLists.txt             |   51 +
+ applets/systemtray/CMakeLists.txt             |   52 +
  applets/systemtray/centercamera.cpp           |  138 ++
  applets/systemtray/centercamera.h             |   41 +
  applets/systemtray/centercards.cpp            |  640 ++++++++
  applets/systemtray/centercards.h              |  137 ++
- applets/systemtray/centerwifi.cpp             |  165 +++
+ applets/systemtray/centerwifi.cpp             |  165 ++
  applets/systemtray/centerwifi.h               |   50 +
- applets/systemtray/qml/CenterBackupPage.qml   |  274 ++++
+ applets/systemtray/qml/CenterBackupPage.qml   |  277 ++++
  applets/systemtray/qml/CenterBackupState.qml  |   59 +
  applets/systemtray/qml/CenterBatteryState.qml |   20 +
- .../systemtray/qml/CenterBluetoothPage.qml    |  649 +++++++++
+ .../systemtray/qml/CenterBluetoothPage.qml    |  652 ++++++++
  .../systemtray/qml/CenterBluetoothState.qml   |   32 +
- .../systemtray/qml/CenterBrightnessPage.qml   |  415 ++++++
- applets/systemtray/qml/CenterCameraPage.qml   |  240 +++
+ .../systemtray/qml/CenterBrightnessPage.qml   |  421 +++++
+ applets/systemtray/qml/CenterCameraPage.qml   |  243 +++
  applets/systemtray/qml/CenterCameraState.qml  |   22 +
  applets/systemtray/qml/CenterCaption.qml      |   37 +
- .../systemtray/qml/CenterClipboardPage.qml    |  790 ++++++++++
+ .../systemtray/qml/CenterClipboardPage.qml    |  793 ++++++++++
  applets/systemtray/qml/CenterDeviceRow.qml    |  130 ++
- applets/systemtray/qml/CenterDevicesPage.qml  |  433 ++++++
+ applets/systemtray/qml/CenterDevicesPage.qml  |  436 ++++++
  applets/systemtray/qml/CenterDialog.qml       |  157 ++
- applets/systemtray/qml/CenterDisplayPage.qml  |  186 +++
+ applets/systemtray/qml/CenterDisplayPage.qml  |  189 +++
  applets/systemtray/qml/CenterDisplayState.qml |  135 ++
  applets/systemtray/qml/CenterFadeText.qml     |   54 +
  applets/systemtray/qml/CenterIconButton.qml   |  133 ++
- .../systemtray/qml/CenterKdeConnectPage.qml   |  617 ++++++++
+ .../systemtray/qml/CenterKdeConnectPage.qml   |  620 ++++++++
  .../systemtray/qml/CenterKdeConnectState.qml  |   55 +
- .../qml/CenterKeyboardLayoutPage.qml          |  190 +++
+ .../qml/CenterKeyboardLayoutPage.qml          |  193 +++
  .../qml/CenterKeyboardLayoutState.qml         |   37 +
  applets/systemtray/qml/CenterMediaArt.qml     |  124 ++
- applets/systemtray/qml/CenterMediaCard.qml    |  171 +++
- applets/systemtray/qml/CenterMediaPage.qml    |  343 +++++
+ applets/systemtray/qml/CenterMediaCard.qml    |  171 ++
+ applets/systemtray/qml/CenterMediaPage.qml    |  347 +++++
  applets/systemtray/qml/CenterMediaState.qml   |  239 +++
  applets/systemtray/qml/CenterNetworkState.qml |   68 +
- applets/systemtray/qml/CenterPowerPage.qml    |  773 ++++++++++
+ applets/systemtray/qml/CenterPowerPage.qml    |  776 ++++++++++
  applets/systemtray/qml/CenterPowerState.qml   |   36 +
- applets/systemtray/qml/CenterPrintersPage.qml |  521 +++++++
+ applets/systemtray/qml/CenterPrintersPage.qml |  524 +++++++
  applets/systemtray/qml/CenterRise.qml         |   96 ++
+ applets/systemtray/qml/CenterScrolling.qml    |   46 +
  applets/systemtray/qml/CenterSectionLabel.qml |   26 +
- applets/systemtray/qml/CenterSlider.qml       |  366 +++++
- applets/systemtray/qml/CenterSoundPage.qml    |  805 ++++++++++
+ applets/systemtray/qml/CenterSlider.qml       |  383 +++++
+ applets/systemtray/qml/CenterSoundPage.qml    |  810 ++++++++++
  applets/systemtray/qml/CenterSwitch.qml       |  145 ++
  applets/systemtray/qml/CenterTile.qml         |  305 ++++
  applets/systemtray/qml/CenterTintIcon.qml     |   54 +
- applets/systemtray/qml/CenterVaultsPage.qml   |  345 +++++
+ applets/systemtray/qml/CenterVaultsPage.qml   |  348 +++++
  applets/systemtray/qml/CenterVaultsState.qml  |   45 +
  .../systemtray/qml/CenterVolumeActions.qml    |   52 +
- applets/systemtray/qml/CenterWifiPage.qml     | 1058 ++++++++++++++
- applets/systemtray/qml/CenterWifiQrCode.qml   |   82 ++
+ applets/systemtray/qml/CenterWifiPage.qml     | 1061 +++++++++++++
+ applets/systemtray/qml/CenterWifiQrCode.qml   |   82 +
  .../systemtray/qml/ExpandedRepresentation.qml |    6 +-
  applets/systemtray/qml/HiddenItemsView.qml    |    4 +-
  .../systemtray/qml/SystemCenterAppIcons.qml   |  153 ++
  applets/systemtray/qml/SystemCenterBar.qml    |  534 +++++++
  .../qml/SystemCenterDynamicSegment.qml        |   70 +
- .../qml/SystemCenterNotifications.qml         | 1285 ++++++++++++++++
+ .../qml/SystemCenterNotifications.qml         | 1369 +++++++++++++++++
  .../systemtray/qml/SystemCenterSegment.qml    |  105 ++
- applets/systemtray/qml/SystemCenterView.qml   | 1289 +++++++++++++++++
+ applets/systemtray/qml/SystemCenterView.qml   | 1297 ++++++++++++++++
  applets/systemtray/qml/centercolors.js        |  213 +++
- applets/systemtray/qml/main.qml               |  511 ++++++-
+ applets/systemtray/qml/main.qml               |  511 +++++-
  applets/systemtray/systemtray.cpp             |   33 +
  applets/systemtray/systemtray.h               |   13 +
- 60 files changed, 15749 insertions(+), 8 deletions(-)
+ 61 files changed, 15956 insertions(+), 8 deletions(-)
  create mode 100644 applets/systemtray/centercamera.cpp
  create mode 100644 applets/systemtray/centercamera.h
  create mode 100644 applets/systemtray/centercards.cpp
@@ -153,6 +154,7 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
  create mode 100644 applets/systemtray/qml/CenterPowerState.qml
  create mode 100644 applets/systemtray/qml/CenterPrintersPage.qml
  create mode 100644 applets/systemtray/qml/CenterRise.qml
+ create mode 100644 applets/systemtray/qml/CenterScrolling.qml
  create mode 100644 applets/systemtray/qml/CenterSectionLabel.qml
  create mode 100644 applets/systemtray/qml/CenterSlider.qml
  create mode 100644 applets/systemtray/qml/CenterSoundPage.qml
@@ -173,7 +175,7 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
  create mode 100644 applets/systemtray/qml/centercolors.js
 
 diff --git a/applets/systemtray/CMakeLists.txt b/applets/systemtray/CMakeLists.txt
-index ca14d71..23d9877 100644
+index ca14d71..060113c 100644
 --- a/applets/systemtray/CMakeLists.txt
 +++ b/applets/systemtray/CMakeLists.txt
 @@ -57,6 +57,9 @@ set_property(TARGET systemtray_static PROPERTY POSITION_INDEPENDENT_CODE ON)
@@ -186,7 +188,7 @@ index ca14d71..23d9877 100644
      QML_SOURCES
          qml/AbstractItem.qml
          qml/BackgroundAppItem.qml
-@@ -68,6 +71,54 @@ plasma_add_applet(org.kde.plasma.systemtray
+@@ -68,6 +71,55 @@ plasma_add_applet(org.kde.plasma.systemtray
          qml/PlasmoidItem.qml
          qml/PulseAnimation.qml
          qml/SystemTrayState.qml
@@ -212,6 +214,7 @@ index ca14d71..23d9877 100644
 +        qml/CenterBrightnessPage.qml
 +        qml/CenterPowerPage.qml
 +        qml/CenterTile.qml
++        qml/CenterScrolling.qml
 +        qml/CenterSlider.qml
 +        qml/CenterBatteryState.qml
 +        qml/CenterBluetoothState.qml
@@ -1450,10 +1453,10 @@ index 0000000..ec8de9c
 +};
 diff --git a/applets/systemtray/qml/CenterBackupPage.qml b/applets/systemtray/qml/CenterBackupPage.qml
 new file mode 100644
-index 0000000..30b3d51
+index 0000000..d04f06e
 --- /dev/null
 +++ b/applets/systemtray/qml/CenterBackupPage.qml
-@@ -0,0 +1,274 @@
+@@ -0,0 +1,277 @@
 +/*
 +    SPDX-FileCopyrightText: 2026 Kinea contributors
 +    SPDX-License-Identifier: LGPL-2.0-or-later
@@ -1587,6 +1590,9 @@ index 0000000..30b3d51
 +                anchors.fill: parent
 +                clip: true
 +                boundsBehavior: Flickable.StopAtBounds
++                CenterScrolling {
++                    target: flick
++                }
 +                contentHeight: plans.implicitHeight
 +                interactive: contentHeight > height
 +                visible: page.planCount > 0
@@ -1821,10 +1827,10 @@ index 0000000..689169a
 +}
 diff --git a/applets/systemtray/qml/CenterBluetoothPage.qml b/applets/systemtray/qml/CenterBluetoothPage.qml
 new file mode 100644
-index 0000000..1b5410c
+index 0000000..ff8582c
 --- /dev/null
 +++ b/applets/systemtray/qml/CenterBluetoothPage.qml
-@@ -0,0 +1,649 @@
+@@ -0,0 +1,652 @@
 +/*
 +    SPDX-FileCopyrightText: 2026 Kinea contributors
 +    SPDX-License-Identifier: LGPL-2.0-or-later
@@ -2015,6 +2021,9 @@ index 0000000..1b5410c
 +            }
 +            clip: true
 +            boundsBehavior: Flickable.StopAtBounds
++            CenterScrolling {
++                target: list
++            }
 +            spacing: 2
 +            model: page.on ? devicesModel : null
 +            keyNavigationEnabled: true
@@ -2514,10 +2523,10 @@ index 0000000..961ddd3
 +}
 diff --git a/applets/systemtray/qml/CenterBrightnessPage.qml b/applets/systemtray/qml/CenterBrightnessPage.qml
 new file mode 100644
-index 0000000..86f8000
+index 0000000..e090432
 --- /dev/null
 +++ b/applets/systemtray/qml/CenterBrightnessPage.qml
-@@ -0,0 +1,415 @@
+@@ -0,0 +1,421 @@
 +/*
 +    SPDX-FileCopyrightText: 2026 Kinea contributors
 +    SPDX-License-Identifier: LGPL-2.0-or-later
@@ -2652,6 +2661,10 @@ index 0000000..86f8000
 +            Layout.fillHeight: true
 +            clip: true
 +            boundsBehavior: Flickable.StopAtBounds
++            CenterScrolling {
++                id: scrolling
++                target: flick
++            }
 +            contentHeight: content.implicitHeight
 +            interactive: contentHeight > height
 +            PlasmaComponents3.ScrollBar.vertical: PlasmaComponents3.ScrollBar {
@@ -2679,6 +2692,7 @@ index 0000000..86f8000
 +                        readonly property real fraction: maxBrightness > 0 ? brightness / maxBrightness : 0
 +                        title: label
 +                        CenterSlider {
++                            scroller: scrolling
 +                            Layout.fillWidth: true
 +                            label: display.label
 +                            iconName: "brightness-high-symbolic"
@@ -2700,6 +2714,7 @@ index 0000000..86f8000
 +                    readonly property real fraction: keyboard.brightnessMax > 0 ? keyboard.brightness / keyboard.brightnessMax : 0
 +                    title: i18nd(page.domain, "Keyboard Backlight")
 +                    CenterSlider {
++                        scroller: scrolling
 +                        Layout.fillWidth: true
 +                        label: i18nd(page.domain, "Keyboard Backlight")
 +                        iconName: "input-keyboard-brightness"
@@ -2935,10 +2950,10 @@ index 0000000..86f8000
 +}
 diff --git a/applets/systemtray/qml/CenterCameraPage.qml b/applets/systemtray/qml/CenterCameraPage.qml
 new file mode 100644
-index 0000000..4f5ffe7
+index 0000000..760acef
 --- /dev/null
 +++ b/applets/systemtray/qml/CenterCameraPage.qml
-@@ -0,0 +1,240 @@
+@@ -0,0 +1,243 @@
 +/*
 +    SPDX-FileCopyrightText: 2026 Kinea contributors
 +    SPDX-License-Identifier: LGPL-2.0-or-later
@@ -3097,6 +3112,9 @@ index 0000000..4f5ffe7
 +                anchors.fill: parent
 +                clip: true
 +                boundsBehavior: Flickable.StopAtBounds
++                CenterScrolling {
++                    target: list
++                }
 +                spacing: Kirigami.Units.smallSpacing * 2
 +                model: monitor
 +                PlasmaComponents3.ScrollBar.vertical: PlasmaComponents3.ScrollBar {
@@ -3252,10 +3270,10 @@ index 0000000..c073e6a
 +}
 diff --git a/applets/systemtray/qml/CenterClipboardPage.qml b/applets/systemtray/qml/CenterClipboardPage.qml
 new file mode 100644
-index 0000000..73d64cf
+index 0000000..8b98cc1
 --- /dev/null
 +++ b/applets/systemtray/qml/CenterClipboardPage.qml
-@@ -0,0 +1,790 @@
+@@ -0,0 +1,793 @@
 +/*
 +    SPDX-FileCopyrightText: 2026 Kinea contributors
 +    SPDX-License-Identifier: LGPL-2.0-or-later
@@ -3624,6 +3642,9 @@ index 0000000..73d64cf
 +                    anchors.fill: parent
 +                    clip: true
 +                    boundsBehavior: Flickable.StopAtBounds
++                    CenterScrolling {
++                        target: list
++                    }
 +                    spacing: 2
 +                    currentIndex: -1
 +                    keyNavigationEnabled: true
@@ -4184,10 +4205,10 @@ index 0000000..2a94089
 +}
 diff --git a/applets/systemtray/qml/CenterDevicesPage.qml b/applets/systemtray/qml/CenterDevicesPage.qml
 new file mode 100644
-index 0000000..f4a096c
+index 0000000..853a66a
 --- /dev/null
 +++ b/applets/systemtray/qml/CenterDevicesPage.qml
-@@ -0,0 +1,433 @@
+@@ -0,0 +1,436 @@
 +/*
 +    SPDX-FileCopyrightText: 2026 Kinea contributors
 +    SPDX-License-Identifier: LGPL-2.0-or-later
@@ -4317,6 +4338,9 @@ index 0000000..f4a096c
 +                anchors.fill: parent
 +                clip: true
 +                boundsBehavior: Flickable.StopAtBounds
++                CenterScrolling {
++                    target: list
++                }
 +                spacing: 2
 +                model: page.devices
 +                keyNavigationEnabled: true
@@ -4786,10 +4810,10 @@ index 0000000..56293dc
 +}
 diff --git a/applets/systemtray/qml/CenterDisplayPage.qml b/applets/systemtray/qml/CenterDisplayPage.qml
 new file mode 100644
-index 0000000..c4267db
+index 0000000..ec10892
 --- /dev/null
 +++ b/applets/systemtray/qml/CenterDisplayPage.qml
-@@ -0,0 +1,186 @@
+@@ -0,0 +1,189 @@
 +/*
 +    SPDX-FileCopyrightText: 2026 Kinea contributors
 +    SPDX-License-Identifier: LGPL-2.0-or-later
@@ -4904,6 +4928,9 @@ index 0000000..c4267db
 +            Layout.fillHeight: true
 +            clip: true
 +            boundsBehavior: Flickable.StopAtBounds
++            CenterScrolling {
++                target: rows
++            }
 +            interactive: contentHeight > height
 +            spacing: 2
 +            currentIndex: -1
@@ -5318,10 +5345,10 @@ index 0000000..4e0e34a
 +}
 diff --git a/applets/systemtray/qml/CenterKdeConnectPage.qml b/applets/systemtray/qml/CenterKdeConnectPage.qml
 new file mode 100644
-index 0000000..5d91c12
+index 0000000..46fb02d
 --- /dev/null
 +++ b/applets/systemtray/qml/CenterKdeConnectPage.qml
-@@ -0,0 +1,617 @@
+@@ -0,0 +1,620 @@
 +/*
 +    SPDX-FileCopyrightText: 2026 Kinea contributors
 +    SPDX-License-Identifier: LGPL-2.0-or-later
@@ -5445,6 +5472,9 @@ index 0000000..5d91c12
 +                anchors.fill: parent
 +                clip: true
 +                boundsBehavior: Flickable.StopAtBounds
++                CenterScrolling {
++                    target: flick
++                }
 +                contentHeight: devicesColumn.implicitHeight
 +                interactive: contentHeight > height
 +                PlasmaComponents3.ScrollBar.vertical: PlasmaComponents3.ScrollBar {
@@ -6002,10 +6032,10 @@ index 0000000..5e3cc08
 +}
 diff --git a/applets/systemtray/qml/CenterKeyboardLayoutPage.qml b/applets/systemtray/qml/CenterKeyboardLayoutPage.qml
 new file mode 100644
-index 0000000..37e0505
+index 0000000..88a250c
 --- /dev/null
 +++ b/applets/systemtray/qml/CenterKeyboardLayoutPage.qml
-@@ -0,0 +1,190 @@
+@@ -0,0 +1,193 @@
 +/*
 +    SPDX-FileCopyrightText: 2026 Kinea contributors
 +    SPDX-License-Identifier: LGPL-2.0-or-later
@@ -6097,6 +6127,9 @@ index 0000000..37e0505
 +            Layout.fillHeight: true
 +            clip: true
 +            boundsBehavior: Flickable.StopAtBounds
++            CenterScrolling {
++                target: list
++            }
 +            spacing: 2
 +            currentIndex: -1
 +            keyNavigationEnabled: true
@@ -6548,10 +6581,10 @@ index 0000000..a9db2d7
 +}
 diff --git a/applets/systemtray/qml/CenterMediaPage.qml b/applets/systemtray/qml/CenterMediaPage.qml
 new file mode 100644
-index 0000000..ce61426
+index 0000000..349eaf4
 --- /dev/null
 +++ b/applets/systemtray/qml/CenterMediaPage.qml
-@@ -0,0 +1,343 @@
+@@ -0,0 +1,347 @@
 +/*
 +    SPDX-FileCopyrightText: 2026 Kinea contributors
 +    SPDX-License-Identifier: LGPL-2.0-or-later
@@ -6652,6 +6685,10 @@ index 0000000..ce61426
 +                    clip: true
 +                    interactive: playerStrip.overflow
 +                    boundsBehavior: Flickable.StopAtBounds
++                    CenterScrolling {
++                        target: playerList
++                        onWheel: scroll.stop()
++                    }
 +                    model: page.media ? page.media.model : null
 +                    // By whole buttons, gliding.
 +                    function scrollBy(steps) {
@@ -7216,10 +7253,10 @@ index 0000000..2f419f1
 +}
 diff --git a/applets/systemtray/qml/CenterPowerPage.qml b/applets/systemtray/qml/CenterPowerPage.qml
 new file mode 100644
-index 0000000..cfc9602
+index 0000000..0ed25eb
 --- /dev/null
 +++ b/applets/systemtray/qml/CenterPowerPage.qml
-@@ -0,0 +1,773 @@
+@@ -0,0 +1,776 @@
 +/*
 +    SPDX-FileCopyrightText: 2026 Kinea contributors
 +    SPDX-License-Identifier: LGPL-2.0-or-later
@@ -7322,6 +7359,9 @@ index 0000000..cfc9602
 +            Layout.fillHeight: true
 +            clip: true
 +            boundsBehavior: Flickable.StopAtBounds
++            CenterScrolling {
++                target: flick
++            }
 +            contentHeight: content.implicitHeight
 +            interactive: contentHeight > height
 +            PlasmaComponents3.ScrollBar.vertical: PlasmaComponents3.ScrollBar {
@@ -8037,10 +8077,10 @@ index 0000000..01c3117
 +}
 diff --git a/applets/systemtray/qml/CenterPrintersPage.qml b/applets/systemtray/qml/CenterPrintersPage.qml
 new file mode 100644
-index 0000000..089feae
+index 0000000..07205a8
 --- /dev/null
 +++ b/applets/systemtray/qml/CenterPrintersPage.qml
-@@ -0,0 +1,521 @@
+@@ -0,0 +1,524 @@
 +/*
 +    SPDX-FileCopyrightText: 2026 Kinea contributors
 +    SPDX-License-Identifier: LGPL-2.0-or-later
@@ -8208,6 +8248,9 @@ index 0000000..089feae
 +                visible: !printers.serverUnavailable
 +                clip: true
 +                boundsBehavior: Flickable.StopAtBounds
++                CenterScrolling {
++                    target: list
++                }
 +                spacing: 2
 +                keyNavigationEnabled: true
 +                activeFocusOnTab: true
@@ -8664,6 +8707,58 @@ index 0000000..22701c4
 +        }
 +    }
 +}
+diff --git a/applets/systemtray/qml/CenterScrolling.qml b/applets/systemtray/qml/CenterScrolling.qml
+new file mode 100644
+index 0000000..77ab278
+--- /dev/null
++++ b/applets/systemtray/qml/CenterScrolling.qml
+@@ -0,0 +1,46 @@
++/*
++    SPDX-FileCopyrightText: 2026 Kinea contributors
++    SPDX-License-Identifier: LGPL-2.0-or-later
++*/
++
++import QtQuick
++
++import org.kde.kirigami as Kirigami
++
++// Wheel and touchpad scrolling for a Flickable or list, as in Plasma's own
++// ScrollView (same handler, same step). Without it Qt pushes the content with
++// each event and brakes it: a wheel is slow to come to rest, and a touchpad
++// moves it a fraction as far, without gliding on.
++Kirigami.WheelHandler {
++    id: handler
++    verticalStepSize: Application.styleHints.wheelScrollLines * 20
++    horizontalStepSize: Application.styleHints.wheelScrollLines * 20
++
++    // Whether it moves the content. The target's own moving, movementStarted
++    // and movementEnded are only for dragging and flicking.
++    property bool scrolling: false
++    // The same, and a moment after: between two turns of a wheel.
++    readonly property bool recent: (scrolling || pause.running) && !!target?.interactive
++    onWheel: {
++        scrolling = true;
++        rest.restart();
++        pause.restart();
++    }
++    readonly property Timer pause: Timer {
++        interval: 600
++    }
++    readonly property Timer rest: Timer {
++        interval: 120
++        onTriggered: handler.scrolling = false
++    }
++    readonly property Connections moves: Connections {
++        target: handler.target
++        enabled: handler.scrolling
++        function onContentYChanged() {
++            handler.rest.restart();
++        }
++        function onContentXChanged() {
++            handler.rest.restart();
++        }
++    }
++}
 diff --git a/applets/systemtray/qml/CenterSectionLabel.qml b/applets/systemtray/qml/CenterSectionLabel.qml
 new file mode 100644
 index 0000000..da4d2cd
@@ -8698,10 +8793,10 @@ index 0000000..da4d2cd
 +}
 diff --git a/applets/systemtray/qml/CenterSlider.qml b/applets/systemtray/qml/CenterSlider.qml
 new file mode 100644
-index 0000000..48b3ff4
+index 0000000..9dcfe49
 --- /dev/null
 +++ b/applets/systemtray/qml/CenterSlider.qml
-@@ -0,0 +1,366 @@
+@@ -0,0 +1,383 @@
 +/*
 +    SPDX-FileCopyrightText: 2026 Kinea contributors
 +    SPDX-License-Identifier: LGPL-2.0-or-later
@@ -8743,6 +8838,11 @@ index 0000000..48b3ff4
 +    // Above 0: the value snaps to this many steps (e.g. a keyboard backlight's
 +    // levels), shown as notches on the track.
 +    property int steps: 0
++    // Of the page it is on: while that scrolls, the wheel goes on scrolling it
++    // when the slider comes under the pointer.
++    property CenterScrolling scroller: null
++    // Of a wheel's step (120): a touchpad sends many small parts of one.
++    property int wheelDelta: 0
 +    function snapped(v) {
 +        return steps > 0 ? Math.round(v / maximum * steps) / steps * maximum : v;
 +    }
@@ -9007,9 +9107,21 @@ index 0000000..48b3ff4
 +                    }
 +                }
 +                onWheel: wheel => {
++                    if (slider.scroller?.recent) {
++                        wheel.accepted = false;
++                        return;
++                    }
 +                    const delta = (wheel.inverted ? -1 : 1) * (wheel.angleDelta.y ? wheel.angleDelta.y : -wheel.angleDelta.x);
-+                    const step = slider.steps > 0 ? slider.maximum / slider.steps : 0.05;
-+                    slider.moved(slider.snapped(Math.max(0, Math.min(slider.maximum, slider.value + Math.sign(delta) * step))));
++                    if (slider.wheelDelta * delta < 0) {
++                        slider.wheelDelta = 0;
++                    }
++                    slider.wheelDelta += delta;
++                    const steps = Math.trunc(slider.wheelDelta / 120);
++                    if (steps !== 0) {
++                        slider.wheelDelta -= steps * 120;
++                        const step = slider.steps > 0 ? slider.maximum / slider.steps : 0.05;
++                        slider.moved(slider.snapped(Math.max(0, Math.min(slider.maximum, slider.value + steps * step))));
++                    }
 +                }
 +            }
 +        }
@@ -9070,10 +9182,10 @@ index 0000000..48b3ff4
 +}
 diff --git a/applets/systemtray/qml/CenterSoundPage.qml b/applets/systemtray/qml/CenterSoundPage.qml
 new file mode 100644
-index 0000000..08b6cff
+index 0000000..18893ee
 --- /dev/null
 +++ b/applets/systemtray/qml/CenterSoundPage.qml
-@@ -0,0 +1,805 @@
+@@ -0,0 +1,810 @@
 +/*
 +    SPDX-FileCopyrightText: 2026 Kinea contributors
 +    SPDX-License-Identifier: LGPL-2.0-or-later
@@ -9311,6 +9423,10 @@ index 0000000..08b6cff
 +            Layout.fillHeight: true
 +            clip: true
 +            boundsBehavior: Flickable.StopAtBounds
++            CenterScrolling {
++                id: scrolling
++                target: flick
++            }
 +            contentHeight: (page.tab === "devices" ? devicesTab : streamsTab).implicitHeight
 +            interactive: contentHeight > height
 +            PlasmaComponents3.ScrollBar.vertical: PlasmaComponents3.ScrollBar {
@@ -9852,6 +9968,7 @@ index 0000000..08b6cff
 +                }
 +            }
 +            CenterSlider {
++                scroller: scrolling
 +                Layout.fillWidth: true
 +                label: item.name
 +                iconName: AudioIcon.forVolume(item.value, item.model.Muted, item.isInput ? "microphone-sensitivity" : "")
@@ -10403,10 +10520,10 @@ index 0000000..398d3f5
 +}
 diff --git a/applets/systemtray/qml/CenterVaultsPage.qml b/applets/systemtray/qml/CenterVaultsPage.qml
 new file mode 100644
-index 0000000..793ed7d
+index 0000000..51f0274
 --- /dev/null
 +++ b/applets/systemtray/qml/CenterVaultsPage.qml
-@@ -0,0 +1,345 @@
+@@ -0,0 +1,348 @@
 +/*
 +    SPDX-FileCopyrightText: 2026 Kinea contributors
 +    SPDX-License-Identifier: LGPL-2.0-or-later
@@ -10555,6 +10672,9 @@ index 0000000..793ed7d
 +                anchors.fill: parent
 +                clip: true
 +                boundsBehavior: Flickable.StopAtBounds
++                CenterScrolling {
++                    target: list
++                }
 +                spacing: 2
 +                currentIndex: -1
 +                keyNavigationEnabled: true
@@ -10863,10 +10983,10 @@ index 0000000..5b8c7c0
 +}
 diff --git a/applets/systemtray/qml/CenterWifiPage.qml b/applets/systemtray/qml/CenterWifiPage.qml
 new file mode 100644
-index 0000000..f1e9ad2
+index 0000000..6fbdf5a
 --- /dev/null
 +++ b/applets/systemtray/qml/CenterWifiPage.qml
-@@ -0,0 +1,1058 @@
+@@ -0,0 +1,1061 @@
 +/*
 +    SPDX-FileCopyrightText: 2026 Kinea contributors
 +    SPDX-License-Identifier: LGPL-2.0-or-later
@@ -11227,6 +11347,9 @@ index 0000000..f1e9ad2
 +            }
 +            clip: true
 +            boundsBehavior: Flickable.StopAtBounds
++            CenterScrolling {
++                target: flick
++            }
 +            contentHeight: content.implicitHeight
 +            interactive: contentHeight > height
 +            PlasmaComponents3.ScrollBar.vertical: PlasmaComponents3.ScrollBar {
@@ -12830,10 +12953,10 @@ index 0000000..78c5433
 +}
 diff --git a/applets/systemtray/qml/SystemCenterNotifications.qml b/applets/systemtray/qml/SystemCenterNotifications.qml
 new file mode 100644
-index 0000000..de24b6f
+index 0000000..07a6ca8
 --- /dev/null
 +++ b/applets/systemtray/qml/SystemCenterNotifications.qml
-@@ -0,0 +1,1285 @@
+@@ -0,0 +1,1369 @@
 +/*
 +    SPDX-FileCopyrightText: 2026 Kinea contributors
 +    SPDX-License-Identifier: LGPL-2.0-or-later
@@ -13201,6 +13324,10 @@ index 0000000..de24b6f
 +            anchors.fill: parent
 +            clip: true
 +            boundsBehavior: Flickable.StopAtBounds
++            CenterScrolling {
++                id: scrolling
++                target: list
++            }
 +            flickableDirection: Flickable.VerticalFlick
 +            contentWidth: width
 +            contentHeight: Math.max(0, entries.height - gap)
@@ -13209,8 +13336,8 @@ index 0000000..de24b6f
 +            }
 +            readonly property real gap: Kirigami.Units.smallSpacing
 +            readonly property real cardWidth: width - (contentHeight > height ? scrollBar.width + Kirigami.Units.smallSpacing : 0)
-+            // Which screenful is shown (entries are built a little ahead).
-+            readonly property int page: Math.floor(contentY / Math.max(1, height))
++            // Where it is, in quarters of what is shown.
++            readonly property int partsDown: Math.floor(contentY / Math.max(1, height / 4))
 +
 +            // Several that are closed at once (a group, clear all) go out one
 +            // after another, this far apart.
@@ -13227,13 +13354,42 @@ index 0000000..de24b6f
 +
 +            // Entries are built while near the part that is shown (the history can
 +            // be long); while hidden, where nothing is placed, the first ones.
-+            // Asked once they are placed, so each knows where it is.
++            // Those about to show at once, those further on one per frame, the
++            // nearest first, so that scrolling stays even. Asked once they are
++            // placed, so each knows where it is.
 +            function updateBuilt() {
++                let next = null;
++                let nextAway = Infinity;
++                let far = null;
 +                for (let i = 0; i < repeater.count; ++i) {
-+                    repeater.itemAt(i)?.updateBuilt();
++                    const entry = repeater.itemAt(i);
++                    const away = entry?.away() ?? NaN;
++                    if (away <= 0.25) {
++                        entry.build(true);
++                    } else if (away <= 1.75) {
++                        if (!entry.built && away < nextAway) {
++                            next = entry;
++                            nextAway = away;
++                        }
++                    } else if (away > 2.75 && entry.built && !entry.shownItem?.inUse) {
++                        far = entry;
++                    }
++                }
++                if (next) {
++                    next.build(true);
++                } else {
++                    far?.build(false);
++                }
++                if (next || far) {
++                    buildMore.restart();
 +                }
 +            }
-+            onPageChanged: Qt.callLater(updateBuilt)
++            Timer {
++                id: buildMore
++                interval: 16
++                onTriggered: list.updateBuilt()
++            }
++            onPartsDownChanged: Qt.callLater(updateBuilt)
 +            onHeightChanged: Qt.callLater(updateBuilt)
 +            Connections {
 +                target: cards
@@ -13359,10 +13515,25 @@ index 0000000..de24b6f
 +                        property bool built: false
 +                        // Built while the page was hidden.
 +                        property bool rises: false
-+                        function updateBuilt() {
-+                            const near = index < 12 || (cards.animated && y > 0 && y > (list.page - 1.5) * list.height && y < (list.page + 2.5) * list.height);
-+                            // Not one that is still under way, or in use.
-+                            if (built === near || phase !== "here" || openness < 1 || (built && shownItem?.inUse)) {
++                        // How far it is from the part that is shown, in screenfuls;
++                        // NaN: leave it as it is (under way, or not placed yet).
++                        function away() {
++                            if (index < 12) {
++                                return 0;
++                            }
++                            if (phase !== "here" || openness < 1) {
++                                return NaN;
++                            }
++                            if (!cards.animated) {
++                                return Infinity;
++                            }
++                            if (y <= 0) {
++                                return NaN;
++                            }
++                            return Math.max(0, list.contentY - y - height, y - list.contentY - list.height) / Math.max(1, list.height);
++                        }
++                        function build(needed) {
++                            if (built === needed || phase !== "here" || openness < 1) {
 +                                return;
 +                            }
 +                            steady = false;
@@ -13370,7 +13541,7 @@ index 0000000..de24b6f
 +                            stage.opacity = 1;
 +                            stage.scale = 1;
 +                            rises = !cards.animated;
-+                            built = near;
++                            built = needed;
 +                        }
 +
 +                        // How much of its room it takes: 0 folded, 1 all.
@@ -13398,7 +13569,7 @@ index 0000000..de24b6f
 +                        // the page shows (what changed while hidden is laid out then).
 +                        Timer {
 +                            interval: 100
-+                            running: entry.built && cards.animated && !entry.steady
++                            running: !!entry.shownItem && cards.animated && !entry.steady
 +                            onTriggered: entry.steady = true
 +                        }
 +
@@ -13410,7 +13581,7 @@ index 0000000..de24b6f
 +                            }
 +                            const more = height - lastHeight;
 +                            const placed = index === 0 || y > 0;
-+                            if (cards.animated && placed && list.contentY > 0 && y + lastHeight <= list.contentY && !list.moving) {
++                            if (cards.animated && placed && list.contentY > 0 && y + lastHeight <= list.contentY && !list.moving && !scrolling.scrolling) {
 +                                list.contentY = Math.max(0, list.contentY + more);
 +                            }
 +                            lastHeight = height;
@@ -13640,10 +13811,16 @@ index 0000000..de24b6f
 +            readonly property var actionLabels: model?.actionLabels || []
 +            readonly property var urls: model?.urls || []
 +            property bool bodyExpanded: false
++            // Whether its text has been longer than what shows at first.
++            property bool longBody: false
 +            readonly property bool inUse: bodyExpanded || replying || swipe.active
 +            readonly property string ageText: isJob && model?.jobState !== NotificationManager.Notifications.JobStateStopped ? ""
 +                : view.ageText(model?.updated && !isNaN(model?.updated.getTime()) ? model?.updated : model?.created)
++            // A reply that is left stays as typed.
 +            property bool replying: false
++            property bool replyOpened: false
++            onReplyingChanged: if (replying) replyOpened = true
++            readonly property bool canReply: !!model?.hasReplyAction && !model?.expired
 +            // How far it is swiped (its way out when closed).
 +            readonly property real swipeX: face.x
 +            function swipeBack() {
@@ -13737,36 +13914,38 @@ index 0000000..de24b6f
 +
 +                    // App, age, close. Inside a group, the heading has the app and
 +                    // the age and close go on the summary's line.
-+                    RowLayout {
++                    Loader {
 +                        Layout.fillWidth: true
-+                        visible: !card.inGroup
-+                        spacing: Kirigami.Units.smallSpacing
-+                        Kirigami.Icon {
-+                            visible: !card.inGroup
-+                            Layout.preferredWidth: Kirigami.Units.iconSizes.small
-+                            Layout.preferredHeight: Kirigami.Units.iconSizes.small
-+                            source: card.model?.applicationIconName || "preferences-desktop-notification-bell"
-+                        }
-+                        Text {
-+                            Layout.fillWidth: true
-+                            text: card.inGroup ? "" : (card.model?.applicationName || "")
-+                            font.pointSize: Kirigami.Theme.smallFont.pointSize
-+                            color: Kirigami.Theme.textColor
-+                            opacity: Colors.textOpacity(0.75, Kirigami.Theme.textColor, Kirigami.Theme.backgroundColor)
-+                            elide: Text.ElideRight
-+                            renderType: Text.NativeRendering
-+                        }
-+                        Text {
-+                            text: card.ageText
-+                            font.pointSize: Kirigami.Theme.smallFont.pointSize
-+                            color: Kirigami.Theme.textColor
-+                            opacity: Colors.textOpacity(0.6, Kirigami.Theme.textColor, Kirigami.Theme.backgroundColor)
-+                            renderType: Text.NativeRendering
-+                        }
-+                        CloseButton {
-+                            visible: card.closable
-+                            hot: cardMouse.containsMouse || card.focused
-+                            onClicked: card.close()
++                        active: !card.inGroup
++                        visible: active
++                        sourceComponent: RowLayout {
++                            spacing: Kirigami.Units.smallSpacing
++                            Kirigami.Icon {
++                                Layout.preferredWidth: Kirigami.Units.iconSizes.small
++                                Layout.preferredHeight: Kirigami.Units.iconSizes.small
++                                source: card.model?.applicationIconName || "preferences-desktop-notification-bell"
++                            }
++                            Text {
++                                Layout.fillWidth: true
++                                text: card.model?.applicationName || ""
++                                font.pointSize: Kirigami.Theme.smallFont.pointSize
++                                color: Kirigami.Theme.textColor
++                                opacity: Colors.textOpacity(0.75, Kirigami.Theme.textColor, Kirigami.Theme.backgroundColor)
++                                elide: Text.ElideRight
++                                renderType: Text.NativeRendering
++                            }
++                            Text {
++                                text: card.ageText
++                                font.pointSize: Kirigami.Theme.smallFont.pointSize
++                                color: Kirigami.Theme.textColor
++                                opacity: Colors.textOpacity(0.6, Kirigami.Theme.textColor, Kirigami.Theme.backgroundColor)
++                                renderType: Text.NativeRendering
++                            }
++                            CloseButton {
++                                visible: card.closable
++                                hot: cardMouse.containsMouse || card.focused
++                                onClicked: card.close()
++                            }
 +                        }
 +                    }
 +
@@ -13801,10 +13980,14 @@ index 0000000..de24b6f
 +                                    opacity: Colors.textOpacity(0.6, Kirigami.Theme.textColor, Kirigami.Theme.backgroundColor)
 +                                    renderType: Text.NativeRendering
 +                                }
-+                                CloseButton {
-+                                    visible: card.inGroup && card.closable
-+                                    hot: cardMouse.containsMouse || card.focused
-+                                    onClicked: card.close()
++                                Loader {
++                                    Layout.alignment: Qt.AlignTop
++                                    active: card.inGroup && card.closable
++                                    visible: active
++                                    sourceComponent: CloseButton {
++                                        hot: cardMouse.containsMouse || card.focused
++                                        onClicked: card.close()
++                                    }
 +                                }
 +                            }
 +                            Text {
@@ -13824,194 +14007,139 @@ index 0000000..de24b6f
 +                                elide: Text.ElideRight
 +                                renderType: Text.NativeRendering
 +                                onLinkActivated: link => Qt.openUrlExternally(link)
++                                onTruncatedChanged: if (truncated) card.longBody = true
 +                            }
 +                            // Expand a long body.
-+                            CenterIconButton {
-+                                visible: bodyText.truncated || card.bodyExpanded
-+                                implicitHeight: Kirigami.Units.gridUnit * 1.4
-+                                iconName: "go-down-symbolic"
-+                                iconRotation: card.bodyExpanded ? 180 : 0
-+                                label: i18ndc(view.domain, "Hides/expands item details", "Details")
-+                                onClicked: card.bodyExpanded = !card.bodyExpanded
++                            Loader {
++                                active: card.longBody
++                                visible: active && (bodyText.truncated || card.bodyExpanded)
++                                sourceComponent: CenterIconButton {
++                                    implicitHeight: Kirigami.Units.gridUnit * 1.4
++                                    iconName: "go-down-symbolic"
++                                    iconRotation: card.bodyExpanded ? 180 : 0
++                                    label: i18ndc(view.domain, "Hides/expands item details", "Details")
++                                    onClicked: card.bodyExpanded = !card.bodyExpanded
++                                }
 +                            }
 +                        }
-+                        Kirigami.Icon {
-+                            visible: !!card.iconSource && valid && !card.isJob
++                        Loader {
 +                            Layout.alignment: Qt.AlignTop
 +                            Layout.preferredWidth: Kirigami.Units.iconSizes.large
 +                            Layout.preferredHeight: Kirigami.Units.iconSizes.large
-+                            source: card.iconSource
-+                            smooth: true
++                            active: !!card.iconSource && !card.isJob
++                            visible: item?.valid ?? false
++                            sourceComponent: Kirigami.Icon {
++                                source: card.iconSource
++                                smooth: true
++                            }
 +                        }
 +                    }
 +
 +                    // A job: progress, pause/resume, cancel; when done, open the result.
 +                    // Hidden as a whole when empty: an empty but visible layout kept its
 +                    // old height in the card.
-+                    ColumnLayout {
++                    Loader {
 +                        Layout.fillWidth: true
-+                        visible: card.isJob && (jobRunning.visible || jobResult.visible)
-+                        spacing: Kirigami.Units.smallSpacing
-+                        RowLayout {
-+                            id: jobRunning
-+                            Layout.fillWidth: true
-+                            visible: card.model?.jobState !== NotificationManager.Notifications.JobStateStopped
++                        active: card.isJob
++                        visible: item?.needed ?? false
++                        sourceComponent: ColumnLayout {
++                            readonly property bool needed: jobRunning.needed || jobResult.needed
 +                            spacing: Kirigami.Units.smallSpacing
-+                            PlasmaComponents3.ProgressBar {
++                            RowLayout {
++                                id: jobRunning
++                                readonly property bool needed: card.model?.jobState !== NotificationManager.Notifications.JobStateStopped
 +                                Layout.fillWidth: true
-+                                from: 0
-+                                to: 100
-+                                value: card.model?.percentage || 0
-+                                Behavior on value {
-+                                    NumberAnimation {
-+                                        duration: Kirigami.Units.longDuration * 2
-+                                        easing.type: Easing.OutQuint
++                                visible: needed
++                                spacing: Kirigami.Units.smallSpacing
++                                PlasmaComponents3.ProgressBar {
++                                    Layout.fillWidth: true
++                                    from: 0
++                                    to: 100
++                                    value: card.model?.percentage || 0
++                                    Behavior on value {
++                                        NumberAnimation {
++                                            duration: Kirigami.Units.longDuration * 2
++                                            easing.type: Easing.OutQuint
++                                        }
 +                                    }
++                                    indeterminate: !(card.model?.percentage > 0)
 +                                }
-+                                indeterminate: !(card.model?.percentage > 0)
++                                Text {
++                                    text: i18ndc(view.domain, "Percentage of a job", "%1%", card.model?.percentage || 0)
++                                    font.pointSize: Kirigami.Theme.smallFont.pointSize
++                                    color: Kirigami.Theme.textColor
++                                    renderType: Text.NativeRendering
++                                }
++                                CenterIconButton {
++                                    visible: !!card.model?.suspendable
++                                    readonly property bool paused: card.model?.jobState === NotificationManager.Notifications.JobStateSuspended
++                                    iconName: paused ? "media-playback-start-symbolic" : "media-playback-pause-symbolic"
++                                    label: paused ? i18ndc(view.domain, "Resume paused job", "Resume") : i18ndc(view.domain, "Pause running job", "Pause")
++                                    onClicked: paused ? history.resumeJob(card.historyIndex()) : history.suspendJob(card.historyIndex())
++                                }
++                                CenterIconButton {
++                                    visible: !!card.model?.killable
++                                    iconName: "media-playback-stop-symbolic"
++                                    label: i18ndc(view.domain, "Cancel running job", "Cancel")
++                                    onClicked: history.killJob(card.historyIndex())
++                                }
 +                            }
++                            // Copied of total, speed, time left (stock strings).
 +                            Text {
-+                                text: i18ndc(view.domain, "Percentage of a job", "%1%", card.model?.percentage || 0)
++                                Layout.fillWidth: true
++                                visible: text !== "" && card.model?.jobState !== NotificationManager.Notifications.JobStateStopped
++                                text: {
++                                    const job = card.model?.jobDetails;
++                                    if (!job) {
++                                        return "";
++                                    }
++                                    const parts = [];
++                                    if (job.totalBytes > 0 && job.processedBytes > 0 && job.processedBytes <= job.totalBytes) {
++                                        parts.push(i18ndc(view.domain, "How many bytes have been copied", "%2 of %1",
++                                            KCoreAddons.Format.formatByteSize(job.totalBytes), KCoreAddons.Format.formatByteSize(job.processedBytes)));
++                                    }
++                                    if (card.model?.jobState === NotificationManager.Notifications.JobStateRunning && job.speed > 0) {
++                                        parts.push(i18ndc(view.domain, "Bytes per second", "%1/s", KCoreAddons.Format.formatByteSize(job.speed)));
++                                        const eta = (job.totalBytes - job.processedBytes) / job.speed;
++                                        if (eta >= 0.5 && eta < 60) {
++                                            parts.push(i18ndcp(view.domain, "seconds remaining, keep short", "%1 s remaining", "%1 s remaining", Math.round(eta)));
++                                        } else if (eta >= 60 && eta < 3600) {
++                                            parts.push(i18ndcp(view.domain, "minutes remaining, keep short", "%1 min remaining", "%1 min remaining", Math.round(eta / 60)));
++                                        } else if (eta >= 3600 && eta < 5 * 3600) {
++                                            parts.push(i18ndcp(view.domain, "hours remaining, keep short", "%1 h remaining", "%1 h remaining", Math.round(eta / 3600)));
++                                        }
++                                    }
++                                    return parts.join(" · ");
++                                }
 +                                font.pointSize: Kirigami.Theme.smallFont.pointSize
 +                                color: Kirigami.Theme.textColor
++                                opacity: Colors.textOpacity(0.7, Kirigami.Theme.textColor, Kirigami.Theme.backgroundColor)
++                                elide: Text.ElideRight
 +                                renderType: Text.NativeRendering
 +                            }
-+                            CenterIconButton {
-+                                visible: !!card.model?.suspendable
-+                                readonly property bool paused: card.model?.jobState === NotificationManager.Notifications.JobStateSuspended
-+                                iconName: paused ? "media-playback-start-symbolic" : "media-playback-pause-symbolic"
-+                                label: paused ? i18ndc(view.domain, "Resume paused job", "Resume") : i18ndc(view.domain, "Pause running job", "Pause")
-+                                onClicked: paused ? history.resumeJob(card.historyIndex()) : history.suspendJob(card.historyIndex())
-+                            }
-+                            CenterIconButton {
-+                                visible: !!card.model?.killable
-+                                iconName: "media-playback-stop-symbolic"
-+                                label: i18ndc(view.domain, "Cancel running job", "Cancel")
-+                                onClicked: history.killJob(card.historyIndex())
-+                            }
-+                        }
-+                        // Copied of total, speed, time left (stock strings).
-+                        Text {
-+                            Layout.fillWidth: true
-+                            visible: text !== "" && card.model?.jobState !== NotificationManager.Notifications.JobStateStopped
-+                            text: {
-+                                const job = card.model?.jobDetails;
-+                                if (!job) {
-+                                    return "";
++                            // A failed job: its message is the text above (as stock); the
++                            // error itself is only a number.
++                            RowLayout {
++                                id: jobResult
++                                readonly property url result: card.model?.jobDetails ? card.model?.jobDetails.effectiveDestUrl : ""
++                                readonly property bool needed: card.model?.jobState === NotificationManager.Notifications.JobStateStopped && !card.model?.jobError && result.toString() !== ""
++                                visible: needed
++                                // Fades in as it appears.
++                                onVisibleChanged: if (visible && Kirigami.Units.longDuration > 0) resultAppear.restart()
++                                OpacityAnimator {
++                                    id: resultAppear
++                                    target: jobResult
++                                    from: 0
++                                    to: 1
++                                    duration: Kirigami.Units.longDuration
++                                    easing.type: Easing.OutQuint
 +                                }
-+                                const parts = [];
-+                                if (job.totalBytes > 0 && job.processedBytes > 0 && job.processedBytes <= job.totalBytes) {
-+                                    parts.push(i18ndc(view.domain, "How many bytes have been copied", "%2 of %1",
-+                                        KCoreAddons.Format.formatByteSize(job.totalBytes), KCoreAddons.Format.formatByteSize(job.processedBytes)));
-+                                }
-+                                if (card.model?.jobState === NotificationManager.Notifications.JobStateRunning && job.speed > 0) {
-+                                    parts.push(i18ndc(view.domain, "Bytes per second", "%1/s", KCoreAddons.Format.formatByteSize(job.speed)));
-+                                    const eta = (job.totalBytes - job.processedBytes) / job.speed;
-+                                    if (eta >= 0.5 && eta < 60) {
-+                                        parts.push(i18ndcp(view.domain, "seconds remaining, keep short", "%1 s remaining", "%1 s remaining", Math.round(eta)));
-+                                    } else if (eta >= 60 && eta < 3600) {
-+                                        parts.push(i18ndcp(view.domain, "minutes remaining, keep short", "%1 min remaining", "%1 min remaining", Math.round(eta / 60)));
-+                                    } else if (eta >= 3600 && eta < 5 * 3600) {
-+                                        parts.push(i18ndcp(view.domain, "hours remaining, keep short", "%1 h remaining", "%1 h remaining", Math.round(eta / 3600)));
-+                                    }
-+                                }
-+                                return parts.join(" · ");
-+                            }
-+                            font.pointSize: Kirigami.Theme.smallFont.pointSize
-+                            color: Kirigami.Theme.textColor
-+                            opacity: Colors.textOpacity(0.7, Kirigami.Theme.textColor, Kirigami.Theme.backgroundColor)
-+                            elide: Text.ElideRight
-+                            renderType: Text.NativeRendering
-+                        }
-+                        // A failed job: its message is the text above (as stock); the
-+                        // error itself is only a number.
-+                        RowLayout {
-+                            id: jobResult
-+                            readonly property url result: card.model?.jobDetails ? card.model?.jobDetails.effectiveDestUrl : ""
-+                            visible: card.model?.jobState === NotificationManager.Notifications.JobStateStopped && !card.model?.jobError && result.toString() !== ""
-+                        // Fades in as it appears.
-+                        onVisibleChanged: if (visible && Kirigami.Units.longDuration > 0) resultAppear.restart()
-+                        OpacityAnimator {
-+                            id: resultAppear
-+                            target: jobResult
-+                            from: 0
-+                            to: 1
-+                            duration: Kirigami.Units.longDuration
-+                            easing.type: Easing.OutQuint
-+                        }
-+                            spacing: Kirigami.Units.smallSpacing
-+                            PlasmaComponents3.Button {
-+                                text: i18nd(view.domain, "Open")
-+                                icon.name: "document-open-symbolic"
-+                                onClicked: {
-+                                    Qt.openUrlExternally(parent.result);
-+                                    view.closeRequested();
-+                                }
-+                            }
-+                        }
-+                    }
-+
-+                    // Files (e.g. a screenshot): images as thumbnails, others as names;
-+                    // a click opens one, a drag takes them to another app.
-+                    Flow {
-+                        id: files
-+                        Layout.fillWidth: true
-+                        visible: card.urls.length > 0 && !card.isJob
-+                        spacing: Kirigami.Units.smallSpacing
-+                        Drag.dragType: Drag.Automatic
-+                        Drag.supportedActions: Qt.CopyAction
-+                        Drag.mimeData: { "text/uri-list": card.urls.map(u => u.toString()).join("\r\n") }
-+                        DragHandler {
-+                            id: filesDrag
-+                            target: null
-+                            onActiveChanged: files.Drag.active = active
-+                        }
-+                        Repeater {
-+                            model: card.urls.slice(0, 4)
-+                            delegate: Rectangle {
-+                                id: file
-+                                required property var modelData
-+                                readonly property string path: modelData.toString()
-+                                readonly property bool isImage: /\.(png|jpe?g|webp|gif|bmp|avif|jxl)$/i.test(path)
-+                                width: isImage ? Math.min(content.width, Kirigami.Units.gridUnit * 9) : Math.min(content.width, fileRow.implicitWidth + Kirigami.Units.largeSpacing * 2)
-+                                height: isImage ? Kirigami.Units.gridUnit * 5 : Kirigami.Units.gridUnit * 2
-+                                radius: Kirigami.Units.cornerRadius * 2
-+                                color: Qt.alpha(Kirigami.Theme.textColor, fileMouse.containsMouse ? 0.12 : 0.08)
-+                                clip: true
-+                                Image {
-+                                    visible: file.isImage
-+                                    anchors.fill: parent
-+                                    anchors.margins: 2
-+                                    source: file.isImage ? file.modelData : ""
-+                                    sourceSize.width: width * Screen.devicePixelRatio
-+                                    fillMode: Image.PreserveAspectCrop
-+                                    asynchronous: true
-+                                }
-+                                RowLayout {
-+                                    id: fileRow
-+                                    visible: !file.isImage
-+                                    anchors.centerIn: parent
-+                                    spacing: Kirigami.Units.smallSpacing
-+                                    Kirigami.Icon {
-+                                        Layout.preferredWidth: Kirigami.Units.iconSizes.small
-+                                        Layout.preferredHeight: Kirigami.Units.iconSizes.small
-+                                        source: "text-x-generic"
-+                                    }
-+                                    Text {
-+                                        Layout.maximumWidth: content.width - Kirigami.Units.gridUnit * 3
-+                                        text: decodeURIComponent(file.path.split("/").pop())
-+                                        color: Kirigami.Theme.textColor
-+                                        elide: Text.ElideMiddle
-+                                        renderType: Text.NativeRendering
-+                                    }
-+                                }
-+                                MouseArea {
-+                                    id: fileMouse
-+                                    anchors.fill: parent
-+                                    hoverEnabled: true
-+                                    cursorShape: Qt.PointingHandCursor
++                                spacing: Kirigami.Units.smallSpacing
++                                PlasmaComponents3.Button {
++                                    text: i18nd(view.domain, "Open")
++                                    icon.name: "document-open-symbolic"
 +                                    onClicked: {
-+                                        Qt.openUrlExternally(file.modelData);
++                                        Qt.openUrlExternally(parent.result);
 +                                        view.closeRequested();
 +                                    }
 +                                }
@@ -14019,67 +14147,146 @@ index 0000000..de24b6f
 +                        }
 +                    }
 +
-+                    // Actions, and a reply when the app offers one.
-+                    Flow {
++                    // Files (e.g. a screenshot): images as thumbnails, others as names;
++                    // a click opens one, a drag takes them to another app.
++                    Loader {
 +                        Layout.fillWidth: true
-+                        visible: (card.actionNames.length > 0 || (!!card.model?.hasReplyAction && !card.model?.expired)) && !card.replying
-+                        spacing: Kirigami.Units.smallSpacing
-+                        PlasmaComponents3.Button {
-+                            visible: !!card.model?.hasReplyAction && !card.model?.expired
-+                            text: card.model?.replyActionLabel || i18nd(view.domain, "Reply")
-+                            icon.name: "mail-reply-sender"
-+                            onClicked: {
-+                                card.replying = true;
-+                                replyField.forceActiveFocus();
++                        active: card.urls.length > 0 && !card.isJob
++                        visible: active
++                        sourceComponent: Flow {
++                            id: files
++                            spacing: Kirigami.Units.smallSpacing
++                            Drag.dragType: Drag.Automatic
++                            Drag.supportedActions: Qt.CopyAction
++                            Drag.mimeData: { "text/uri-list": card.urls.map(u => u.toString()).join("\r\n") }
++                            DragHandler {
++                                id: filesDrag
++                                target: null
++                                onActiveChanged: files.Drag.active = active
 +                            }
-+                        }
-+                        Repeater {
-+                            model: card.actionNames
-+                            delegate: PlasmaComponents3.Button {
-+                                required property int index
-+                                required property string modelData
-+                                text: card.actionLabels[index] || ""
-+                                onClicked: {
-+                                    history.invokeAction(card.historyIndex(), modelData, card.behavior());
-+                                    view.closeRequested();
++                            Repeater {
++                                model: card.urls.slice(0, 4)
++                                delegate: Rectangle {
++                                    id: file
++                                    required property var modelData
++                                    readonly property string path: modelData.toString()
++                                    readonly property bool isImage: /\.(png|jpe?g|webp|gif|bmp|avif|jxl)$/i.test(path)
++                                    width: isImage ? Math.min(content.width, Kirigami.Units.gridUnit * 9) : Math.min(content.width, fileRow.implicitWidth + Kirigami.Units.largeSpacing * 2)
++                                    height: isImage ? Kirigami.Units.gridUnit * 5 : Kirigami.Units.gridUnit * 2
++                                    radius: Kirigami.Units.cornerRadius * 2
++                                    color: Qt.alpha(Kirigami.Theme.textColor, fileMouse.containsMouse ? 0.12 : 0.08)
++                                    clip: true
++                                    Image {
++                                        visible: file.isImage
++                                        anchors.fill: parent
++                                        anchors.margins: 2
++                                        source: file.isImage ? file.modelData : ""
++                                        sourceSize.width: width * Screen.devicePixelRatio
++                                        fillMode: Image.PreserveAspectCrop
++                                        asynchronous: true
++                                    }
++                                    RowLayout {
++                                        id: fileRow
++                                        visible: !file.isImage
++                                        anchors.centerIn: parent
++                                        spacing: Kirigami.Units.smallSpacing
++                                        Kirigami.Icon {
++                                            Layout.preferredWidth: Kirigami.Units.iconSizes.small
++                                            Layout.preferredHeight: Kirigami.Units.iconSizes.small
++                                            source: "text-x-generic"
++                                        }
++                                        Text {
++                                            Layout.maximumWidth: content.width - Kirigami.Units.gridUnit * 3
++                                            text: decodeURIComponent(file.path.split("/").pop())
++                                            color: Kirigami.Theme.textColor
++                                            elide: Text.ElideMiddle
++                                            renderType: Text.NativeRendering
++                                        }
++                                    }
++                                    MouseArea {
++                                        id: fileMouse
++                                        anchors.fill: parent
++                                        hoverEnabled: true
++                                        cursorShape: Qt.PointingHandCursor
++                                        onClicked: {
++                                            Qt.openUrlExternally(file.modelData);
++                                            view.closeRequested();
++                                        }
++                                    }
 +                                }
 +                            }
 +                        }
 +                    }
-+                    RowLayout {
-+                        id: replyRow
++
++                    // Actions, and a reply when the app offers one.
++                    Loader {
 +                        Layout.fillWidth: true
-+                        visible: card.replying
-+                        spacing: Kirigami.Units.smallSpacing
-+                        // Fades in as it appears.
-+                        onVisibleChanged: if (visible && Kirigami.Units.longDuration > 0) replyAppear.restart()
-+                        OpacityAnimator {
-+                            id: replyAppear
-+                            target: replyRow
-+                            from: 0
-+                            to: 1
-+                            duration: Kirigami.Units.longDuration
-+                            easing.type: Easing.OutQuint
-+                        }
-+                        PlasmaComponents3.TextField {
-+                            id: replyField
-+                            Layout.fillWidth: true
-+                            placeholderText: card.model?.replyPlaceholderText || i18ndc(view.domain, "Text field placeholder", "Type a reply…")
-+                            onAccepted: sendButton.clicked()
-+                            Keys.onEscapePressed: card.replying = false
-+                        }
-+                        PlasmaComponents3.Button {
-+                            id: sendButton
-+                            enabled: replyField.text !== ""
-+                            text: card.model?.replySubmitButtonText || i18ndc(view.domain, "@action:button", "Send")
-+                            icon.name: card.model?.replySubmitButtonIconName || "document-send"
-+                            onClicked: {
-+                                if (replyField.text === "") {
-+                                    return;
++                        active: card.actionNames.length > 0 || card.canReply
++                        visible: active && !card.replying
++                        sourceComponent: Flow {
++                            spacing: Kirigami.Units.smallSpacing
++                            PlasmaComponents3.Button {
++                                visible: card.canReply
++                                text: card.model?.replyActionLabel || i18nd(view.domain, "Reply")
++                                icon.name: "mail-reply-sender"
++                                onClicked: {
++                                    card.replying = true;
++                                    reply.item.field.forceActiveFocus();
 +                                }
-+                                history.reply(card.historyIndex(), replyField.text, card.behavior());
-+                                replyField.text = "";
-+                                card.replying = false;
++                            }
++                            Repeater {
++                                model: card.actionNames
++                                delegate: PlasmaComponents3.Button {
++                                    required property int index
++                                    required property string modelData
++                                    text: card.actionLabels[index] || ""
++                                    onClicked: {
++                                        history.invokeAction(card.historyIndex(), modelData, card.behavior());
++                                        view.closeRequested();
++                                    }
++                                }
++                            }
++                        }
++                    }
++                    Loader {
++                        id: reply
++                        Layout.fillWidth: true
++                        active: card.replyOpened
++                        visible: active && card.replying
++                        sourceComponent: RowLayout {
++                            id: replyRow
++                            readonly property Item field: replyField
++                            spacing: Kirigami.Units.smallSpacing
++                            // Fades in as it appears.
++                            onVisibleChanged: if (visible && Kirigami.Units.longDuration > 0) replyAppear.restart()
++                            OpacityAnimator {
++                                id: replyAppear
++                                target: replyRow
++                                from: 0
++                                to: 1
++                                duration: Kirigami.Units.longDuration
++                                easing.type: Easing.OutQuint
++                            }
++                            PlasmaComponents3.TextField {
++                                id: replyField
++                                Layout.fillWidth: true
++                                placeholderText: card.model?.replyPlaceholderText || i18ndc(view.domain, "Text field placeholder", "Type a reply…")
++                                onAccepted: sendButton.clicked()
++                                Keys.onEscapePressed: card.replying = false
++                            }
++                            PlasmaComponents3.Button {
++                                id: sendButton
++                                enabled: replyField.text !== ""
++                                text: card.model?.replySubmitButtonText || i18ndc(view.domain, "@action:button", "Send")
++                                icon.name: card.model?.replySubmitButtonIconName || "document-send"
++                                onClicked: {
++                                    if (replyField.text === "") {
++                                        return;
++                                    }
++                                    history.reply(card.historyIndex(), replyField.text, card.behavior());
++                                    replyField.text = "";
++                                    card.replying = false;
++                                }
 +                            }
 +                        }
 +                    }
@@ -14093,8 +14300,8 @@ index 0000000..de24b6f
 +        id: closeButton
 +        property bool hot: false
 +        signal clicked()
-+        Layout.preferredWidth: Kirigami.Units.iconSizes.small + Kirigami.Units.smallSpacing * 2
-+        Layout.preferredHeight: Layout.preferredWidth
++        implicitWidth: Kirigami.Units.iconSizes.small + Kirigami.Units.smallSpacing * 2
++        implicitHeight: implicitWidth
 +        Layout.alignment: Qt.AlignTop
 +        opacity: hot || closeMouse.containsMouse || Kirigami.Settings.tabletMode ? 1 : 0.35
 +        Rectangle {
@@ -14232,10 +14439,10 @@ index 0000000..4121b9f
 +}
 diff --git a/applets/systemtray/qml/SystemCenterView.qml b/applets/systemtray/qml/SystemCenterView.qml
 new file mode 100644
-index 0000000..ac9da7f
+index 0000000..d59194f
 --- /dev/null
 +++ b/applets/systemtray/qml/SystemCenterView.qml
-@@ -0,0 +1,1289 @@
+@@ -0,0 +1,1297 @@
 +/*
 +    SPDX-FileCopyrightText: 2026 Kinea contributors
 +    SPDX-License-Identifier: LGPL-2.0-or-later
@@ -14994,6 +15201,14 @@ index 0000000..ac9da7f
 +            contentHeight: tiles.implicitHeight
 +            interactive: scrollable
 +            boundsBehavior: Flickable.StopAtBounds
++            // A row for each step of a wheel.
++            CenterScrolling {
++                id: tileScrolling
++                target: tileArea
++                verticalStepSize: tileArea.pitch
++                onWheel: snapAnimation.stop()
++                onScrollingChanged: if (!scrolling) tileArea.snap()
++            }
 +            clip: true
 +            // Back to the top when the center opens again.
 +            Connections {
@@ -15327,7 +15542,7 @@ index 0000000..ac9da7f
 +            height: tileArea.visibleArea.heightRatio * tileArea.height
 +            radius: width / 2
 +            color: Kirigami.Theme.textColor
-+            opacity: tileArea.moving || snapAnimation.running ? 0.45 : 0.25
++            opacity: tileArea.moving || tileScrolling.scrolling || snapAnimation.running ? 0.45 : 0.25
 +            Behavior on opacity {
 +                OpacityAnimator {
 +                    duration: Kirigami.Units.longDuration
