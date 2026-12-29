@@ -33,7 +33,7 @@ FormCard.FormCard {
             case "active":
                 return i18n("Most changes apply right away.");
             case "stock":
-                return i18n("Your distro updated Plasma or Qt, and this Kinea build was made for the previous versions. Kinea's changes come back with the next Kinea update.")
+                return i18n("Your distro updated Plasma or Qt, and this Kinea package has no build for the versions you have now. Kinea's changes come back with one of the next updates.")
                     + (Backend.overlayOffReason ? "\n" + Backend.overlayOffReason : "");
             default:
                 return i18n("Kinea's changes only load in its own session. You can change the settings here; to see them, log out and choose \"Plasma (Kinea)\" on the login screen.");

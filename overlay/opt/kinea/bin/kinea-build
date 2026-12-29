@@ -1,0 +1,143 @@
+#!/bin/sh
+# Choose the build of Kinea that fits the installed packages.
+#
+# The package holds one or more builds in /opt/kinea/builds/<build>/, named in
+# /opt/kinea/builds/list (newest first). Each one has:
+#   stamp   the stock package versions it was built against ("package version"
+#           per line). A line ending in "any-revision" also accepts the
+#           distribution's rebuilds of the same version, e.g. 6.8.4-4 for
+#           6.8.4-3.
+#   parts   its parts (folders next to this file), each with the packages it
+#           needs at the versions in the stamp
+#   info    "version": the Kinea package it was first in; "code": a
+#           fingerprint of Kinea's changes
+#
+# A build whose whole stamp matches is used for every part. If there is none,
+# the parts may come from several builds, as long as those have the same code:
+# Ubuntu hands out each source package of an update at its own pace, so for
+# some days many systems have a mix of old and new packages.
+#
+# Prints "<part> <folder>" for every part. If no build fits, it prints how the
+# closest one differs from the installed packages and fails.
+
+BUILDS=/opt/kinea/builds
+# The distribution's package format (filled in when the package is built).
+FORMAT=@FORMAT@
+
+exec awk -v dir="$BUILDS" -v format="$FORMAT" '
+# Read a build: its packages in the order of the stamp, its parts and its code.
+function read_build(b,    file, line, f, n, i) {
+    file = dir "/" b "/stamp"
+    while ((getline line < file) > 0) {
+        n = split(line, f)
+        if (n < 2 || f[1] !~ /^[A-Za-z0-9][A-Za-z0-9+._-]*$/) continue
+        package[b, ++packages[b]] = f[1]
+        want[b, f[1]] = f[2]
+        if (n > 2 && f[3] == "any-revision") any_revision[b, f[1]] = 1
+        watched[f[1]] = 1
+    }
+    close(file)
+    file = dir "/" b "/parts"
+    while ((getline line < file) > 0) {
+        n = split(line, f)
+        if (n < 2 || f[1] ~ /^#/) continue
+        part[b, ++parts[b]] = f[1]
+        for (i = 2; i <= n; i++) needs[b, f[1], i - 1] = f[i]
+        needed[b, f[1]] = n - 1
+    }
+    close(file)
+    file = dir "/" b "/info"
+    while ((getline line < file) > 0) {
+        n = split(line, f)
+        if (n == 2 && f[1] == "code") code[b] = f[2]
+    }
+    close(file)
+    return packages[b] > 0 && parts[b] > 0
+}
+
+# The installed versions of all packages in the stamps, in one query. A
+# package installed for several architectures has one line for each.
+function read_installed(    names, p, command, line, f, n) {
+    for (p in watched) names = names " " p
+    if (format == "deb")
+        command = "dpkg-query -W -f=\047${Package} ${Version} ${db:Status-Status}\\n\047" names " 2>/dev/null"
+    else
+        command = "rpm -q --qf \047%{NAME} %{VERSION}-%{RELEASE} installed\\n\047" names " 2>/dev/null"
+    while ((command | getline line) > 0) {
+        n = split(line, f)
+        if (n != 3 || !(f[1] in watched) || f[3] != "installed") continue
+        if (!(f[1] in installed)) installed[f[1]] = f[2] ""
+        else if (installed[f[1]] != f[2] "") installed[f[1]] = installed[f[1]] " " f[2]
+    }
+    close(command)
+    for (p in watched) if (!(p in installed)) installed[p] = "not-installed"
+}
+
+# The version without the package revision (the part after the last "-").
+function upstream(version) {
+    sub(/-[^-]*$/, "", version)
+    return version
+}
+
+# Compared as text: as numbers, 6.10 and 6.1 would be equal.
+function fits(b, p) {
+    if (!((b, p) in want)) return 0
+    if (installed[p] "" == want[b, p] "") return 1
+    return ((b, p) in any_revision) && upstream(installed[p]) "" == upstream(want[b, p]) ""
+}
+
+function part_fits(b, name,    i) {
+    if (!((b, name) in needed)) return 0
+    for (i = 1; i <= needed[b, name]; i++) if (!fits(b, needs[b, name, i])) return 0
+    return 1
+}
+
+BEGIN {
+    while ((getline line < (dir "/list")) > 0) {
+        if (line !~ /^[A-Za-z0-9][A-Za-z0-9+._~-]*$/) continue
+        if (read_build(line)) build[++builds] = line
+    }
+    if (!builds) {
+        print "no build found in " dir ";"
+        exit 1
+    }
+    read_installed()
+
+    # A build that fits as a whole.
+    for (i = 1; i <= builds; i++) {
+        b = build[i]
+        for (k = 1; k <= packages[b]; k++) if (!fits(b, package[b, k])) different[b]++
+        if (!different[b]) {
+            for (k = 1; k <= parts[b]; k++) print part[b, k], dir "/" b "/" part[b, k]
+            exit 0
+        }
+    }
+
+    # Every part from the newest build with the same code that fits it.
+    for (i = 1; i <= builds; i++) {
+        b = build[i]
+        if (code[b] == "" || (code[b] in tried)) continue
+        tried[code[b]] = 1
+        chosen = ""
+        for (k = 1; k <= parts[b]; k++) {
+            for (j = i; j <= builds; j++)
+                if (code[build[j]] == code[b] && part_fits(build[j], part[b, k])) break
+            if (j > builds) break
+            chosen = chosen part[b, k] " " dir "/" build[j] "/" part[b, k] "\n"
+        }
+        if (k > parts[b]) {
+            printf "%s", chosen
+            exit 0
+        }
+    }
+
+    # None: how the closest build differs.
+    closest = build[1]
+    for (i = 2; i <= builds; i++) if (different[build[i]] < different[closest]) closest = build[i]
+    for (k = 1; k <= packages[closest]; k++) {
+        p = package[closest, k]
+        if (!fits(closest, p)) reason = reason " " p " (built for " want[closest, p] ", installed " installed[p] ");"
+    }
+    print substr(reason, 2)
+    exit 1
+}'

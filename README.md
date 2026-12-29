@@ -19,8 +19,8 @@ runs in its own login session, next to your normal Plasma.
   other panels, tooltips on a floating panel stick to the screen edge, and
   tooltips on a side panel sit next to the wrong spot. With a task manager
   on each screen, windows don't always minimize into their icon.
-- **Animations stutter.** Plasma can save its cache in the middle of an
-  animation and redraws frames it already drew.
+- **Animations stutter.** Plasma redraws frames it already drew, and on
+  Kubuntu 26.10 it can save its cache in the middle of an animation.
 
 Every change can be switched off in the Kinea app. The "Bugfixes and
 optimizations only" preset leaves Plasma's look and motion exactly as stock.
@@ -40,12 +40,16 @@ optimizations only" preset leaves Plasma's look and motion exactly as stock.
   style picked in the first-run guide becomes the normal session's style
   too. Kinea's own switches and animation options only affect the Kinea
   session.
-- **Built for one Plasma version at a time.** The patched parts use Plasma's
-  and Qt's private interfaces, so each Kinea build matches exact package
-  versions. When your distribution updates Plasma before Kinea is updated,
-  the Kinea session notices at login and runs as stock Plasma until the next
-  Kinea update. Distributions with fixed releases (Kubuntu, Fedora) suit
-  Kinea better than rolling ones, where this happens more often.
+- **Built for exact Plasma versions.** The patched parts use Plasma's and
+  Qt's private interfaces, so each build of Kinea matches exact package
+  versions. A Kinea package can hold builds for several versions: a new one,
+  and older ones from the previous release. At every login, the Kinea session
+  loads the one that fits. If none does, because your distribution updated
+  Plasma before Kinea, the session runs as stock Plasma until a matching
+  Kinea update arrives. That happens least on distributions that keep one Plasma
+  version for a whole release, such as Kubuntu. It can happen more often on
+  Fedora, which updates Plasma, Qt and KDE Frameworks during a release, and
+  most often on rolling distributions.
 - **Settings apply live.** The Kinea app writes `~/.config/kinearc` and
   KWin's effect options; the patched code follows them without a restart.
 
@@ -80,8 +84,8 @@ Problems that turn out to be Plasma bugs are welcome here too.
 |---|---|
 | `patches/` | Patch series per KDE source package and version (`patches/<package>/<series>/`, `git format-patch`), applied to the distribution's source |
 | `kwin-effects/` | KWin script effects: copies of KWin's effects per KWin version, and Kinea's own (`shared/`) |
-| `targets/` | One folder per distribution release: its settings, the source versions and series it uses, and its stamp |
-| `overlay/` | Files installed as they are: the session, `startkinea`, the Kinea Plasma Styles |
+| `targets/` | One folder per distribution release: its settings, the source versions and series it uses, the package versions it's made for (`stamp`, `parts`), and the last published package |
+| `overlay/` | Files installed as they are: the session, `startkinea`, `kinea-build` (picks the build that fits), the Kinea Plasma Styles |
 | `src/kinea-app/` | The Kinea app (settings, presets, first-run guide); Qt Quick with Kirigami |
 | `src/kinea-qml/` | The `org.eggnos.kinea` QML module the patched QML reads its settings from |
 | `packaging/` | Package metadata, version and changelog |

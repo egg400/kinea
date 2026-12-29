@@ -19,6 +19,7 @@ Description: KDE Plasma add-on: instant popups, click feedback, fewer bugs and s
  replaced, and the normal Plasma session stays untouched. Every change can be
  switched off in the Kinea app.
  .
- Each build is made for the exact Plasma and Qt versions of one distro
- release. After a distro update of Plasma or Qt, the Kinea session runs as
+ Kinea is built for exact Plasma and Qt versions of one distro release. The
+ package can hold builds for several versions, and the session uses the one
+ that fits. If none does after a distro update of Plasma or Qt, it runs as
  stock Plasma until a matching Kinea update arrives.

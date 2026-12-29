@@ -10,6 +10,7 @@
 #   CONTAINER   the build container (kinea-build-<target>)
 #   SOURCES     targets/<target>/sources
 #   STAMP       targets/<target>/stamp
+#   PARTS       targets/<target>/parts
 
 # Load a target, or list the targets and exit if it is missing or unknown.
 load_target() { # target
@@ -25,6 +26,7 @@ load_target() { # target
     CONTAINER=${KINEA_BUILD_CONTAINER:-kinea-build-$TARGET}
     SOURCES=$TDIR/sources
     STAMP=$TDIR/stamp
+    PARTS=$TDIR/parts
 }
 
 # Lines of a "<name> <version> ..." list file, without comments and blank lines.
@@ -59,6 +61,65 @@ stamp_version() { # binary package
     v=$(list_entries "$STAMP" | awk -v p="$1" '$1 == p { print $2 }')
     [ -n "$v" ] || { echo "$1 is not in the stamp" >&2; return 1; }
     echo "$v"
+}
+
+# Name of a build's folder in /opt/kinea/builds: its Plasma version and a
+# fingerprint of the versions in its stamp. So builds for other versions never
+# share a folder, and a new build for the same versions replaces the old one.
+build_name() { # stamp
+    plasma=$(list_entries "$1" | awk '$1 == "plasma-desktop" { print $2 }')
+    plasma=${plasma#*:}
+    [ -n "$plasma" ] || { echo "plasma-desktop is not in $1" >&2; return 1; }
+    echo "${plasma%-*}-$(list_entries "$1" | awk '{ print $1, $2 }' | LC_ALL=C sort | sha256sum | cut -c1-7)"
+}
+
+# Fingerprint of the code a build holds: the lines the target's patches change,
+# the org.eggnos.kinea module, the KWin effects and the parts. Only builds with
+# the same one are combined (see overlay/opt/kinea/bin/kinea-build). Left out is
+# what changes without the code: comments, build files, and the context lines
+# of the patches, which rebasing onto the next Plasma version changes.
+code_id() {
+    (
+        cd "$PROJECT"
+        {
+            list_entries "$SOURCES" | while read -r pkg _version series; do
+                for p in "patches/$pkg/$series"/*.patch; do
+                    [ -f "$p" ] || continue
+                    echo "$pkg ${p##*/}"
+                    grep -a '^[+-]' "$p" | grep -avE '^(\+\+\+|---) '
+                done
+            done
+            find src/kinea-qml kwin-effects/shared "kwin-effects/$KWIN_SERIES" -type f ! -name CMakeLists.txt \
+                | LC_ALL=C sort | while read -r f; do echo "$f"; cat "$f"; done
+        } | grep -avE '^[+-]?[[:space:]]*//'
+        list_entries "$PARTS"
+    ) | sha256sum | cut -c1-12
+}
+
+# Every package in the stamp has to belong to a part, and the other way round.
+check_parts() {
+    list_entries "$PARTS" | awk '{ for (i = 2; i <= NF; i++) print $i }' | sort -u > "$BUILD/.parts"
+    list_entries "$STAMP" | awk '{ print $1 }' | sort -u | cmp -s - "$BUILD/.parts" || {
+        echo "The packages in targets/$TARGET/parts and targets/$TARGET/stamp are not the same." >&2
+        exit 1
+    }
+    rm -f "$BUILD/.parts"
+}
+
+# Library dependencies of a package with several builds, from the "depends"
+# file of each: those of the oldest build, as far as every build has them. So
+# the package also installs where the newest versions aren't out yet. What only
+# some builds need, the stock packages in those builds' stamps bring along.
+shared_depends() { # folder of the builds
+    awk -v builds="$(wc -l < "$1/list")" '
+        { library = $1; sub(/\(.*/, "", library) }
+        !((FILENAME, library) in seen) { seen[FILENAME, library] = 1; count[library]++ }
+        FILENAME != file { file = FILENAME; lines = 0 }
+        { line[++lines] = $0; name[lines] = library }
+        END {
+            for (i = 1; i <= lines; i++) if (count[name[i]] == builds) print line[i]
+            for (library in count) if (count[library] < builds) print "only some builds need " library | "sort >&2"
+        }' $(sed "s|.*|$1/&/depends|" "$1/list")
 }
 
 start_container() {

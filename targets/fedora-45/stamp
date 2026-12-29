@@ -1,12 +1,15 @@
-# Stock package versions this overlay was built against ("package version",
-# version-release as rpm reports it). startkinea switches the overlay off if
-# any installed version differs.
+# Stock package versions this build was made against ("package version",
+# version-release as rpm reports it). kinea-build only chooses it if the
+# installed versions are the same.
+# parts: which part of the build needs which package.
+# any-revision: a rebuild of the same version is fine too.
 # plasma-desktop: source of the patched task manager and panel plugins, and of
 #                 the desktop shell package the overlay holds a full copy of
 # kde-settings-plasma: adds a file to the desktop shell package
 # plasma-workspace, plasma-workspace-libs: source of the patched system tray
 #                 (in -libs) and digital clock plugins
-# kwin-common:    source of the copied KWin script effects
+# kwin-common:    source of the copied KWin script effects (any revision:
+#                 nothing compiled comes from KWin)
 # qt6-qtdeclarative: compiled QML in the plugins uses Qt's private QML ABI
 # kf6-ksvg:       the patched org.kde.ksvg QML plugin uses KSvg's private API,
 #                 so it must match the installed KSvg exactly
@@ -16,7 +19,7 @@ plasma-desktop 6.8.4-2.fc45
 kde-settings-plasma 44.1-1.fc45
 plasma-workspace 6.8.4-2.fc45
 plasma-workspace-libs 6.8.4-2.fc45
-kwin-common 6.8.4-3.fc45
+kwin-common 6.8.4-3.fc45 any-revision
 qt6-qtdeclarative 6.12.1-1.fc45
 kf6-ksvg 6.33.0-1.fc45
 libplasma 6.8.4-2.fc45

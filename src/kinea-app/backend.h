@@ -37,6 +37,9 @@ class KineaBackend : public QObject
     Q_PROPERTY(QString overlayOffReason READ overlayOffReason CONSTANT)
     Q_PROPERTY(bool firstRunDone READ firstRunDone NOTIFY revisionChanged)
     Q_PROPERTY(QString version READ version CONSTANT)
+    // The version of the installed package if it differs, else empty: a
+    // package also holds older builds of Kinea, each with its own app.
+    Q_PROPERTY(QString otherPackageVersion READ otherPackageVersion CONSTANT)
     // Whether KSvg saves its theme cache to disk (up to KDE Frameworks 6.32).
     Q_PROPERTY(bool themeCacheOnDisk READ themeCacheOnDisk CONSTANT)
     // The Plasma Style in use (plasmarc), and the one to go back to.
@@ -54,6 +57,7 @@ public:
     QString overlayOffReason() const;
     bool firstRunDone() const;
     QString version() const;
+    QString otherPackageVersion() const;
     bool themeCacheOnDisk() const;
     QString plasmaStyle() const;
     QString previousStyle() const;

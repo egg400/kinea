@@ -16,16 +16,17 @@ Requires:       plasma-desktop
 Requires:       kwin
 Requires:       qt6qml(org.kde.kirigami)
 Requires:       qt6qml(org.kde.kirigamiaddons.formcard)
+@REQUIRES@
 Recommends:     libnotify
 
 # The scriptlets need these.
 Requires(post): coreutils curl
 
-# Library dependencies are found automatically, except the exact-version
-# dependencies on Qt's private API: they would block stock Qt updates. Only
-# the plugins have them, and the version guard (/opt/kinea/stamp) keeps those
-# from being loaded with another Qt version.
-%global __requires_exclude ^lib.*\\(Qt_[0-9.]+_PRIVATE_API\\)
+# scripts/build-rpm.sh fills in the library dependencies: what every build in
+# the package needs, so it also installs where the newest versions aren't out
+# yet. Found automatically, they would be those of all builds together.
+%global __requires_exclude_from ^/opt/kinea/builds/.*$
+%global __provides_exclude_from ^/opt/kinea/builds/.*$
 # The plugins and the app are already stripped; there is nothing to debug.
 %global debug_package %{nil}
 
@@ -41,8 +42,9 @@ Plasma with patched plugins and KWin effects from /opt/kinea. No package is
 replaced, and the normal Plasma session stays untouched. Every change can be
 switched off in the Kinea app.
 
-Each build is made for the exact Plasma and Qt versions of one distro
-release. After a distro update of Plasma or Qt, the Kinea session runs as
+Kinea is built for exact Plasma and Qt versions of one distro release. The
+package can hold builds for several versions, and the session uses the one
+that fits. If none does after a distro update of Plasma or Qt, it runs as
 stock Plasma until a matching Kinea update arrives.
 
 %prep

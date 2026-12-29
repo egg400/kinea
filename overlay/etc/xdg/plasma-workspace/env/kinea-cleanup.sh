@@ -16,15 +16,11 @@ if [ "${KINEA_OVERLAY:-}" != "on" ]; then
     case "$_kinea_env" in
         *"QML_IMPORT_PATH=/opt/kinea/"*) _kinea_unset="$_kinea_unset QML_IMPORT_PATH" ;;
     esac
-    case "$_kinea_env" in
-        *"KINEA_"*)
-            for _kinea_var in KINEA_SESSION KINEA_OVERLAY KINEA_GUARD_REASON; do
-                case "$_kinea_env" in
-                    *"$_kinea_var="*) _kinea_unset="$_kinea_unset $_kinea_var" ;;
-                esac
-            done
-            ;;
-    esac
+    for _kinea_var in KINEA_SESSION KINEA_OVERLAY KINEA_GUARD_REASON KINEA_BUILD KINEA_APP; do
+        case "$_kinea_env" in
+            *"$_kinea_var="*) _kinea_unset="$_kinea_unset $_kinea_var" ;;
+        esac
+    done
     # In a Kinea session with the guard switched off, startplasma re-sets
     # this session's own KINEA_* values right after, so clearing is safe.
     if [ -n "$_kinea_unset" ]; then

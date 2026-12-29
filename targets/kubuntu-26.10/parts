@@ -1,0 +1,10 @@
+# The parts of a build, and for each the packages it needs at the versions in
+# the stamp ("part package package ..."). On a system with a mix of old and new
+# packages, kinea-build takes each part from a build that fits. Every compiled
+# part also needs the Qt it was built with.
+plasma-desktop plasma-desktop plasma-desktop-data kubuntu-settings-desktop libqt6qml6
+plasma-workspace plasma-workspace libqt6qml6
+kf6-ksvg libkf6svg6 qml6-module-org-kde-ksvg libqt6qml6
+libplasma plasma-desktoptheme libplasma7 libplasmaquick7 libqt6qml6
+kwin kwin-data
+kinea libqt6qml6

@@ -87,6 +87,13 @@ QString KineaBackend::version() const
     return QStringLiteral(KINEA_PACKAGE_VERSION);
 }
 
+QString KineaBackend::otherPackageVersion() const
+{
+    // Set by /opt/kinea/bin/kinea, which starts the app.
+    const QString package = qEnvironmentVariable("KINEA_PACKAGE");
+    return package == version() ? QString() : package;
+}
+
 bool KineaBackend::themeCacheOnDisk() const
 {
     // The Frameworks are released together, and Kinea only runs on the versions
@@ -313,7 +320,8 @@ QString KineaBackend::copyBugReportInfo(const QString &settings)
     if (!kineaSession()) {
         session = QStringLiteral("normal Plasma session");
     } else if (overlayActive()) {
-        session = QStringLiteral("Kinea session, Kinea active");
+        // The build in use, or the build of each part (see startkinea).
+        session = QStringLiteral("Kinea session, Kinea active (build %1)").arg(qEnvironmentVariable("KINEA_BUILD", QStringLiteral("unknown")));
     } else {
         session = QStringLiteral("Kinea session, Kinea paused");
         if (!overlayOffReason().isEmpty()) {
@@ -322,7 +330,7 @@ QString KineaBackend::copyBugReportInfo(const QString &settings)
     }
 
     const QString text = QStringLiteral("Kinea: %1\nPlasma: %2\nFrameworks: %3\nQt: %4\nDistribution: %5\nGraphics platform: %6\nSession: %7\nPlasma Style: %8\n%9")
-                             .arg(version(),
+                             .arg(otherPackageVersion().isEmpty() ? version() : version() + QStringLiteral(" (package %1)").arg(otherPackageVersion()),
                                   plasma.isEmpty() ? QStringLiteral("unknown") : plasma,
                                   KCoreAddons::versionString(),
                                   QString::fromLatin1(qVersion()),

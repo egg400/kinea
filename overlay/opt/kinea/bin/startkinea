@@ -2,30 +2,22 @@
 # Start Plasma (Wayland) with the Kinea overlay in front of the stock files.
 # The stock session ("Plasma (Wayland)") never runs this script.
 #
-# Version guard: /opt/kinea/stamp lists the stock package versions the
-# overlay was built against ("package version" per line). If any installed
-# version differs (e.g. after a Plasma update), the session starts WITHOUT the
-# overlay, i.e. as stock Plasma, and kinea-notify shows a notification.
+# Version guard: every build of Kinea in the package was made against exact
+# stock package versions, and kinea-build chooses the one that fits the
+# installed packages. If none does (e.g. after a Plasma update), the session
+# starts WITHOUT the overlay, i.e. as stock Plasma, and kinea-notify shows a
+# notification.
 
 OVERLAY=/opt/kinea
-STAMP=$OVERLAY/stamp
-# The distribution's package format (filled in when the package is built).
-FORMAT=@FORMAT@
-
-installed_version() { # package
-    case $FORMAT in
-    deb) dpkg-query -W -f='${Version}' "$1" 2>/dev/null ;;
-    rpm)
-        # One line per installed architecture (multilib); they must agree.
-        out=$(rpm -q --qf '%{VERSION}-%{RELEASE}\n' "$1" 2>/dev/null) || return 1
-        printf '%s\n' "$out" | sort -u | paste -sd' ' -
-        ;;
-    *) return 1 ;;
-    esac
-}
 
 log() {
     logger -t kinea -- "$*" 2>/dev/null || true
+}
+
+# A list of folders ("a:b") without empty entries and Kinea's own folders,
+# which an earlier session may have left in the environment.
+without_overlay() { # list
+    printf '%s' "$1" | tr ':' '\n' | grep -v "^$OVERLAY/" | grep -v '^$' | paste -sd: -
 }
 
 # XDG_DATA_DIRS for the session, before the overlay is put in front of it.
@@ -37,7 +29,7 @@ log() {
 # generators systemd runs for every user session (e.g. 60-flatpak), in order,
 # taking the XDG_DATA_DIRS each one prints.
 session_data_dirs() {
-    dirs=$(printf '%s' "${XDG_DATA_DIRS:-}" | tr ':' '\n' | grep -vx "$OVERLAY/share" | grep -v '^$' | paste -sd: -)
+    dirs=$(without_overlay "${XDG_DATA_DIRS:-}")
     [ -n "$dirs" ] || dirs=/usr/local/share:/usr/share
     for gen in $(ls -1 /usr/lib/systemd/user-environment-generators/* /etc/systemd/user-environment-generators/* 2>/dev/null \
                  | awk -F/ '{ print $NF "\t" $0 }' | sort | cut -f2); do
@@ -48,34 +40,45 @@ session_data_dirs() {
     printf '%s' "$dirs"
 }
 
-mismatch=""
-if [ -r "$STAMP" ]; then
-    while read -r pkg want _rest; do
-        case "$pkg" in ''|'#'*) continue ;; esac
-        have=$(installed_version "$pkg") || have="not-installed"
-        if [ "$have" != "$want" ]; then
-            mismatch="$mismatch $pkg (built for $want, installed $have);"
-        fi
-    done < "$STAMP"
-else
-    mismatch=" stamp file $STAMP is missing;"
-fi
+# Collect the folders of the chosen parts, each in the list it belongs to.
+plugins="" qml="" data="" build="" list="" mixed=""
+use_parts() { # part, its folder, part, its folder, ...
+    while [ $# -ge 2 ]; do
+        [ -d "$2/plugins" ] && plugins="${plugins:+$plugins:}$2/plugins"
+        [ -d "$2/qml" ] && qml="${qml:+$qml:}$2/qml"
+        [ -d "$2/share" ] && data="${data:+$data:}$2/share"
+        [ -x "$2/bin/kinea" ] && export KINEA_APP="$2/bin/kinea"
+        from=${2#"$OVERLAY/builds/"}
+        from=${from%%/*}
+        [ "$from" = "${build:=$from}" ] || mixed=yes
+        list="${list:+$list, }$1 $from"
+        shift 2
+    done
+    # Shown in the log and in bug reports: the build, or the build of each part.
+    [ -z "$mixed" ] || build=$list
+}
 
 export KINEA_SESSION=1
+unset KINEA_APP KINEA_BUILD KINEA_GUARD_REASON
 
-if [ -z "$mismatch" ]; then
+if parts=$("$OVERLAY/bin/kinea-build" 2>/dev/null) && [ -n "$parts" ]; then
+    use_parts $parts
     export KINEA_OVERLAY=on
-    # Patched Qt plugins (applets, KWin effect plugins) are found before the stock ones.
-    export QT_PLUGIN_PATH="$OVERLAY/lib/qt6/plugins${QT_PLUGIN_PATH:+:$QT_PLUGIN_PATH}"
+    export KINEA_BUILD="$build"
+    # Patched Qt plugins (applets) are found before the stock ones.
+    rest=$(without_overlay "${QT_PLUGIN_PATH:-}")
+    export QT_PLUGIN_PATH="$plugins${rest:+:$rest}"
     # Patched QML modules (KSvg's org.kde.ksvg) are found before the stock ones.
-    export QML_IMPORT_PATH="$OVERLAY/lib/qt6/qml${QML_IMPORT_PATH:+:$QML_IMPORT_PATH}"
-    # Data files (KWin script effects) are found before the stock ones.
-    export XDG_DATA_DIRS="$OVERLAY/share:$(session_data_dirs)"
-    log "overlay ON"
+    rest=$(without_overlay "${QML_IMPORT_PATH:-}")
+    export QML_IMPORT_PATH="$qml${rest:+:$rest}"
+    # Data files (the desktop shell package, KWin script effects) are found
+    # before the stock ones.
+    export XDG_DATA_DIRS="$data:$(session_data_dirs)"
+    log "overlay ON, build: $build"
 else
     export KINEA_OVERLAY=off
-    export KINEA_GUARD_REASON="${mismatch# }"
-    log "overlay OFF, version mismatch:$mismatch"
+    export KINEA_GUARD_REASON="${parts:-Kinea could not choose a build;}"
+    log "overlay OFF, version mismatch: $KINEA_GUARD_REASON"
 fi
 
 exec /usr/bin/startplasma-wayland "$@"

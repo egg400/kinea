@@ -19,6 +19,8 @@ OUT=$BUILD/deb
 
 sh "$PROJECT/scripts/assemble-overlay.sh" "$TARGET" >/dev/null
 ROOT=$STAGE/root
+BUILDS=$ROOT/opt/kinea/builds
+NEW=$BUILDS/$(build_name "$STAMP")
 
 check_json "$ROOT"
 
@@ -30,8 +32,8 @@ distro=$(podman exec "$CONTAINER" sh -c '. /etc/os-release; echo "$ID$VERSION_ID
 [ -n "$distro" ] || { echo "Cannot read the build container's distro release." >&2; exit 1; }
 VERSION="${app_version}-${rev}~${distro}"
 
-# The stamp must match what the plugins were actually built against.
-grep -vE '^\s*(#|$)' "$ROOT/opt/kinea/stamp" | while read -r pkg want; do
+# The new build's stamp must match what its plugins were actually built against.
+list_entries "$NEW/stamp" | while read -r pkg want _rest; do
     # A source package Kinea patches: the version of its tree in build/<target>/src.
     if list_entries "$SOURCES" | awk '{ print $1 }' | grep -qxF "$pkg"; then
         src=$(source_dir "$pkg")
@@ -50,26 +52,28 @@ grep -vE '^\s*(#|$)' "$ROOT/opt/kinea/stamp" | while read -r pkg want; do
     fi
 done
 
-# Library dependencies of the built plugins, computed in the build container.
-# Exact-version private-ABI dependencies are left out on purpose: they would
-# block stock Qt updates. The version guard (stamp) covers them instead.
-SHLIBS=""
+# Library dependencies of the new build, computed in the build container and
+# kept with it for later packages. Exact-version private-ABI dependencies are
+# left out on purpose: they would block stock Qt updates. The version guard
+# (stamp) covers them instead.
 if [ -d "$BUILD/out" ] && [ -n "$(find "$BUILD/out" -name '*.so')" ]; then
-    SHLIBS=$(podman exec "$CONTAINER" sh -c '
+    podman exec "$CONTAINER" sh -c '
         set -e
         T=$(mktemp -d); mkdir "$T/debian"
         printf "Source: kinea\n\nPackage: kinea\nArchitecture: any\n" > "$T/debian/control"
         cd "$T"
-        dpkg-shlibdeps -O $(find /build/out \( -name "*.so" -o -path "/build/out/bin/kinea" \) | sed "s/^/-e/") 2>/dev/null
+        dpkg-shlibdeps -O $(find /build/out \( -name "*.so" -o -path "/build/out/kinea/bin/kinea" \) | sed "s/^/-e/") 2>/dev/null
         rm -rf "$T"' | sed -n 's/^shlibs:Depends=//p' \
-        | tr ',' '\n' | sed 's/^ *//' | grep -v -- '-private-abi' | paste -sd, | sed 's/,/, /g')
+        | tr ',' '\n' | sed 's/^ *//' | grep -v -- '-private-abi' > "$NEW/depends"
 fi
-[ -n "$SHLIBS" ] || { echo "Could not compute library dependencies." >&2; exit 1; }
+[ -s "$NEW/depends" ] || { echo "Could not compute library dependencies." >&2; exit 1; }
+SHLIBS=$(shared_depends "$BUILDS" | paste -sd, | sed 's/,/, /g')
+[ -n "$SHLIBS" ] || { echo "The builds have no library dependencies in common." >&2; exit 1; }
 
 PKG=$OUT/kinea_${VERSION}_amd64
 rm -rf "${PKG:?}" "${PKG:?}.deb"
 mkdir -p "$PKG"
-cp -r "$ROOT/." "$PKG/"
+cp -a "$ROOT/." "$PKG/"
 
 # Documentation required by Debian policy.
 mkdir -p "$PKG/usr/share/doc/kinea"

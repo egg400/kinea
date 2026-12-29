@@ -1,0 +1,31 @@
+#!/bin/sh
+# Start the Kinea app that belongs to the build this session uses, so its
+# settings match what is loaded. Without one (the normal Plasma session, or
+# Kinea is paused), start the app of the build that fits the installed
+# packages, else the newest one that runs with the installed Qt.
+
+OVERLAY=/opt/kinea
+
+# Autostarted with --first-run in every Plasma session: only the Kinea session
+# shows the guide.
+[ "${1:-}" = --first-run ] && [ "${KINEA_SESSION:-}" != 1 ] && exit 0
+
+app=${KINEA_APP:-}
+if [ ! -x "$app" ]; then
+    parts=$("$OVERLAY/bin/kinea-build") && app=$(printf '%s\n' "$parts" | sed -n 's/^kinea //p')/bin/kinea
+fi
+if [ ! -x "$app" ]; then
+    while read -r build; do
+        app=$OVERLAY/builds/$build/kinea/bin/kinea
+        # Asked this way, the loader only names the libraries it would load,
+        # and says "not found" when the app needs a newer Qt.
+        LD_TRACE_LOADED_OBJECTS=1 "$app" </dev/null 2>&1 | grep -q 'not found' || break
+    done < "$OVERLAY/builds/list"
+fi
+
+# The newest build is always the package's own.
+read -r newest < "$OVERLAY/builds/list"
+KINEA_PACKAGE=$(sed -n 's/^version //p' "$OVERLAY/builds/$newest/info")
+export KINEA_PACKAGE
+
+exec "$app" "$@"

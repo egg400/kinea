@@ -6,7 +6,7 @@
 [ "${KINEA_OVERLAY:-}" = "off" ] || exit 0
 
 title="Kinea is running as stock Plasma"
-body="Your distro updated Plasma or Qt, and this Kinea build was made for the previous versions. Kinea's changes come back with the next Kinea update.
+body="Your distro updated Plasma or Qt, and this Kinea package has no build for the versions you have now. Kinea's changes come back with one of the next updates.
 ${KINEA_GUARD_REASON:-}"
 
 if command -v notify-send >/dev/null 2>&1; then

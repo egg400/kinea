@@ -2,8 +2,8 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
 #
 # org.eggnos.kinea: Kinea's runtime settings for the patched Plasma QML.
-# Built in the build container (scripts/build-kinea-qml.sh), installed in the
-# overlay at lib/qt6/qml/org/eggnos/kinea/ (found through QML_IMPORT_PATH).
+# Built in the build container (scripts/build-kinea-qml.sh), installed in each
+# build at kinea/qml/org/eggnos/kinea/ (found through QML_IMPORT_PATH).
 
 cmake_minimum_required(VERSION 3.22)
 project(kinea-qml LANGUAGES CXX)

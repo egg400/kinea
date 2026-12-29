@@ -1,6 +1,6 @@
 #!/bin/sh
 # Build the overlay copy of the desktop shell package in
-# build/<target>/out/share/:
+# build/<target>/out/plasma-desktop/share/:
 #   sh scripts/build-shell-package.sh <target>
 #
 # Plasma finds a shell package as a whole folder (the first
@@ -16,7 +16,7 @@ PROJECT=$(dirname "$(dirname "$(readlink -f "$0")")")
 . "$PROJECT/scripts/common.sh"
 load_target "${1:-}"
 SHELL_PATH=usr/share/plasma/shells/org.kde.plasma.desktop
-DEST=$BUILD/out/share/plasma/shells/org.kde.plasma.desktop
+DEST=$BUILD/out/plasma-desktop/share/plasma/shells/org.kde.plasma.desktop
 
 # The stock files, at the versions in the stamp.
 sh "$PROJECT/scripts/fetch-stock.sh" "$TARGET"

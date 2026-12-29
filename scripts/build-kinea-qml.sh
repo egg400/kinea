@@ -1,14 +1,14 @@
 #!/bin/sh
 # Build Kinea's settings QML module (src/kinea-qml, URI org.eggnos.kinea) in
 # the target's build container and put it in the overlay tree at
-# build/<target>/out/lib/qt6/qml/org/eggnos/kinea/:
+# build/<target>/out/kinea/qml/org/eggnos/kinea/:
 #   sh scripts/build-kinea-qml.sh <target>
 set -eu
 
 PROJECT=$(dirname "$(dirname "$(readlink -f "$0")")")
 . "$PROJECT/scripts/common.sh"
 load_target "${1:-}"
-OUT=$BUILD/out/lib/qt6/qml/org/eggnos/kinea
+OUT=$BUILD/out/kinea/qml/org/eggnos/kinea
 
 start_container
 

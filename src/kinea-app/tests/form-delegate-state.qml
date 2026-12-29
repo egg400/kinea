@@ -3,7 +3,7 @@
 //
 // Regression test for the Kirigami Addons form delegate pitfall (see the
 // comment at the top of FeatureDelegate.qml): run with
-//   QT_QPA_PLATFORM=offscreen build/out/bin/kinea --run-qml src/kinea-app/tests/form-delegate-state.qml
+//   QT_QPA_PLATFORM=offscreen build/<target>/out/kinea/bin/kinea --run-qml src/kinea-app/tests/form-delegate-state.qml
 // "old" shows the bug (both radios selected, going back does nothing),
 // "new" (what the app does) must alternate a/b on every click.
 

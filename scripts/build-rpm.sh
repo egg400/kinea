@@ -20,6 +20,8 @@ PKG=$BUILD/rpmroot
 
 sh "$PROJECT/scripts/assemble-overlay.sh" "$TARGET" >/dev/null
 ROOT=$BUILD/stage/root
+BUILDS=$ROOT/opt/kinea/builds
+NEW=$BUILDS/$(build_name "$STAMP")
 check_json "$ROOT"
 
 start_container
@@ -29,8 +31,8 @@ rev=$(cat "$PROJECT/packaging/revision")
 dist=$(podman exec "$CONTAINER" rpm --eval '%{?dist}')
 [ -n "$dist" ] || { echo "Cannot read the build container's dist tag." >&2; exit 1; }
 
-# The stamp must match what the plugins were actually built against.
-list_entries "$ROOT/opt/kinea/stamp" | while read -r pkg want; do
+# The new build's stamp must match what its plugins were actually built against.
+list_entries "$NEW/stamp" | while read -r pkg want _rest; do
     if list_entries "$SOURCES" | awk '{ print $1 }' | grep -qxF "$pkg"; then
         # A source package Kinea patches: the version its tree was prepared from.
         have=$(source_version "$pkg")
@@ -48,9 +50,19 @@ list_entries "$ROOT/opt/kinea/stamp" | while read -r pkg want; do
     fi
 done
 
+# Library dependencies of the new build, computed in the build container and
+# kept with it for later packages. Exact-version dependencies on Qt's private
+# API are left out on purpose: they would block stock Qt updates. The version
+# guard (stamp) covers them instead.
+podman exec "$CONTAINER" sh -c 'find /build/out \( -name "*.so" -o -path "/build/out/kinea/bin/kinea" \) | /usr/lib/rpm/elfdeps --requires' \
+    | grep -v PRIVATE_API | LC_ALL=C sort -u > "$NEW/depends"
+[ -s "$NEW/depends" ] || { echo "Could not compute library dependencies." >&2; exit 1; }
+REQUIRES=$(shared_depends "$BUILDS" | sed 's/^/Requires:       /')
+[ -n "$REQUIRES" ] || { echo "The builds have no library dependencies in common." >&2; exit 1; }
+
 rm -rf "$PKG" "$WORK"
 mkdir -p "$PKG" "$WORK" "$OUT"
-cp -r "$ROOT/." "$PKG/"
+cp -a "$ROOT/." "$PKG/"
 install_metainfo "$PKG" /build/rpmroot "$app_version"
 
 # Normalise permissions: executables 755, everything else 644, dirs 755.
@@ -82,9 +94,9 @@ done
 
 # The spec, with the changelog converted from packaging/changelog (Debian
 # format) to RPM's: "* <date> <maintainer> - <version>" and its items.
-python3 - "$PROJECT" "$app_version" "$rev" > "$WORK/kinea.spec" <<'EOF'
+python3 - "$PROJECT" "$app_version" "$rev" "$REQUIRES" > "$WORK/kinea.spec" <<'EOF'
 import email.utils, re, sys
-project, version, revision = sys.argv[1:4]
+project, version, revision, requires = sys.argv[1:5]
 read = lambda p: open(project + '/' + p).read()
 entries, entry = [], None
 for line in read('packaging/changelog').splitlines():
@@ -103,7 +115,7 @@ for line in read('packaging/changelog').splitlines():
         entry['head'] = '* %s %s - %s' % (date.strftime('%a %b %d %Y'), who, entry['version'])
 changelog = '\n\n'.join(e['head'] + '\n' + '\n'.join('- ' + i for i in e['items']) for e in entries)
 spec = read('packaging/kinea.spec.in')
-for key, value in (('@VERSION@', version), ('@REVISION@', revision), ('@CHANGELOG@', changelog),
+for key, value in (('@VERSION@', version), ('@REVISION@', revision), ('@REQUIRES@', requires), ('@CHANGELOG@', changelog),
                    ('@POST@', read('packaging/eggnos/rpm/post').rstrip('\n')),
                    ('@POSTUN@', read('packaging/eggnos/rpm/postun').rstrip('\n'))):
     spec = spec.replace(key, value)

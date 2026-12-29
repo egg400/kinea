@@ -1,6 +1,6 @@
 #!/bin/sh
 # Build the Kinea app (src/kinea-app) in the target's build container and put
-# it in the overlay tree at build/<target>/out/bin/kinea:
+# it in the overlay tree at build/<target>/out/kinea/bin/kinea:
 #   sh scripts/build-kinea-app.sh <target>
 set -eu
 
@@ -33,7 +33,7 @@ if objdump -p "$BUILD/kinea-app-build/kinea" | grep -q 'PRIVATE_API'; then
     exit 1
 fi
 
-mkdir -p "$BUILD/out/bin"
-cp "$BUILD/kinea-app-build/kinea" "$BUILD/out/bin/kinea"
-objcopy --strip-debug --strip-unneeded "$BUILD/out/bin/kinea"
-echo "built $BUILD/out/bin/kinea"
+mkdir -p "$BUILD/out/kinea/bin"
+cp "$BUILD/kinea-app-build/kinea" "$BUILD/out/kinea/bin/kinea"
+objcopy --strip-debug --strip-unneeded "$BUILD/out/kinea/bin/kinea"
+echo "built $BUILD/out/kinea/bin/kinea"

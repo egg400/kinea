@@ -1,0 +1,6 @@
+# The last published package of this target, as attached to its GitHub release:
+# file name and SHA-256. Its builds go into the next package next to the new
+# one (scripts/older-builds.sh), so update this after every release. For
+# packages up to 1.3.1, the fingerprint of their code follows (code_id in
+# scripts/common.sh); later ones have it inside.
+kinea-1.3.1-1.fc45.x86_64.rpm 85609996f208b35536d2158b801baefedd06e121e1b1a2c65a4eacdcf5c5e4b0 f21036c10db4

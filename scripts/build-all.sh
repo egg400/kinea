@@ -3,11 +3,12 @@
 #   sh scripts/build-all.sh <target>        e.g. kubuntu-26.10
 # - the patched plugins (plasma-desktop, plasma-workspace, KSvg, libplasma) from
 #   build/<target>/src/* (their git trees hold the patch series), copied
-#   stripped into build/<target>/out (QML plugins also without their build
-#   RUNPATH), with the other files of their QML modules taken from the stock
-#   packages;
+#   stripped into build/<target>/out/<part>/ (QML plugins also without their
+#   build RUNPATH), with the other files of their QML modules taken from the
+#   stock packages;
 # - the shell package copy, the org.eggnos.kinea QML module and the Kinea app;
-# - the package (scripts/build-deb.sh).
+# - the package (scripts/build-deb.sh), with this build and the older ones from
+#   the last published package (scripts/older-builds.sh).
 # Bump packaging/revision (local test builds) or packaging/version first.
 # Needs the build container and source trees from scripts/setup-build.sh.
 set -eu
@@ -37,13 +38,14 @@ build libplasma corebindingsplugin
 # Start from an empty output tree, so nothing stale gets packaged.
 rm -rf "$OUT"
 
-mkdir -p "$OUT/lib/qt6/plugins/plasma/applets"
 for p in plasma-desktop:org.kde.plasma.taskmanager plasma-desktop:org.kde.panel \
          plasma-workspace:org.kde.plasma.systemtray plasma-workspace:org.kde.plasma.digitalclock; do
     src=$(source_dir "${p%%:*}")
     name=${p##*:}
-    cp "$BUILD/src/$src/$CMAKE_BUILD_DIR/bin/plasma/applets/$name.so" "$OUT/lib/qt6/plugins/plasma/applets/"
-    objcopy --strip-debug --strip-unneeded "$OUT/lib/qt6/plugins/plasma/applets/$name.so"
+    applets=$OUT/${p%%:*}/plugins/plasma/applets
+    mkdir -p "$applets"
+    cp "$BUILD/src/$src/$CMAKE_BUILD_DIR/bin/plasma/applets/$name.so" "$applets/"
+    objcopy --strip-debug --strip-unneeded "$applets/$name.so"
 done
 
 # QML plugins: the patched plugin, plus the module's other files (qmldir,
@@ -54,12 +56,13 @@ for p in kf6-ksvg:$STOCK_KSVG_QML:org/kde/ksvg libplasma:$STOCK_PLASMA_CORE_QML:
     rest=${p#*:}
     stock=${rest%%:*}
     dir=${rest#*:}
-    mkdir -p "$OUT/lib/qt6/qml/$dir"
+    module=${p%%:*}/qml/$dir
+    mkdir -p "$OUT/$module"
     find "$BUILD/stock/$stock/$QT_QML/$dir" -maxdepth 1 -type f ! -name 'libcorebindingsplugin.so' \
-        -exec cp {} "$OUT/lib/qt6/qml/$dir/" \;
-    cp "$BUILD/src/$src/$CMAKE_BUILD_DIR/bin/$dir/libcorebindingsplugin.so" "$OUT/lib/qt6/qml/$dir/"
-    objcopy --strip-debug --strip-unneeded "$OUT/lib/qt6/qml/$dir/libcorebindingsplugin.so"
-    podman exec "$CONTAINER" patchelf --remove-rpath "/build/out/lib/qt6/qml/$dir/libcorebindingsplugin.so"
+        -exec cp {} "$OUT/$module/" \;
+    cp "$BUILD/src/$src/$CMAKE_BUILD_DIR/bin/$dir/libcorebindingsplugin.so" "$OUT/$module/"
+    objcopy --strip-debug --strip-unneeded "$OUT/$module/libcorebindingsplugin.so"
+    podman exec "$CONTAINER" patchelf --remove-rpath "/build/out/$module/libcorebindingsplugin.so"
 done
 
 sh "$PROJECT/scripts/build-shell-package.sh" "$TARGET" >/dev/null

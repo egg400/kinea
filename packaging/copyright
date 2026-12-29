@@ -9,28 +9,25 @@ Files: *
 Copyright: 2026 Kinea contributors
 License: GPL-2.0-or-later
 
-Files: opt/kinea/lib/qt6/plugins/plasma/applets/org.kde.plasma.taskmanager.so
-       opt/kinea/lib/qt6/plugins/plasma/applets/org.kde.panel.so
-       opt/kinea/share/plasma/shells/*
+Files: opt/kinea/builds/*/plasma-desktop/*
 Copyright: KDE contributors (plasma-desktop), 2026 Kinea contributors
 License: GPL-2.0-or-later
 
-Files: opt/kinea/lib/qt6/plugins/plasma/applets/org.kde.plasma.systemtray.so
-       opt/kinea/lib/qt6/plugins/plasma/applets/org.kde.plasma.digitalclock.so
+Files: opt/kinea/builds/*/plasma-workspace/*
 Copyright: KDE contributors (plasma-workspace), 2026 Kinea contributors
 License: GPL-2.0-or-later
 
-Files: opt/kinea/lib/qt6/qml/org/kde/ksvg/*
+Files: opt/kinea/builds/*/kf6-ksvg/*
 Copyright: KDE contributors (KSvg), 2026 Kinea contributors
 License: LGPL-2.0-or-later
 
-Files: opt/kinea/lib/qt6/qml/org/kde/plasma/core/*
+Files: opt/kinea/builds/*/libplasma/*
 Copyright: KDE contributors (libplasma), 2026 Kinea contributors
 License: LGPL-2.0-or-later
 
-Files: opt/kinea/share/kwin-wayland/effects/fadingpopups/*
-       opt/kinea/share/kwin-wayland/effects/squash/*
-       opt/kinea/share/kwin-wayland/effects/maximize/*
+Files: opt/kinea/builds/*/kwin/share/*/effects/fadingpopups/*
+       opt/kinea/builds/*/kwin/share/*/effects/squash/*
+       opt/kinea/builds/*/kwin/share/*/effects/maximize/*
 Copyright: KDE contributors (KWin), 2026 Kinea contributors
 License: GPL-2.0-or-later
 

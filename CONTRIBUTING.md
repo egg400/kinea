@@ -60,8 +60,11 @@ removes it all.
 
 A target's folder holds `target.conf` (package format, container image, file
 locations, the KWin version and the stock packages the overlay copies from),
-`sources` (each source package's version and patch series) and `stamp` (the
-package versions the version guard checks).
+`sources` (each source package's version and patch series), `stamp` (the
+package versions the build is made for, which the version guard checks),
+`parts` (which of those packages each part of the build needs) and
+`published` (see
+[Builds for several Plasma versions](#builds-for-several-plasma-versions)).
 
 ## Working on patches
 
@@ -78,11 +81,43 @@ newer version no longer needs is left out of that series, and its number stays
 unused there.
 
 For a new Plasma version, update the versions in the target's `sources` and
-`stamp` (and its series, for a new major version: copy the newest series to
-start from), and run `scripts/setup-build.sh <target>` to unpack the new
-sources next to the old ones; it applies the series there. If a patch no
-longer applies, it stops in the middle of `git am` in that tree: fix the
-patch there, `git am --continue`, export the series and run the setup again.
+`stamp` (for a new major version also the series: copy the newest one to start
+from). If the stamp names other packages than before, `parts` has to name them
+as well. Then run `scripts/setup-build.sh <target>` to unpack the new sources
+next to the old ones; it applies the series there. If a patch no longer
+applies, it stops in the middle of `git am` in that tree: fix the patch there,
+`git am --continue`, export the series and run the setup again.
+
+## Builds for several Plasma versions
+
+A package holds a new build and up to two older ones, so that a Kinea update
+can come out before the distribution's Plasma update and works before and
+after it. Each build is a folder in `/opt/kinea/builds/` with its own `stamp`,
+its parts (named after the source packages) and its own copy of the app.
+
+At login, `/opt/kinea/bin/kinea-build` picks the newest build whose stamp fits
+completely. While a distribution hands out an update gradually, as Ubuntu
+does, a computer can have some packages in the old and some in the new
+version. Then every part comes from the newest build that fits it, as long as
+all these builds were made from the same code. If that isn't possible either,
+the session runs as stock Plasma.
+
+Only the new build is compiled. The older ones are taken unchanged from the
+last published package, which `targets/<target>/published` names.
+`scripts/older-builds.sh` looks for that file in `build/<target>/`, downloads
+it from the project's GitHub releases if it isn't there, and checks its
+SHA-256. Set `KINEA_OLDER_BUILDS=no` for a package without older builds.
+
+For releases, this means:
+
+- After publishing a release, put its file names and SHA-256 into the
+  `published` files.
+- A release that adds a build for a coming Plasma version brings no other
+  changes. The older builds stay as they are, so a change would only reach
+  the people who already have the new Plasma, and Kinea would pause on
+  computers that are in the middle of a gradual update.
+- If a fix has to go into both, build it for the older version first and name
+  that package in `published` while building for the newer one.
 
 ## Testing
 
