@@ -51,8 +51,8 @@ FormCard.FormCardPage {
         FormCard.FormDelegateSeparator {}
         FormCard.FormTextDelegate {
             icon.name: "computer"
-            text: i18n("Best on distributions with fixed releases")
-            description: i18n("On rolling distributions, such as Arch Linux or openSUSE Tumbleweed, new Plasma versions arrive quickly and Kinea pauses more often. Distributions that ship Plasma updates later, such as Kubuntu or Fedora, give Kinea time to catch up.")
+            text: i18n("How often it pauses depends on your distribution")
+            description: i18n("Kinea pauses least on distributions that keep one Plasma version for a whole release, such as Kubuntu. It can pause more often on Fedora, which updates Plasma, Qt and KDE Frameworks during a release, and most often on rolling distributions, such as Arch Linux or openSUSE Tumbleweed.")
         }
     }
 
