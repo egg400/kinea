@@ -55,6 +55,8 @@ distribution's own patches, into `build/<target>/src/<package>-<version>/`: a
 git repository whose first commit is the distribution's source and whose
 further commits are the series from `patches/<package>/<series>/`, configured
 like the distribution's package. Running it again skips what is done already.
+If `sources` names another revision of the same version (for example a rebuild
+by the distribution), it moves the old source tree aside and makes a new one.
 Everything lives in the container and in `build/<target>/`; removing both
 removes it all.
 
@@ -87,6 +89,10 @@ as well. Then run `scripts/setup-build.sh <target>` to unpack the new sources
 next to the old ones; it applies the series there. If a patch no longer
 applies, it stops in the middle of `git am` in that tree: fix the patch there,
 `git am --continue`, export the series and run the setup again.
+
+This also works while a Fedora update is still in testing: the script takes
+the packages from Fedora's test repository or its build server, and updates
+the ones in the build container to the versions in the stamp.
 
 ## Builds for several Plasma versions
 

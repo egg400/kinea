@@ -60,27 +60,78 @@ if ! podman exec "$CONTAINER" test -e /var/lib/kinea-build-ready; then
             touch /var/lib/kinea-build-ready' sh "$sources"
         ;;
     rpm)
-        # The source RPMs, at the exact versions (their build dependencies
-        # are installed from them).
-        podman exec -u 0 "$CONTAINER" dnf -y -q install dnf-plugins-core >/dev/null
-        list_entries "$SOURCES" | while read -r pkg version _series; do
-            ls "$BUILD/srpms/$pkg-$version".src.rpm >/dev/null 2>&1 && continue
-            mkdir -p "$BUILD/srpms"
-            podman exec -e HOME=/build/home -w /build/srpms "$CONTAINER" \
-                dnf download -q --source "$pkg-$version" >/dev/null
-        done
         podman exec -u 0 "$CONTAINER" sh -c '
             set -e
-            rpm -K /build/srpms/*.src.rpm >/dev/null
-            dnf -y -q install rpm-build git-core ccache rpmdevtools patchelf binutils cpio \
-                python3 appstream cmake extra-cmake-modules qt6-qtbase-devel \
+            dnf -y -q install dnf-plugins-core rpm-build git-core ccache rpmdevtools patchelf \
+                binutils cpio python3 appstream cmake extra-cmake-modules qt6-qtbase-devel \
                 qt6-qtdeclarative-devel kf6-kconfig-devel kf6-kcoreaddons-devel \
                 kf6-ki18n-devel libplasma-devel >/dev/null
-            dnf -y -q builddep /build/srpms/*.src.rpm >/dev/null
-            dnf clean all >/dev/null
             touch /var/lib/kinea-build-ready'
         ;;
     esac
+fi
+
+# Fedora: download packages of one version into a folder under build/<target>/,
+# and check Fedora's signature. An update that is still in testing may not be
+# in the test repository yet; then its signed packages come from Fedora's
+# build server.
+fetch_rpms() { # folder, source package, version, <name>.<architecture or src>...
+    podman exec -e HOME=/build/home -w "/build/$1" "$CONTAINER" sh -c '
+        source=$2 version=$3
+        shift 3
+        for package in "$@"; do
+            name=${package%.*} arch=${package##*.}
+            file=$name-$version.$arch.rpm
+            if [ ! -f "$file" ]; then
+                case $arch in
+                src) dnf download -q --source --enablerepo=updates-testing-source "$name-$version" ;;
+                *) dnf download -q --arch "$arch" --enablerepo=updates-testing "$name-$version" ;;
+                esac >/dev/null 2>&1
+            fi
+            for key in $(rpm -q gpg-pubkey --qf "%{version}\n" | grep -oE ".{8}$"); do
+                [ ! -f "$file" ] || break
+                curl -fsSL --retry 2 -o "$file.part" \
+                    "https://kojipkgs.fedoraproject.org/packages/$source/$(echo "$version" | tr - /)/data/signed/$key/$arch/$file" 2>/dev/null \
+                    && mv "$file.part" "$file"
+            done
+            rm -f "$file.part"
+            [ -f "$file" ] || { echo "Cannot get $file from Fedora." >&2; exit 1; }
+            rpm -K "$file" >/dev/null || { echo "$file is damaged or not signed by Fedora." >&2; exit 1; }
+        done' sh "$@"
+}
+
+if [ "$FORMAT" = rpm ]; then
+    # The source RPMs, at the exact versions, and the build dependencies of each.
+    mkdir -p "$BUILD/srpms"
+    list_entries "$SOURCES" | while read -r pkg version _series; do
+        srpm=$pkg-$version.src.rpm
+        [ -f "$BUILD/srpms/$srpm" ] || echo "== fetching $srpm"
+        fetch_rpms srpms "$pkg" "$version" "$pkg.src"
+        podman exec -u 0 "$CONTAINER" test -e "/var/lib/kinea-build-deps/$srpm" && continue
+        podman exec -u 0 "$CONTAINER" sh -c '
+            set -e
+            dnf -y -q builddep "/build/srpms/$1" >/tmp/dnf.log 2>&1 || { tail -20 /tmp/dnf.log >&2; exit 1; }
+            mkdir -p /var/lib/kinea-build-deps
+            touch "/var/lib/kinea-build-deps/$1"' sh "$srpm"
+    done
+    # The plugins link with some of the packages in the stamp. Those the
+    # container has in another version get the stamp's, together with the other
+    # packages made from the same source.
+    list_entries "$STAMP" | while read -r pkg version _rest; do
+        have=$(podman exec "$CONTAINER" sh -c 'rpm -q --quiet "$1" && rpm -q --qf "%{VERSION}-%{RELEASE}\n" "$1" | head -1' sh "$pkg") || continue
+        [ "$have" != "$version" ] || continue
+        srpm=$(podman exec "$CONTAINER" rpm -q --qf '%{SOURCERPM}\n' "$pkg" | head -1)
+        source=${srpm%-"$have".src.rpm}
+        echo "== updating $source in the container: $have -> $version"
+        rm -rf "$BUILD/update"
+        mkdir "$BUILD/update"
+        fetch_rpms update "$source" "$version" \
+            $(podman exec "$CONTAINER" rpm -qa --qf '%{SOURCERPM} %{NAME}.%{ARCH}\n' | awk -v s="$srpm" '$1 == s { print $2 }')
+        podman exec -u 0 "$CONTAINER" sh -c '
+            dnf -y -q install /build/update/*.rpm >/tmp/dnf.log 2>&1 || { tail -20 /tmp/dnf.log >&2; exit 1; }'
+        rm -rf "$BUILD/update"
+    done
+    podman exec -u 0 "$CONTAINER" dnf clean all >/dev/null
 fi
 
 # 2. The source trees. git runs here (with your git identity); unpacking and
@@ -88,6 +139,17 @@ fi
 list_entries "$SOURCES" | while read -r pkg version series; do
     src=$(source_dir "$pkg")
     dir=$BUILD/src/$src
+    # A tree made from another revision of the distribution's package is moved
+    # aside, not deleted: it may hold changes that aren't in patches/ yet.
+    if [ -d "$dir/.git" ]; then
+        have=$(git -C "$dir" log --format=%s | sed -nE '$s/^(.* )?([^ ]+) \(baseline.*/\2/p')
+        if [ -n "$have" ] && [ "$have" != "$version" ]; then
+            aside=$pkg-${have#*:}
+            [ ! -e "$BUILD/src/$aside" ] || { echo "$src is made from $have, and build/$TARGET/src/$aside exists already; delete one of them." >&2; exit 1; }
+            echo "== $src: made from $have, moved to $aside"
+            mv "$dir" "$BUILD/src/$aside"
+        fi
+    fi
     if [ -d "$dir/.git" ]; then
         echo "== $src: there already"
     else
@@ -138,12 +200,12 @@ list_entries "$SOURCES" | while read -r pkg version series; do
             configure="make -f debian/rules override_dh_auto_configure"
             ;;
         rpm)
-            # The spec's own %build section, expanded, up to the build itself.
+            # The spec's own %conf and %build sections, expanded, up to the
+            # build itself (specs without %conf configure in %build).
             # Without Fedora's package notes (the package's name and version
             # written into each binary): these are not Fedora's builds.
             configure="rpmspec -P --define '_package_note_status 0' /build/rpmbuild/$pkg/SPECS/$pkg.spec 2>/dev/null \
-                | sed -n '/^%build/,/^%install/p' | sed '1d' \
-                | awk '/cmake --build|^%install/ { exit } { print }' > /tmp/configure-$pkg.sh \
+                | awk '/^%(conf|build)[[:space:]]*$/ { on = 1; next } on && /cmake --build|^%install/ { exit } on { print }' > /tmp/configure-$pkg.sh \
                 && sh -e /tmp/configure-$pkg.sh"
             ;;
         esac
